@@ -1,0 +1,9 @@
+docs/
+.superpowers/
+src/styles/tokens.css
+out/
+.next/
+public/
+package-lock.json
+test-results/
+playwright-report/
