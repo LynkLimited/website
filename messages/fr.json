@@ -1,0 +1,64 @@
+{
+  "meta": {
+    "title": "Lynk : épargnez, investissez et sortez, ensemble",
+    "description": "Lynk relie vous, votre cercle et votre argent. Conçu à Kigali. Rejoignez la liste d'attente."
+  },
+  "nav": { "join": "Rejoindre la liste d'attente", "menu": "Menu", "skip": "Aller au contenu" },
+  "hero": {
+    "title": "Épargnez, investissez et sortez.",
+    "titleMuted": "Ensemble, avec les personnes en qui vous avez confiance.",
+    "lead": "Lynk relie vous, votre cercle et votre argent. Conçu à Kigali."
+  },
+  "bento": { "heading": "Une seule appli pour votre argent et vos projets." },
+  "circles": {
+    "heading": "Votre ikimina, sans le cahier.",
+    "headingMuted": "Épargnez, investissez ou organisez un voyage avec vos amis, votre famille ou vos collègues."
+  },
+  "invest": {
+    "heading": "Détenez une part des plus grandes entreprises du Rwanda, en commençant petit.",
+    "risk": "Investir comporte des risques. La valeur des investissements peut baisser comme monter."
+  },
+  "save": {
+    "heading": "Fixez un objectif et laissez-le grandir.",
+    "headingMuted": "Épargne automatique, chaque jour, semaine ou mois."
+  },
+  "goOut": { "heading": "Épargnez pour le grand concert avant l'ouverture des billets." },
+  "howItWorks": { "heading": "Comment ça marche" },
+  "security": { "heading": "Sécurité et confiance" },
+  "socialProof": { "heading": "Ce que disent les premiers testeurs" },
+  "faq": { "heading": "Vos questions, nos réponses." },
+  "finalCta": {
+    "heading": "Venez avec votre cercle.",
+    "headingMuted": "Rejoignez la liste d'attente et soyez les premiers au lancement."
+  },
+  "footer": {
+    "disclaimer": "Lynk est une entreprise technologique, pas une banque. Les investissements peuvent baisser comme monter.",
+    "privacy": "Confidentialité",
+    "terms": "Conditions",
+    "fontCredit": "Satoshi © Indian Type Foundry"
+  },
+  "waitlist": {
+    "consent": "Envoyez-moi un SMS pour le lancement de Lynk. J'accepte l'avis de confidentialité.",
+    "success": "Vous êtes sur la liste. Nous vous enverrons un SMS au lancement de Lynk."
+  },
+  "langSuggest": { "dismiss": "Fermer" },
+  "privacy": {
+    "title": "Avis de confidentialité",
+    "draft": "Cet avis est un brouillon et sera finalisé avant le lancement.",
+    "collectedHeading": "Ce que nous collectons",
+    "collected": "Lorsque vous rejoignez la liste d'attente, nous collectons votre numéro de téléphone, votre consentement, la langue choisie et l'heure de votre inscription.",
+    "whyHeading": "Pourquoi nous le collectons",
+    "why": "Pour vous envoyer un SMS au lancement de Lynk. Nous ne l'utilisons pour rien d'autre.",
+    "whereHeading": "Où il est conservé",
+    "where": "Vos données sont conservées par le service de liste d'attente que nous utilisons. Nous indiquerons précisément où avant le lancement.",
+    "keptHeading": "Combien de temps nous le gardons",
+    "kept": "Nous ne garderons votre numéro que jusqu'au lancement de Lynk et jusqu'à ce que nous vous ayons prévenu. Nous confirmerons la durée exacte avant le lancement.",
+    "removalHeading": "Comment être retiré",
+    "removal": "Vous pouvez nous demander de retirer votre numéro à tout moment. Nous publierons les coordonnées de contact avant le lancement."
+  },
+  "terms": {
+    "title": "Conditions",
+    "stub": "Bientôt disponible avant le lancement"
+  },
+  "mockups": { "example": "Exemple" }
+}

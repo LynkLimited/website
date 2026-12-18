@@ -1,0 +1,64 @@
+{
+  "meta": {
+    "title": "Lynk: bika, shora imari kandi usohoke, hamwe",
+    "description": "Lynk ikuhuza n'itsinda ryawe n'amafaranga yawe. Yakorewe i Kigali. Iyandikishe ku rutonde."
+  },
+  "nav": { "join": "Iyandikishe ku rutonde", "menu": "Menu", "skip": "Simbukira ku bikubiyemo" },
+  "hero": {
+    "title": "Bika, shora imari kandi usohoke.",
+    "titleMuted": "Hamwe, n'abantu wizeye.",
+    "lead": "Lynk ikuhuza n'itsinda ryawe n'amafaranga yawe. Yakorewe i Kigali."
+  },
+  "bento": { "heading": "Porogaramu imwe y'amafaranga yawe n'ibyo uteganya." },
+  "circles": {
+    "heading": "Ikimina cyawe, nta gatabo.",
+    "headingMuted": "Bika, shora imari cyangwa utegure urugendo n'inshuti, umuryango cyangwa abakorana."
+  },
+  "invest": {
+    "heading": "Gira umugabane mu bigo binini by'u Rwanda, utangiye na duke.",
+    "risk": "Gushora imari bigira ingaruka mbi. Agaciro k'imari gashobora kugabanuka cyangwa kwiyongera."
+  },
+  "save": {
+    "heading": "Shyiraho intego, ureke ikure.",
+    "headingMuted": "Kubika byikora, buri munsi, buri cyumweru cyangwa buri kwezi."
+  },
+  "goOut": { "heading": "Bika mbere y'uko amatike y'igitaramo gikomeye atangira kugurishwa." },
+  "howItWorks": { "heading": "Uko bikora" },
+  "security": { "heading": "Umutekano n'icyizere" },
+  "socialProof": { "heading": "Icyo abagerageje bwa mbere bavuga" },
+  "faq": { "heading": "Ibibazo n'ibisubizo." },
+  "finalCta": {
+    "heading": "Zana itsinda ryawe.",
+    "headingMuted": "Iyandikishe ku rutonde ube uwa mbere tuzatangira."
+  },
+  "footer": {
+    "disclaimer": "Lynk ni ikigo cy'ikoranabuhanga, si banki. Imari ishorwa ishobora kugabanuka cyangwa kwiyongera.",
+    "privacy": "Ibanga ry'amakuru",
+    "terms": "Amabwiriza",
+    "fontCredit": "Satoshi © Indian Type Foundry"
+  },
+  "waitlist": {
+    "consent": "Munyoherereze ubutumwa kuri Lynk izatangira. Nemeye itangazo ry'ibanga ry'amakuru.",
+    "success": "Wanditswe ku rutonde. Tuzakohereza ubutumwa Lynk nitangira."
+  },
+  "langSuggest": { "dismiss": "Funga" },
+  "privacy": {
+    "title": "Itangazo ry'ibanga ry'amakuru",
+    "draft": "Iri tangazo ni igitabo cy'ibanze kandi rizarangizwa mbere y'uko dutangira.",
+    "collectedHeading": "Icyo dukusanya",
+    "collected": "Iyo wiyandikishije ku rutonde dukusanya nimero ya telefone yawe, uko wemeye, ururimi wahisemo n'igihe wiyandikishirije.",
+    "whyHeading": "Impamvu tubikusanya",
+    "why": "Kugira ngo tukohereze ubutumwa Lynk nitangira. Nta kindi tubikoresha.",
+    "whereHeading": "Aho bibikwa",
+    "where": "Amakuru yawe abikwa na serivisi y'urutonde dukoresha. Tuzavuga aho ari mbere y'uko dutangira.",
+    "keptHeading": "Igihe tuyabika",
+    "kept": "Tuzabika nimero yawe kugeza Lynk itangiye tukakubwira. Tuzemeza igihe nyacyo mbere y'uko dutangira.",
+    "removalHeading": "Uko wakurwa ku rutonde",
+    "removal": "Ushobora kudusaba gukura nimero yawe igihe icyo ari cyo cyose. Tuzatangaza uko mwatuvugisha mbere y'uko dutangira."
+  },
+  "terms": {
+    "title": "Amabwiriza",
+    "stub": "Azaza mbere y'itangira"
+  },
+  "mockups": { "example": "Urugero" }
+}
