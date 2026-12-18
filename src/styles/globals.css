@@ -1,0 +1,69 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme inline {
+  --color-green-50: hsl(var(--green-50));
+  --color-green-100: hsl(var(--green-100));
+  --color-green-200: hsl(var(--green-200));
+  --color-green-300: hsl(var(--green-300));
+  --color-green-400: hsl(var(--green-400));
+  --color-green-500: hsl(var(--green-500));
+  --color-green-600: hsl(var(--green-600));
+  --color-green-700: hsl(var(--green-700));
+  --color-green-800: hsl(var(--green-800));
+  --color-green-900: hsl(var(--green-900));
+  --color-green-950: hsl(var(--green-950));
+  --color-ink: hsl(var(--ink));
+  --color-body: hsl(var(--body));
+  --color-muted: hsl(var(--muted));
+  --color-line: hsl(var(--line));
+  --color-surface: hsl(var(--surface));
+  --color-bg: hsl(var(--bg));
+  --color-danger: hsl(var(--danger));
+  --color-warning: hsl(var(--warning));
+  --color-info: hsl(var(--info));
+  --color-primary: hsl(var(--primary));
+  --color-primary-ink: hsl(var(--primary-ink));
+
+  --font-sans: var(--font-satoshi), system-ui, sans-serif;
+}
+
+/*
+ * Fluid type, interpolated linearly from a 360px to a 1280px viewport:
+ * clamp(min, calc(min + (max - min) * ((100vw - 360px) / 920)), max).
+ * Changing line heights are interpolated as px (size × ratio at each end).
+ */
+@utility text-hero {
+  /* 44→72px, line height 1.05→1.02 */
+  font-size: clamp(44px, calc(44px + 28 * ((100vw - 360px) / 920)), 72px);
+  line-height: clamp(46.2px, calc(46.2px + 27.24 * ((100vw - 360px) / 920)), 73.44px);
+  letter-spacing: -0.04em;
+}
+
+@utility text-section {
+  /* 32→48px, line height 1.12→1.08 */
+  font-size: clamp(32px, calc(32px + 16 * ((100vw - 360px) / 920)), 48px);
+  line-height: clamp(35.84px, calc(35.84px + 16 * ((100vw - 360px) / 920)), 51.84px);
+  letter-spacing: -0.03em;
+}
+
+@utility text-card {
+  /* 20→24px, line height 1.3→1.25 */
+  font-size: clamp(20px, calc(20px + 4 * ((100vw - 360px) / 920)), 24px);
+  line-height: clamp(26px, calc(26px + 4 * ((100vw - 360px) / 920)), 30px);
+  letter-spacing: -0.01em;
+}
+
+@utility text-body-fluid {
+  /* 16→18px */
+  font-size: clamp(16px, calc(16px + 2 * ((100vw - 360px) / 920)), 18px);
+  line-height: 1.55;
+}
+
+@utility text-small {
+  /* 13→14px */
+  font-size: clamp(13px, calc(13px + 1 * ((100vw - 360px) / 920)), 14px);
+  line-height: 1.45;
+}
