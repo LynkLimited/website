@@ -26,3 +26,10 @@ test('/fr/terms/ shows the stub in French', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByText('Bientôt disponible avant le lancement')).toBeVisible();
 });
+
+test('unknown locale serves a real 404 document with a way back', async ({ page }) => {
+  const response = await page.goto('/de/');
+  expect(response?.status()).toBe(404);
+  await expect(page.locator('html[lang]')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/en/');
+});
