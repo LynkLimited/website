@@ -1,0 +1,64 @@
+{
+  "meta": {
+    "title": "Lynk: save, invest and go out, together",
+    "description": "Lynk links you, your circle and your money. Built in Kigali. Join the waitlist."
+  },
+  "nav": { "join": "Join the waitlist", "menu": "Menu", "skip": "Skip to content" },
+  "hero": {
+    "title": "Save, invest and go out.",
+    "titleMuted": "Together, with the people you trust.",
+    "lead": "Lynk links you, your circle and your money. Built in Kigali."
+  },
+  "bento": { "heading": "One app for your money and your plans." },
+  "circles": {
+    "heading": "Your ikimina, without the notebook.",
+    "headingMuted": "Save, invest or plan a trip with friends, family or colleagues."
+  },
+  "invest": {
+    "heading": "Own a piece of Rwanda's biggest companies, starting small.",
+    "risk": "Investing involves risk. The value of investments can go down as well as up."
+  },
+  "save": {
+    "heading": "Set a goal and let it grow.",
+    "headingMuted": "Automatic saving, daily, weekly or monthly."
+  },
+  "goOut": { "heading": "Save for the big show before tickets drop." },
+  "howItWorks": { "heading": "How it works" },
+  "security": { "heading": "Security and trust" },
+  "socialProof": { "heading": "What early testers say" },
+  "faq": { "heading": "Questions, answered." },
+  "finalCta": {
+    "heading": "Bring your circle.",
+    "headingMuted": "Join the waitlist and be first in when we launch."
+  },
+  "footer": {
+    "disclaimer": "Lynk is a technology company, not a bank. Investments can go down as well as up.",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "fontCredit": "Satoshi © Indian Type Foundry"
+  },
+  "waitlist": {
+    "consent": "Text me about Lynk's launch. I agree to the privacy notice.",
+    "success": "You're on the list. We'll text you when Lynk launches."
+  },
+  "langSuggest": { "dismiss": "Dismiss" },
+  "privacy": {
+    "title": "Privacy notice",
+    "draft": "This notice is a draft and will be finalised before launch.",
+    "collectedHeading": "What we collect",
+    "collected": "When you join the waitlist we collect your phone number, your consent, the language you chose and the time you signed up.",
+    "whyHeading": "Why we collect it",
+    "why": "To text you when Lynk launches. We use it for nothing else.",
+    "whereHeading": "Where it is stored",
+    "where": "Your details are stored by the waitlist service we use. We will say exactly where before launch.",
+    "keptHeading": "How long we keep it",
+    "kept": "We will keep your number only until Lynk has launched and we have told you. We will confirm the exact period before launch.",
+    "removalHeading": "How to be removed",
+    "removal": "You can ask us to remove your number at any time. We will publish the contact details before launch."
+  },
+  "terms": {
+    "title": "Terms",
+    "stub": "Coming before launch"
+  },
+  "mockups": { "example": "Example" }
+}
