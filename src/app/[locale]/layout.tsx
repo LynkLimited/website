@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
+import { AnalyticsScript } from '@/components/AnalyticsScript';
 import { routing } from '@/i18n/routing';
 import { satoshi } from '../fonts';
 import '@/styles/globals.css';
@@ -24,6 +25,7 @@ export default async function LocaleLayout({
   return (
     <html lang={locale}>
       <body className={`${satoshi.variable} font-sans bg-bg text-body`}>
+        <AnalyticsScript />
         <NextIntlClientProvider>
           <main id="main" tabIndex={-1}>
             {children}
