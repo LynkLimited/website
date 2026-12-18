@@ -45,3 +45,23 @@ it('never throws when plausible does', () => {
   };
   expect(() => track('scroll_depth')).not.toThrow();
 });
+
+it.each(['0788 123 456', '+250 788-123-456', '(078) 812-3456', '788.123.456', '0788 123 456'])(
+  'drops phone numbers written with separators: %s',
+  (note) => {
+    const spy = vi.fn();
+    globalThis.plausible = spy;
+    track('waitlist_error', { source: 'hero', note });
+    expect(spy).toHaveBeenCalledWith('waitlist_error', { props: { source: 'hero' } });
+    expect(JSON.stringify(spy.mock.calls).replace(/[\s\-.()/+]/g, '')).not.toMatch(/\d{7,}/);
+  },
+);
+
+it('passes short legitimate props through unchanged', () => {
+  const spy = vi.fn();
+  globalThis.plausible = spy;
+  track('language_change', { section: 'go-out', locale: 'rw' });
+  expect(spy).toHaveBeenCalledWith('language_change', {
+    props: { section: 'go-out', locale: 'rw' },
+  });
+});
