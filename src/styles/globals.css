@@ -602,11 +602,18 @@ html[data-menu-open] {
  * The logo draws itself (R65, Daniel): "let the first dot show, then the smile, and then the last
  * dot". Only where scripts run and motion is welcome; everyone else sees the whole logo.
  *
- * Nav: the head dot arrives on load; the line is a dash of length 1 (pathLength) drawn to the
- * share of the page scrolled (--logo-draw, eased in NavBar.tsx); the node dot arrives when the
- * line is whole (data-logo-complete). Footer: the giant mark plays the same three beats once it
- * comes into view (data-play, GiantWordmarkMotion.tsx).
+ * One number, --logo-draw (0 to 1), drives the line in both places:
+ * - Nav: the head dot arrives on load; NavBar.tsx sets --logo-draw to the share of the page
+ *   scrolled, eased each frame; the node dot grows in as the line ends. Every beat is tied to the
+ *   scroll, so it all runs backwards too.
+ * - Footer: the giant mark plays the same three beats once it comes into view (data-play,
+ *   GiantWordmarkMotion.tsx), animating --logo-draw. Registered as a number so it can tween.
  */
+@property --logo-draw {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
 [data-logo-part='head'],
 [data-logo-part='node'] {
   transform-box: fill-box;
@@ -622,36 +629,33 @@ html[data-menu-open] {
 }
 @keyframes logo-draw {
   from {
-    stroke-dashoffset: 1.002;
+    --logo-draw: 0;
   }
   to {
-    stroke-dashoffset: 0.002;
+    --logo-draw: 1;
   }
 }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* A dash of 1 then a gap of 2: at 0 nothing shows. The line is born thin: its round cap would
+     otherwise pop in as a whole dot the moment it starts (Daniel), so its width grows over the
+     first seventh of the line, and shrinks the same way on the way back. */
+  :is(.site-nav, .giant-wordmark) [data-logo-part='stroke'] {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: calc(1.002 - var(--logo-draw));
+    stroke-width: calc(7.5px * min(1, var(--logo-draw) * 7));
+  }
+
   .site-nav [data-logo-part='head'] {
     animation: logo-dot-in 600ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
   }
-  /* A dash of 1 then a gap of 2: at --logo-draw 0 nothing shows, not even a round cap. */
-  .site-nav [data-logo-part='stroke'] {
-    stroke-dasharray: 1 2;
-    stroke-dashoffset: calc(1.002 - var(--logo-draw, 0));
-  }
+  /* The last dot grows with the last 8% of the line, so it follows the scroll both ways. */
   .site-nav [data-logo-part='node'] {
-    scale: 0;
-    transition: scale 520ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .site-nav[data-logo-complete='true'] [data-logo-part='node'] {
-    scale: 1;
+    scale: clamp(0, calc((var(--logo-draw) - 0.92) * 12.5), 1);
   }
 
   .giant-wordmark [data-logo-part='head'],
   .giant-wordmark [data-logo-part='node'] {
     scale: 0;
-  }
-  .giant-wordmark [data-logo-part='stroke'] {
-    stroke-dasharray: 1 2;
-    stroke-dashoffset: 1.002;
   }
   .giant-wordmark[data-play] [data-logo-part='head'] {
     animation: logo-dot-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;

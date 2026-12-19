@@ -590,12 +590,39 @@ test.describe('the nav logo draws as the page scrolls (R65)', () => {
     expect(s.node).toBe(0);
     await scrollToFraction(page, 1);
     await expect.poll(async () => (await logoState(page)).drawn).toBeGreaterThan(0.99);
-    await expect(header(page)).toHaveAttribute('data-logo-complete', 'true');
     await expect.poll(async () => (await logoState(page)).node).toBe(1);
     // And back: the line retracts, the last dot goes.
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect.poll(async () => (await logoState(page)).drawn).toBeLessThan(0.01);
     await expect.poll(async () => (await logoState(page)).node).toBe(0);
+  });
+
+  test('is born thin: no dot pops in as the line starts, nor at its end (Daniel)', async ({
+    page,
+  }) => {
+    const look = () =>
+      page.evaluate(() => {
+        const stroke = document.querySelector('#site-nav [data-logo-part="stroke"]')!;
+        const node = document.querySelector('#site-nav [data-logo-part="node"]')!;
+        const v = getComputedStyle(node).scale;
+        return {
+          width: parseFloat(getComputedStyle(stroke).strokeWidth),
+          node: v === 'none' ? 1 : parseFloat(v),
+        };
+      });
+    // Just after the scroll starts, the line's round cap is a sliver, not a full 7.5 dot.
+    await scrollToFraction(page, 0.03);
+    await expect.poll(async () => (await logoState(page)).drawn).toBeGreaterThan(0.02);
+    expect((await look()).width).toBeLessThan(2.5);
+    // Past the first stretch it is at full width.
+    await scrollToFraction(page, 0.3);
+    await expect.poll(async () => (await look()).width).toBeCloseTo(7.5, 1);
+    // The last dot grows with the scroll near the end, rather than switching on.
+    await scrollToFraction(page, 0.96);
+    await expect.poll(async () => (await logoState(page)).drawn).toBeGreaterThan(0.95);
+    const near = (await look()).node;
+    expect(near).toBeGreaterThan(0.2);
+    expect(near).toBeLessThan(0.8);
   });
 
   test('moves without jumps: the drawn length eases toward the scroll, never past it', async ({

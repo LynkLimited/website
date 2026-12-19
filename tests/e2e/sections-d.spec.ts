@@ -339,6 +339,26 @@ test.describe('the giant wordmark', () => {
       });
   });
 
+  test('its line is born thin, so no dot pops in as it starts (Daniel)', async ({ page }) => {
+    await page.goto('/en/');
+    const giant = footer(page).locator('[data-giant-wordmark]');
+    await giant.scrollIntoViewIfNeeded();
+    await expect(giant).toHaveAttribute('data-play', '');
+    // Freeze the line's draw just after it begins, then at the middle.
+    const widthAt = (ms: number) =>
+      page.evaluate((ms) => {
+        const stroke = document.querySelector('[data-giant-wordmark] [data-logo-part="stroke"]')!;
+        for (const a of stroke.getAnimations()) {
+          a.pause();
+          a.currentTime = ms;
+        }
+        return parseFloat(getComputedStyle(stroke).strokeWidth);
+      }, ms);
+    // The draw waits 360ms, then runs 900ms: 400ms is about 4% in.
+    expect(await widthAt(400)).toBeLessThan(2.5);
+    expect(await widthAt(900)).toBeCloseTo(7.5, 1);
+  });
+
   test('is whole without the play under reduced motion', async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await context.newPage();
