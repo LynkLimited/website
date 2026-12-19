@@ -1,10 +1,11 @@
 'use client';
 
 import { CaretDown, Globe } from '@phosphor-icons/react';
+import { usePathname } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { Locale } from '@/i18n/routing';
 import { track } from '@/lib/analytics';
-import { LANGUAGES, safeHash } from './items';
+import { LANGUAGES, pageInfo, safeHash } from './items';
 
 type Props = {
   locale: Locale;
@@ -141,5 +142,41 @@ export function LanguageRow({ locale, label, suffix = '' }: Props) {
         ))}
       </ul>
     </div>
+  );
+}
+
+/**
+ * Footer: the three languages as a list of links under the column's heading. The footer sits in
+ * the layout, so it learns which page it is on from the pathname, through the same allow-list.
+ */
+export function FooterLanguages({
+  locale,
+  labelledBy,
+  linkClassName = '',
+}: {
+  locale: Locale;
+  /** The id of the column heading that names the list. */
+  labelledBy: string;
+  linkClassName?: string;
+}) {
+  const { suffix } = pageInfo(usePathname(), locale);
+  const [hash] = useSectionHash();
+  return (
+    <ul aria-labelledby={labelledBy} className="flex flex-col">
+      {LANGUAGES.map((l) => (
+        <li key={l.locale}>
+          <a
+            href={hrefFor(l.locale, suffix, hash)}
+            lang={l.locale}
+            hrefLang={l.locale}
+            aria-current={l.locale === locale ? 'true' : undefined}
+            onClick={onChoose(locale, l.locale)}
+            className={linkClassName}
+          >
+            {l.name}
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

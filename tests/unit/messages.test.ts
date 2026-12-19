@@ -10,6 +10,7 @@ const flat = (o: object, p = ''): Record<string, string> =>
     {},
   );
 const vars = (s: string) => [...s.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort();
+const tags = (s: string) => [...s.matchAll(/<(\w+)>/g)].map((m) => m[1]).sort();
 
 describe('message catalogues', () => {
   it.each([
@@ -22,6 +23,7 @@ describe('message catalogues', () => {
     for (const k of Object.keys(e)) {
       expect(c[k].trim(), k).not.toBe('');
       expect(vars(c[k]), k).toEqual(vars(e[k]));
+      expect(tags(c[k]), k).toEqual(tags(e[k]));
     }
   });
 
@@ -40,7 +42,7 @@ describe('message catalogues', () => {
         'security',
         'socialProof',
         'faq',
-        'finalCta',
+        'marquee',
         'footer',
         'waitlist',
         'langSuggest',

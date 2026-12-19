@@ -27,7 +27,18 @@ SHA-256 of the committed files:
 - `mtn-momo.png`: `fba058d824fbb6b2d8f98e955347c2e9f97f47108b0aef1f4ac50e3354f35488`
 - `airtel-money.png`: `17911c66afadf2f784e5a62e432b850291321901647e5f18b0ddb46dab992746`
 
+## App-store links
+
+The footer's "Get the app" pill (spec §19.12) shows the Apple and Google Play glyphs from Phosphor (`AppleLogo`, `GooglePlayLogo`; MIT licence, already a dependency). The glyphs are Phosphor's own drawings, not the stores' official badges; Apple and Google Play are trademarks of Apple Inc. and Google LLC. Both links point to `#` (`site.appStoreUrl`, `site.playStoreUrl` in `src/content/site.ts`), and the column ships on by Daniel's decision of 19 Dec 2026 (R56, the `appStores` claim in `src/content/claims.ts`).
+
+**Launch blockers (spec §17):**
+- Set `site.appStoreUrl` and `site.playStoreUrl` to the real store listings, or switch `appStores` off. A launched site must not offer two dead store links.
+- Switch `appStores` off if the site launches before the app does.
+- Before swapping in the stores' official badges, follow Apple's and Google's badge guidelines.
+
 ## Drawn for this site
 
 - **Favicon and Apple touch icon** (`src/app/icon.svg`, `src/app/apple-icon.png`). The logo's dot-L-dot glyph in green-950 `#09251A` on a green-500 `#14B876` tile, without the ring, which can't survive 16 px (impeccable pass 1, P1-3). The 180 × 180 PNG is rendered from `icon.svg` by `node scripts/build-apple-icon.mjs`, with square corners because iOS rounds them itself. Re-run it after changing the favicon.
 - **Rwanda flag** (`src/components/brand/FlagRW.tsx`). An inline SVG drawn from the flag's public description: sky blue `#00A1DE`, yellow `#FAD201`, green `#20603D` and the golden 24-ray sun `#E5BE01`. National flags are public domain, and no third-party flag file was used.
+- **Footer lockup** (`src/components/brand/GiantWordmark.tsx`). The nav logo's own SVG mark and Satoshi wordmark, scaled with container units to fill the rail and faded with a CSS mask. No new artwork.
+- **Marquee separator** (`src/components/sections/Marquee.tsx`). A ring and a dot, drawn after the logo's ring; inline SVG, decorative.

@@ -10,7 +10,6 @@ const sectionIds = [
   'how-it-works',
   'security',
   'faq',
-  'join',
 ];
 
 test.beforeEach(async ({ page }) => {
@@ -38,7 +37,7 @@ for (const width of [1024, 1280, 1343, 1344, 1440, 1920]) {
   });
 }
 
-test('one rule token feeds every line, quieter on the dark section', async ({ browser }) => {
+test('one rule token feeds every line, quieter on the dark footer', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   await page.goto('/en/');
@@ -47,16 +46,17 @@ test('one rule token feeds every line, quieter on the dark section', async ({ br
     return {
       lightRail: before(document.querySelector('#features .rail')!),
       lightHairline: before(document.querySelector('#features')!),
-      darkRail: before(document.querySelector('#join .rail')!),
-      darkHairline: before(document.querySelector('#join')!),
+      darkRail: before(document.querySelector('#site-footer .rail')!),
+      darkRule: getComputedStyle(document.querySelector('#site-footer [data-footer-rule]')!)
+        .borderTopColor,
     };
   });
-  // --line (#DDE4E0) at 60%; on green-900, green-50 at 10%.
+  // --line (#DDE4E0) at 60%; on green-950, green-50 at 10%.
   expect(colours).toEqual({
     lightRail: 'rgba(221, 228, 224, 0.6)',
     lightHairline: 'rgba(221, 228, 224, 0.6)',
     darkRail: 'rgba(238, 252, 246, 0.1)',
-    darkHairline: 'rgba(238, 252, 246, 0.1)',
+    darkRule: 'rgba(238, 252, 246, 0.1)',
   });
   await context.close();
 });
@@ -108,6 +108,8 @@ test('skip link is the first tab stop and moves focus to main', async ({ page })
 test('every section id exists exactly once', async ({ page }) => {
   for (const id of sectionIds) await expect(page.locator(`section#${id}`)).toHaveCount(1);
   await expect(page.locator('section#social-proof')).toHaveCount(0);
+  // The final CTA is gone (R52).
+  await expect(page.locator('#join')).toHaveCount(0);
   await expect(page.locator('h1')).toHaveCount(1);
 });
 

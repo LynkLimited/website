@@ -1,10 +1,12 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { WaitlistForm } from '@/components/waitlist/WaitlistForm';
-import { Hero } from '@/components/sections/Hero';
-import { waitlistMode } from '@/lib/waitlist/config';
 import { Gate } from '@/components/Gate';
+import { Faq } from '@/components/sections/Faq';
+import { Hero } from '@/components/sections/Hero';
+import { Marquee } from '@/components/sections/Marquee';
 import { Section } from '@/components/ui/Section';
 import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
+import type { Locale } from '@/i18n/routing';
+import { waitlistMode } from '@/lib/waitlist/config';
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -19,9 +21,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     </Section>
   );
 
+  // The hero form is the page's only form (R52): the final CTA and its second form are gone,
+  // and every Join link leads to the hero.
   return (
     <>
       <Hero mode={mode} />
+      <Marquee locale={locale as Locale} />
       {placeholder('features', t('bento.heading'))}
       {placeholder('circles', t('circles.heading'), t('circles.headingMuted'))}
       {placeholder('invest', t('invest.heading'))}
@@ -30,18 +35,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {placeholder('how-it-works', t('howItWorks.heading'))}
       {placeholder('security', t('security.heading'))}
       <Gate claim="socialProof">{placeholder('social-proof', t('socialProof.heading'))}</Gate>
-      {placeholder('faq', t('faq.heading'))}
-      <Section id="join" labelledBy="join-title" tone="dark">
-        <TwoToneHeading
-          id="join-title"
-          tone="dark"
-          lead={t('finalCta.heading')}
-          rest={t('finalCta.headingMuted')}
-          className="section-head"
-        />
-        {/* Temporary: the final-CTA task replaces this section and keeps the form. */}
-        <WaitlistForm source="final" mode={mode} tone="dark" />
-      </Section>
+      <Faq />
     </>
   );
 }

@@ -5,5 +5,8 @@ export const site = {
   legalName: 'PLACEHOLDER legal entity', // placeholder until the entity is registered
   contactEmail: 'hello@lynk.example', // placeholder mailbox
   careersEmail: 'careers@lynk.example', // placeholder mailbox
-  social: { instagram: '#', x: '#', linkedin: '#' }, // placeholder profile URLs
+  social: { instagram: '#', x: '#', linkedin: '#', tiktok: '#' }, // placeholder profile URLs
+  // Placeholders: the footer's store links point nowhere until the app is listed (claims.appStores).
+  appStoreUrl: '#', // placeholder until the App Store listing exists
+  playStoreUrl: '#', // placeholder until the Google Play listing exists
 };
