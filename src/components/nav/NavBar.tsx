@@ -48,32 +48,17 @@ export function NavBar({
   const pendingTarget = useRef<string | null>(null);
   const menuId = useId();
 
-  // One passive scroll listener, throttled with requestAnimationFrame. It also draws the logo
-  // (R65): the line grows with the share of the page scrolled above the footer, eased so a fling
-  // never jumps it and a slow scroll is followed closely; the last dot comes when it is whole.
-  // And the bar stays while the page scrolls, giving way once the footer reaches it.
+  // One passive scroll listener, throttled with requestAnimationFrame: frosts the bar after 8px,
+  // and lets it give way once the footer reaches it (R65). The logo stays still (R68): the
+  // reading progress is the line on the right (ScrollProgress).
   useEffect(() => {
     const nav = bar.current;
     let frame = 0;
-    let drawn = 0;
     const paint = () => {
       frame = 0;
-      const y = window.scrollY;
-      setScrolled(y > 8);
-      let target = 1;
+      setScrolled(window.scrollY > 8);
       const footer = document.getElementById('site-footer');
-      if (footer && nav) {
-        const top = footer.getBoundingClientRect().top;
-        setAtFooter(top <= nav.offsetHeight);
-        // Whole when the footer's top meets the window's bottom: the page above it is read.
-        const end = top + y - window.innerHeight;
-        target = end <= 0 ? 1 : Math.min(1, Math.max(0, y / end));
-      }
-      drawn += (target - drawn) * 0.2;
-      if (Math.abs(target - drawn) < 0.001) drawn = target;
-      // The CSS (globals.css, R65) turns this one number into the line and the last dot.
-      nav?.style.setProperty('--logo-draw', drawn.toFixed(4));
-      if (drawn !== target) frame = requestAnimationFrame(paint);
+      if (footer && nav) setAtFooter(footer.getBoundingClientRect().top <= nav.offsetHeight);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(paint);

@@ -599,15 +599,11 @@ html[data-menu-open] {
 }
 
 /*
- * The logo draws itself (R65, Daniel): "let the first dot show, then the smile, and then the last
- * dot". Only where scripts run and motion is welcome; everyone else sees the whole logo.
- *
- * One number, --logo-draw (0 to 1), drives the line in both places:
- * - Nav: the head dot arrives on load; NavBar.tsx sets --logo-draw to the share of the page
- *   scrolled, eased each frame; the node dot grows in as the line ends. Every beat is tied to the
- *   scroll, so it all runs backwards too.
- * - Footer: the giant mark plays the same three beats once it comes into view (data-play,
- *   GiantWordmarkMotion.tsx), animating --logo-draw. Registered as a number so it can tween.
+ * The logo's three beats (R65, R68, Daniel): "let the first dot show, then the smile, and then the
+ * last dot". One number, --logo-draw (0 to 1), draws the line; registered so it can tween.
+ * - Footer: the giant mark plays once it comes into view (data-play, GiantWordmarkMotion.tsx).
+ * - Loader (LogoLoader.tsx): the same draw on a loop, forward and back, while something waits.
+ * The nav's logo stays whole and still (R68); reading progress is the line on the right below.
  */
 @property --logo-draw {
   syntax: '<number>';
@@ -635,24 +631,30 @@ html[data-menu-open] {
     --logo-draw: 1;
   }
 }
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   /* A dash of 1 then a gap of 2: at 0 nothing shows. The line is born thin: its round cap would
      otherwise pop in as a whole dot the moment it starts (Daniel), so its width grows over the
-     first seventh of the line, and shrinks the same way on the way back. */
-  :is(.site-nav, .giant-wordmark) [data-logo-part='stroke'] {
+     first seventh of the line, and shrinks the same way on the way back. The last dot grows
+     with the last 8% of the line. */
+  .logo-loader [data-logo-part='stroke'] {
     stroke-dasharray: 1 2;
     stroke-dashoffset: calc(1.002 - var(--logo-draw));
     stroke-width: calc(7.5px * min(1, var(--logo-draw) * 7));
   }
-
-  .site-nav [data-logo-part='head'] {
-    animation: logo-dot-in 600ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+  .logo-loader {
+    animation: logo-draw 1100ms cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
   }
-  /* The last dot grows with the last 8% of the line, so it follows the scroll both ways. */
-  .site-nav [data-logo-part='node'] {
+  .logo-loader [data-logo-part='node'] {
     scale: clamp(0, calc((var(--logo-draw) - 0.92) * 12.5), 1);
   }
-
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* The same line as the loader's; only where the play can run, so no-JS shows it whole. */
+  .giant-wordmark [data-logo-part='stroke'] {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: calc(1.002 - var(--logo-draw));
+    stroke-width: calc(7.5px * min(1, var(--logo-draw) * 7));
+  }
   .giant-wordmark [data-logo-part='head'],
   .giant-wordmark [data-logo-part='node'] {
     scale: 0;
@@ -665,5 +667,79 @@ html[data-menu-open] {
   }
   .giant-wordmark[data-play] [data-logo-part='node'] {
     animation: logo-dot-in 560ms cubic-bezier(0.16, 1, 0.3, 1) 1180ms both;
+  }
+}
+
+/*
+ * Reading progress (R68, Daniel): "a straight line that shows how long we have to reach the end
+ * of the page", down the right gutter, in the logo's green. A dot starts it; the line grows with
+ * --progress (ScrollProgress.tsx), born thin; a dot ends it, growing with the last 8%. A faint
+ * track shows what is left. It stands clear of the text: centred in the rail's own padding.
+ */
+@property --progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.scroll-progress {
+  --dot: 7px;
+  --bar: 2px;
+  position: fixed;
+  z-index: calc(var(--z-nav) - 1);
+  top: calc(var(--nav-h) + 16px);
+  bottom: 24px;
+  right: calc((clamp(20px, 4vw, 48px) - var(--dot)) / 2);
+  width: var(--dot);
+  pointer-events: none;
+  transition: opacity 300ms ease-out;
+}
+@media (min-width: 768px) {
+  .scroll-progress {
+    --dot: 9px;
+    --bar: 3px;
+  }
+}
+.scroll-progress[data-hidden='true'] {
+  opacity: 0;
+}
+@media (scripting: none) {
+  .scroll-progress {
+    display: none;
+  }
+}
+.scroll-progress-bar {
+  position: absolute;
+  top: calc(var(--dot) / 2);
+  bottom: calc(var(--dot) / 2);
+  left: calc((var(--dot) - var(--bar)) / 2);
+  width: var(--bar);
+  border-radius: 999px;
+}
+.scroll-progress-track {
+  background: hsl(var(--green-500) / 0.18);
+}
+.scroll-progress-line {
+  background: hsl(var(--green-500));
+  clip-path: inset(0 0 calc((1 - var(--progress)) * 100%) 0 round calc(var(--bar) / 2));
+  scale: min(1, calc(var(--progress) * 7)) 1;
+}
+.scroll-progress-dot {
+  position: absolute;
+  left: 0;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: hsl(var(--green-500));
+}
+.scroll-progress-head {
+  top: 0;
+}
+.scroll-progress-end {
+  bottom: 0;
+  scale: clamp(0, calc((var(--progress) - 0.92) * 12.5), 1);
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .scroll-progress-head {
+    animation: logo-dot-in 600ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
   }
 }

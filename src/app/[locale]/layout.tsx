@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AnalyticsScript } from '@/components/AnalyticsScript';
+import { ScrollProgress } from '@/components/nav/ScrollProgress';
 import { SiteNav } from '@/components/nav/SiteNav';
 import { Footer } from '@/components/sections/Footer';
 import { routing } from '@/i18n/routing';
@@ -36,6 +37,7 @@ export default async function LocaleLayout({
           {nav('skip')}
         </a>
         <SiteNav locale={locale} />
+        <ScrollProgress />
         <NextIntlClientProvider>
           <main id="main" tabIndex={-1}>
             {children}
