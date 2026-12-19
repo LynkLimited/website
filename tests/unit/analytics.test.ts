@@ -63,9 +63,9 @@ it.each([
 it('passes short legitimate props through unchanged', () => {
   const spy = vi.fn();
   globalThis.plausible = spy;
-  track('language_change', { section: 'go-out', locale: 'rw' });
+  track('language_change', { section: 'tickets', locale: 'rw' });
   expect(spy).toHaveBeenCalledWith('language_change', {
-    props: { section: 'go-out', locale: 'rw' },
+    props: { section: 'tickets', locale: 'rw' },
   });
 });
 
@@ -92,8 +92,8 @@ it.each([null, undefined, Object.create(null)])('never throws for props %s', (pr
 it('passes short string, number and boolean props through unchanged', () => {
   const spy = vi.fn();
   globalThis.plausible = spy;
-  track('scroll_depth', { section: 'go-out', locale: 'rw', percent: 75, ok: true });
+  track('scroll_depth', { section: 'tickets', locale: 'rw', percent: 75, ok: true });
   expect(spy).toHaveBeenCalledWith('scroll_depth', {
-    props: { section: 'go-out', locale: 'rw', percent: 75, ok: true },
+    props: { section: 'tickets', locale: 'rw', percent: 75, ok: true },
   });
 });

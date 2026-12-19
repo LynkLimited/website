@@ -53,7 +53,7 @@ function column(out: string, id: string) {
 const navLabel = {
   save: en.nav.save,
   invest: en.nav.invest,
-  'go-out': en.nav.goOut,
+  tickets: en.nav.tickets,
   circles: en.nav.circles,
   security: en.nav.security,
   faq: en.nav.faq,

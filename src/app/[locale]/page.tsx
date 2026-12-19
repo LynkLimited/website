@@ -3,7 +3,7 @@ import { Gate } from '@/components/Gate';
 import { Bento } from '@/components/sections/Bento';
 import { Circles } from '@/components/sections/Circles';
 import { Faq } from '@/components/sections/Faq';
-import { GoOut } from '@/components/sections/GoOut';
+import { Tickets } from '@/components/sections/Tickets';
 import { Hero } from '@/components/sections/Hero';
 import { Invest } from '@/components/sections/Invest';
 import { Marquee } from '@/components/sections/Marquee';
@@ -48,7 +48,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <Circles />
       <Invest />
       <Save />
-      <GoOut />
+      <Tickets />
       <Security />
       <Gate claim="socialProof">
         {placeholder('social-proof', 'mist', t('socialProof.heading'))}

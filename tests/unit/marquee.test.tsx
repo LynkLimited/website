@@ -29,7 +29,7 @@ describe('marqueeGroups', () => {
     expect(groups.map((g) => g.key)).toEqual([
       'save',
       'invest',
-      'goOut',
+      'tickets',
       'builtIn',
       'ikimina',
       'comingSoon',
@@ -134,7 +134,7 @@ describe('MarqueeView', () => {
       const out = render(l);
       expect(out).not.toMatch(/<li[^>]* lang=/);
       for (const other of (['en', 'rw', 'fr'] as const).filter((o) => o !== l)) {
-        for (const key of ['save', 'invest', 'goOut', 'builtIn', 'comingSoon'] as const) {
+        for (const key of ['save', 'invest', 'tickets', 'builtIn', 'comingSoon'] as const) {
           if (copy[other][key] !== copy[l][key]) expect(out).not.toContain(`>${copy[other][key]}<`);
         }
       }

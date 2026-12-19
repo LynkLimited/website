@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Lynk : épargnez, investissez et sortez, ensemble",
+    "title": "Lynk : épargnez, investissez et partagez vos billets, ensemble",
     "description": "Lynk relie vous, votre cercle et votre argent. Conçu à Kigali. Rejoignez la liste d'attente."
   },
   "nav": {
@@ -9,7 +9,7 @@
     "skip": "Aller au contenu",
     "save": "Épargner",
     "invest": "Investir",
-    "goOut": "Sortir",
+    "tickets": "Billets",
     "circles": "Cercles",
     "security": "Sécurité",
     "close": "Fermer le menu",
@@ -56,8 +56,8 @@
       "invest": {
         "body": "Détenez une part des plus grandes entreprises du Rwanda, en commençant petit."
       },
-      "goOut": {
-        "body": "Des billets pour les concerts où vous allez vraiment."
+      "tickets": {
+        "body": "Pour les concerts où vous allez vraiment."
       },
       "circles": {
         "body": "Votre ikimina, sur votre téléphone."
@@ -108,7 +108,7 @@
       "caption": "Votre objectif, petit à petit"
     }
   },
-  "goOut": {
+  "tickets": {
     "heading": "Kigali, réservée.",
     "headingMuted": "Concerts, matchs et festivals, avec des billets à partager.",
     "point": "Épargnez pour le grand concert avant l'ouverture des billets.",
@@ -162,7 +162,7 @@
     "items": [
       {
         "q": "Lynk est-elle une banque ?",
-        "a": "Non. Lynk est une entreprise technologique, pas une banque. C'est une seule application pour épargner, investir et sortir, seul ou avec les personnes en qui vous avez confiance.",
+        "a": "Non. Lynk est une entreprise technologique, pas une banque. C'est une seule application pour épargner, investir et réserver vos billets, seul ou avec les personnes en qui vous avez confiance.",
         "known": true
       },
       {
@@ -224,7 +224,7 @@
     "example": "Exemple",
     "save": "Épargnez ensemble",
     "invest": "Investissez ensemble",
-    "goOut": "Sortez",
+    "tickets": "Partagez vos billets",
     "builtIn": "Conçu à Kigali",
     "ikimina": "Ikimina",
     "comingSoon": "Bientôt disponible",

@@ -30,7 +30,7 @@ const COPIES = 3;
 const icons: Record<GroupKey, typeof PiggyBank> = {
   save: PiggyBank,
   invest: ChartLineUp,
-  goOut: Ticket,
+  tickets: Ticket,
   builtIn: MapPin,
   ikimina: UsersThree,
   comingSoon: Sparkle,

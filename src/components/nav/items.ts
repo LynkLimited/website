@@ -1,4 +1,4 @@
-export const NAV_ITEMS = ['save', 'invest', 'go-out', 'circles', 'security'] as const;
+export const NAV_ITEMS = ['save', 'invest', 'tickets', 'circles', 'security'] as const;
 export type NavItem = (typeof NAV_ITEMS)[number];
 
 /**
@@ -11,7 +11,7 @@ export const SECTION_IDS = [
   'circles',
   'invest',
   'save',
-  'go-out',
+  'tickets',
   'security',
   'faq',
 ] as const;
@@ -28,7 +28,7 @@ export type FooterItem = (typeof FOOTER_ITEMS)[number];
 export const SECTION_LABEL_KEY = {
   save: 'save',
   invest: 'invest',
-  'go-out': 'goOut',
+  tickets: 'tickets',
   circles: 'circles',
   security: 'security',
   faq: 'faq',

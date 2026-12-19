@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // R76: the bento pairs a photo crop with a large icon (spec §19.1); Pay shows the marks instead.
-const CARDS = ['Save', 'Invest', 'Go out', 'Circles', 'Pay'] as const;
+const CARDS = ['Save', 'Invest', 'Tickets', 'Circles', 'Pay'] as const;
 const cards = (page: Page) => page.locator('#features [data-card]');
 
 /** The distinct top edges of the cards, rounded: one entry per row. */
@@ -44,14 +44,14 @@ test('the corner chips lead to their sections, which exist; Pay has none', async
   const hrefs = await page
     .locator('#features [data-card] a')
     .evaluateAll((els) => els.map((el) => el.getAttribute('href')));
-  expect(hrefs).toEqual(['#save', '#invest', '#go-out', '#circles']);
+  expect(hrefs).toEqual(['#save', '#invest', '#tickets', '#circles']);
   for (const h of hrefs) await expect(page.locator(h!)).toHaveCount(1);
   await expect(page.locator('#features a[aria-label="More about Save"]')).toHaveCount(1);
 });
 
 test('each photo card pairs a decorative photo with a large icon', async ({ page }) => {
   await page.goto('/en/');
-  for (const name of ['Save', 'Invest', 'Go out', 'Circles']) {
+  for (const name of ['Save', 'Invest', 'Tickets', 'Circles']) {
     const card = cards(page).filter({ has: page.getByRole('heading', { name, exact: true }) });
     const img = card.locator('picture img');
     await expect(img).toHaveCount(1);

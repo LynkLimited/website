@@ -186,7 +186,7 @@ test.describe('the marquee', () => {
       await expect(exposed).toHaveCount(1);
       await expect(marquee(page).locator('ul[aria-hidden="true"]')).toHaveCount(2);
       const snapshot = await marquee(page).ariaSnapshot();
-      for (const key of ['save', 'invest', 'goOut', 'builtIn', 'comingSoon']) {
+      for (const key of ['save', 'invest', 'tickets', 'builtIn', 'comingSoon']) {
         const phrase = catalogues[l].marquee[key];
         expect(snapshot.split(phrase).length - 1, phrase).toBe(1);
         // Daniel: "Don't just do English then Rwanda then French."

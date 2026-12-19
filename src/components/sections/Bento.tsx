@@ -149,7 +149,7 @@ export function Bento() {
  * height, so Save's is drawn wider than its frame.
  */
 const PHOTO_CARDS: readonly {
-  key: 'save' | 'invest' | 'goOut' | 'circles';
+  key: 'save' | 'invest' | 'tickets' | 'circles';
   href: string;
   image: ImageName;
   Icon: typeof PiggyBank;
@@ -176,8 +176,8 @@ const PHOTO_CARDS: readonly {
     span: 'lg:col-span-2',
   },
   {
-    key: 'goOut',
-    href: '#go-out',
+    key: 'tickets',
+    href: '#tickets',
     image: 'goout-festival',
     Icon: Ticket,
     sizes: '(min-width: 1024px) 420px, (min-width: 640px) 50vw, 92vw',
