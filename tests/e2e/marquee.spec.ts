@@ -81,10 +81,12 @@ test.describe('the marquee', () => {
     await expect(first.locator('[data-marquee-pattern]')).toHaveCount(7);
     const stocks = first.locator('li', { hasText: en.marquee.example });
     await expect(stocks).toHaveCount(1);
-    for (const name of ['BK Group', 'MTN Rwanda', 'Bralirwa']) {
+    for (const name of ['BOK', 'MTNR', 'BLR', 'IMR', 'CMR']) {
       await expect(stocks).toContainText(name);
     }
-    await expect(stocks.locator('[data-trend="down"]')).toHaveCount(1);
+    await expect(stocks.locator('[data-trend="down"]')).toHaveCount(2);
+    // Each company's own logo.
+    await expect(stocks.locator('img')).toHaveCount(5);
   });
 
   test('fades the words out before they reach the pause button', async ({ page }) => {

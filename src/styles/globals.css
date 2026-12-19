@@ -338,7 +338,7 @@
   display: flex;
   width: max-content;
   /* About 56px a second at 1440px; the copy is narrower on phones, so a little slower there. */
-  animation: marquee var(--marquee-duration, 72s) linear infinite;
+  animation: marquee var(--marquee-duration, 90s) linear infinite;
 }
 .marquee-track[data-direction='right'] {
   animation-direction: reverse;
@@ -433,6 +433,26 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45em;
+  font-weight: 500;
+}
+/* Each company's own logo on a small chip, white or the brand's own colour (MTN yellow). */
+.marquee-logo {
+  display: inline-flex;
+  height: 1.5em;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 0.2em 0.35em;
+  border-radius: 0.4em;
+}
+.marquee-logo img {
+  width: auto;
+  height: 100%;
+}
+.marquee-ticker {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.marquee-price {
   font-weight: 500;
 }
 .marquee-change {
