@@ -792,23 +792,12 @@ html[data-menu-open] {
 }
 
 /*
- * Bento link cards under a mouse (R85). Daniel: "when we hover on the card, we do the arrow stuff,
- * and then also the card kind of like tilts to the right for a bit, and then... a shadowy different
- * green card... kind of like it's stacked". The li stays still, so the mouse never loses it; its
- * face tilts right (2deg; the wide Save card 1deg, so its corners travel about as far) while the
- * deeper green card behind turns a little the other way and shows at the edges. The chip's face grows and turns brand green; its arrow flies out to the top right as a
- * twin comes in from the bottom left. Transitions, so leaving halfway simply turns back. Only with
- * a mouse; under reduced motion only the chip's colour changes.
+ * Bento link cards under a mouse (R85, R88). Daniel: "when we hover on the card, we do the arrow
+ * stuff". The chip's face grows and turns brand green; its arrow flies out to the top right as a
+ * twin comes in from the bottom left. The card stays still (R85's tilt over a green card was "a
+ * bit much", R88). Transitions, so leaving halfway simply turns back. Only with a mouse; under
+ * reduced motion only the chip's colour changes.
  */
-[data-card-back] {
-  opacity: 0;
-  transition:
-    opacity 200ms ease,
-    rotate 420ms var(--ease-out-quint);
-}
-[data-card-face] {
-  transition: rotate 420ms var(--ease-out-quint);
-}
 [data-chip-face] {
   transition:
     background-color 180ms ease,
@@ -821,20 +810,10 @@ html[data-menu-open] {
   translate: -22px 22px;
 }
 @media (hover: hover) and (pointer: fine) {
-  [data-card]:hover {
-    z-index: 1;
-  }
   [data-card]:hover [data-chip-face] {
     background-color: hsl(var(--green-500));
   }
   @media (prefers-reduced-motion: no-preference) {
-    [data-card]:hover [data-card-face] {
-      rotate: var(--tilt, 2deg);
-    }
-    [data-card]:hover [data-card-back] {
-      opacity: 1;
-      rotate: calc(var(--tilt, 2deg) * -0.75);
-    }
     [data-card]:hover [data-chip-face] {
       scale: 1.12;
     }

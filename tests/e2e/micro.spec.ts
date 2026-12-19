@@ -5,8 +5,9 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
  * interactions... except the one on the dashes section, and then the images beside those dashes",
  * and on the "one app" cards: "when we hover on the card, we do the arrow stuff, and then also the
  * card kind of like tilts to the right for a bit, and then... a shadowy different green card...
- * kind of like it's stacked". So: Tickets keeps its scroll-in motion, the dashed routes keep
- * flowing, the four bento link cards answer a mouse, and nothing else moves.
+ * kind of like it's stacked". R88: "the tilt is a bit much, remove it". So: Tickets keeps its
+ * scroll-in motion, the dashed routes keep flowing, the four bento cards' arrows answer a mouse,
+ * and nothing else moves.
  */
 
 const num = (v: string) => (v === 'none' ? 1 : parseFloat(v));
@@ -57,65 +58,58 @@ test.describe('bento cards', () => {
   });
 });
 
-test.describe('bento cards under a mouse (R85)', () => {
+test.describe('bento cards under a mouse (R85, R88)', () => {
   test.skip(({ isMobile }) => isMobile, 'hover needs a mouse');
 
+  // R88, Daniel: "the tilt is a bit much, remove it". The card stays square and still, with
+  // nothing behind it (the green card only showed because the card tilted off it); the arrow
+  // stays.
+  const still = async (c: Locator) => {
+    expect(await style(c, 'rotate')).toBe('none');
+    expect(await style(c, 'translate')).toBe('none');
+    expect(await scaleOf(c)).toBe(1);
+    await expect(c.locator('[data-card-face], [data-card-back]')).toHaveCount(0);
+  };
+
   for (const key of CARDS) {
-    test(`${key}: the card tilts right over a green card, and the arrow flies out and back in`, async ({
-      page,
-    }) => {
+    test(`${key}: the card stays still and the arrow flies out and back in`, async ({ page }) => {
       await page.goto('/en/');
       const c = card(page, key);
-      const face = c.locator('[data-card-face]');
-      const back = c.locator('[data-card-back]');
       const chip = c.locator('[data-chip-face]');
       const out = c.locator('[data-arrow="out"]');
       const into = c.locator('[data-arrow="in"]');
-      // At rest: square on, nothing behind, one arrow in the chip and its twin waiting outside.
-      expect(await style(face, 'rotate')).toBe('none');
-      expect(await style(back, 'opacity')).toBe('0');
+      // At rest: one arrow in the chip, its twin waiting outside.
       expect(await style(out, 'translate')).toBe('none');
       expect(await style(into, 'translate')).not.toBe('none');
       const restChip = await style(chip, 'backgroundColor');
 
       await hoverCard(page, key);
-      // The wide Save card tilts half as far, so its corners travel about as far as the others'.
-      const [tilt, counter] = key === 'save' ? ['1deg', '-0.75deg'] : ['2deg', '-1.5deg'];
-      await expect.poll(() => style(face, 'rotate')).toBe(tilt);
-      await expect.poll(() => style(back, 'opacity')).toBe('1');
-      expect(await style(back, 'rotate')).toBe(counter);
       await expect.poll(() => style(out, 'translate')).not.toBe('none');
       await expect.poll(() => style(into, 'translate')).toBe('none');
       await expect.poll(() => scaleOf(chip)).toBeGreaterThan(1);
       expect(await style(chip, 'backgroundColor')).not.toBe(restChip);
-      // The card the mouse is on is the one hovered: its frame stays put while the face tilts.
-      expect(await style(c, 'rotate')).toBe('none');
+      await page.waitForTimeout(500);
+      await still(c);
 
       await page.mouse.move(2, 2);
-      await expect.poll(() => style(face, 'rotate')).toBe('none');
-      await expect.poll(() => style(back, 'opacity')).toBe('0');
       await expect.poll(() => style(out, 'translate')).toBe('none');
       await expect.poll(() => style(chip, 'backgroundColor')).toBe(restChip);
     });
   }
 
-  test('only the hovered card moves; its photo and icon stay as they are', async ({ page }) => {
+  test('only the arrow moves; the photo and icon stay as they are', async ({ page }) => {
     await page.goto('/en/');
     await hoverCard(page, 'invest');
-    await expect
-      .poll(() => style(card(page, 'invest').locator('[data-card-face]'), 'rotate'))
-      .toBe('2deg');
-    for (const other of ['save', 'tickets', 'circles']) {
-      expect(await style(card(page, other).locator('[data-card-face]'), 'rotate')).toBe('none');
-    }
     const c = card(page, 'invest');
+    await expect.poll(() => scaleOf(c.locator('[data-chip-face]'))).toBeGreaterThan(1);
     expect(await scaleOf(c.locator('[data-card-photo] img'))).toBe(1);
     expect(await scaleOf(c.locator('[data-card-icon]'))).toBe(1);
-    // The Pay card is not a link, so it does not answer the mouse.
-    await expect(card(page, 'pay').locator('[data-card-face], [data-card-back]')).toHaveCount(0);
+    for (const other of ['save', 'tickets', 'circles']) {
+      expect(await scaleOf(card(page, other).locator('[data-chip-face]'))).toBe(1);
+    }
   });
 
-  test('under reduced motion nothing tilts or travels; the chip still turns green', async ({
+  test('under reduced motion the arrow does not travel; the chip still turns green', async ({
     browser,
   }) => {
     const context = await browser.newContext({ reducedMotion: 'reduce' });
@@ -126,8 +120,6 @@ test.describe('bento cards under a mouse (R85)', () => {
     const restChip = await style(chip, 'backgroundColor');
     await hoverCard(page, 'save');
     await expect.poll(() => style(chip, 'backgroundColor')).not.toBe(restChip);
-    expect(await style(c.locator('[data-card-face]'), 'rotate')).toBe('none');
-    expect(await style(c.locator('[data-card-back]'), 'opacity')).toBe('0');
     expect(await style(c.locator('[data-arrow="out"]'), 'translate')).toBe('none');
     expect(await scaleOf(chip)).toBe(1);
     await context.close();
