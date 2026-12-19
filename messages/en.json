@@ -45,7 +45,29 @@
     }
   },
   "bento": {
-    "heading": "One app for your money and your plans."
+    "heading": "One app for your money and your plans.",
+    "more": "More about {name}",
+    "cards": {
+      "save": {
+        "body": "Set a goal and let it grow.",
+        "daily": "Daily",
+        "weekly": "Weekly",
+        "monthly": "Monthly"
+      },
+      "invest": {
+        "body": "Own a piece of Rwanda's biggest companies, starting small."
+      },
+      "goOut": {
+        "body": "Tickets for the shows you actually go to."
+      },
+      "circles": {
+        "body": "Your ikimina, on your phone."
+      },
+      "pay": {
+        "title": "Pay",
+        "body": "Top up from MTN MoMo or Airtel Money."
+      }
+    }
   },
   "circles": {
     "heading": "Your ikimina, without the notebook.",

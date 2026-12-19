@@ -52,6 +52,73 @@ export const images = {
     licence: 'Unsplash License',
     status: 'placeholder',
   },
+  // The sections below the hero (R76), each a placeholder like the hero's. Only two name Kigali,
+  // because only their photographers place them there.
+  // Friends laughing around a restaurant table (place not stated). Cropped above the table, whose
+  // placemat and a bottle carry brand prints.
+  'circles-table': {
+    width: 1600,
+    height: 1133,
+    widths: [480, 960, 1440],
+    source: 'https://unsplash.com/photos/iu5u3JrguHU',
+    author: 'Jim Nyamao',
+    licence: 'Unsplash License',
+    status: 'placeholder',
+  },
+  // A young woman in headphones smiling at her phone (place not stated). Cropped above a patch on
+  // her jacket.
+  'save-phone': {
+    width: 1600,
+    height: 880,
+    widths: [480, 960, 1440],
+    source: 'https://unsplash.com/photos/nBiJoRbVHmA',
+    author: 'Akinyemi Gbadamosi',
+    licence: 'Unsplash License',
+    status: 'placeholder',
+  },
+  // A glass office building against a blue sky, Kigali (the photographer's own location). No sign.
+  'invest-office': {
+    width: 1440,
+    height: 2160,
+    widths: [480, 960, 1440],
+    source: 'https://unsplash.com/photos/ePFUrcW-j60',
+    author: 'Vitalis Nwenyi',
+    licence: 'Unsplash License',
+    status: 'placeholder',
+  },
+  // Fans singing along at a Zambian musician's concert, in black and white (place not stated).
+  // Cropped right of a drinks can and its brand.
+  'goout-concert': {
+    width: 1415,
+    height: 1596,
+    widths: [480, 960],
+    source: 'https://unsplash.com/photos/sdLor2IlhM4',
+    author: 'Gift Kasweka',
+    licence: 'Unsplash License',
+    status: 'placeholder',
+  },
+  // Three friends with painted faces watching a match (place not stated). The glass in front is
+  // cropped off.
+  'goout-match': {
+    width: 1600,
+    height: 960,
+    widths: [480, 960, 1440],
+    source: 'https://unsplash.com/photos/KwNOm4j5TG4',
+    author: 'Christian Agbede',
+    licence: 'Unsplash License',
+    status: 'placeholder',
+  },
+  // Drummers carrying their drums at sunset, Africa Haguruka 2023 in Kigali (the photographer's
+  // own words). A banner on the left edge is cropped off.
+  'goout-festival': {
+    width: 1600,
+    height: 1149,
+    widths: [480, 960, 1440],
+    source: 'https://unsplash.com/photos/4Ao1XfeaMWM',
+    author: 'kelly UMURINGA',
+    licence: 'Unsplash License',
+    status: 'placeholder',
+  },
 } as const satisfies Record<string, ImageRecord>;
 
 export type ImageName = keyof typeof images;

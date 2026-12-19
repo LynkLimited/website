@@ -45,7 +45,29 @@
     }
   },
   "bento": {
-    "heading": "Porogaramu imwe y'amafaranga yawe n'ibyo uteganya."
+    "heading": "Porogaramu imwe y'amafaranga yawe n'ibyo uteganya.",
+    "more": "Menya byinshi: {name}",
+    "cards": {
+      "save": {
+        "body": "Shyiraho intego, ureke ikure.",
+        "daily": "Buri munsi",
+        "weekly": "Buri cyumweru",
+        "monthly": "Buri kwezi"
+      },
+      "invest": {
+        "body": "Gira umugabane mu bigo binini by'u Rwanda, utangiye na duke."
+      },
+      "goOut": {
+        "body": "Amatike y'ibitaramo ujyamo koko."
+      },
+      "circles": {
+        "body": "Ikimina cyawe, kuri telefoni yawe."
+      },
+      "pay": {
+        "title": "Kwishyura",
+        "body": "Shyiramo amafaranga uvuye kuri MTN MoMo cyangwa Airtel Money."
+      }
+    }
   },
   "circles": {
     "heading": "Ikimina cyawe, nta gatabo.",

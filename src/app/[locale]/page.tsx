@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Gate } from '@/components/Gate';
+import { Bento } from '@/components/sections/Bento';
 import { Faq } from '@/components/sections/Faq';
 import { Hero } from '@/components/sections/Hero';
 import { Marquee } from '@/components/sections/Marquee';
@@ -37,7 +38,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     <>
       <Hero mode={mode} />
       <Marquee locale={locale as Locale} />
-      {placeholder('features', 'default', t('bento.heading'))}
+      <Bento />
       {placeholder('circles', 'mist', t('circles.heading'), t('circles.headingMuted'))}
       {placeholder('invest', 'darker', t('invest.heading'))}
       {placeholder('save', 'default', t('save.heading'), t('save.headingMuted'))}

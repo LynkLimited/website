@@ -45,6 +45,12 @@ Every photo is a **placeholder** until Lynk's own shoot (spec §5). Each was con
 | `hero-circle` | The hero's circle: three friends laughing outdoors (National Mall, Washington, DC; not Kigali, so no caption names a place); trees cropped off | Andra C Taylor Jr | https://unsplash.com/photos/KfoNVMCFb5M | Unsplash License | placeholder |
 | `hero-invest` | The hero's shares and bonds: a man on a bench looking at his phone; cropped above the knees | Divaris Shirichena | https://unsplash.com/photos/P4yr0fvEfsc | Unsplash License | placeholder |
 | `hero-events` | The hero's concerts: an outdoor concert crowd at night (place not stated); cropped below the stage truss, which carries a Coca-Cola sign and a university seal, so no third-party mark ships | Bemnet Mesfin | https://unsplash.com/photos/femx2oumQ1U | Unsplash License | placeholder |
+| `circles-table` | Circles: friends laughing around a restaurant table (place not stated, so no caption names one); cropped above the table, whose placemat and a bottle carry brand prints | Jim Nyamao | https://unsplash.com/photos/iu5u3JrguHU | Unsplash License | placeholder |
+| `save-phone` | Save: a young woman in headphones smiling at her phone (place not stated); cropped above a patch on her jacket | Akinyemi Gbadamosi | https://unsplash.com/photos/nBiJoRbVHmA | Unsplash License | placeholder |
+| `invest-office` | The bento's Invest card: a glass office building in Kigali (the photographer's location); no sign in frame. The Kigali skyline was rejected: its tower carries an Infinix sign, and the hotels theirs | Vitalis Nwenyi | https://unsplash.com/photos/ePFUrcW-j60 | Unsplash License | placeholder |
+| `goout-concert` | Go out, concerts: fans singing along at a Zambian musician's concert, black and white (place not stated); cropped right of a drinks can and its brand | Gift Kasweka | https://unsplash.com/photos/sdLor2IlhM4 | Unsplash License | placeholder |
+| `goout-match` | Go out, matches: three friends with painted faces watching a match (place not stated); the glass in front cropped off | Christian Agbede | https://unsplash.com/photos/KwNOm4j5TG4 | Unsplash License | placeholder |
+| `goout-festival` | Go out, festivals: drummers at sunset at Africa Haguruka 2023 in Kigali (the photographer's words); a banner on the left edge cropped off | kelly UMURINGA | https://unsplash.com/photos/4Ao1XfeaMWM | Unsplash License | placeholder |
 
 ## Drawn for this site
 

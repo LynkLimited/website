@@ -23,6 +23,19 @@ it('carries the hero three moments, and no longer the Park25 couple (R74)', () =
   expect(names).not.toContain('hero-park25');
 });
 
+it('carries the sections photos: circles, save, invest and the three going-out moments (R76)', () => {
+  expect(names).toEqual(
+    expect.arrayContaining([
+      'circles-table',
+      'save-phone',
+      'invest-office',
+      'goout-concert',
+      'goout-match',
+      'goout-festival',
+    ]),
+  );
+});
+
 it('has an AVIF and a WebP at 480, 960 and 1440, never wider than the original', () => {
   for (const name of names) {
     const img = images[name];
