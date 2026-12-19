@@ -263,7 +263,7 @@
     "keptHeading": "Combien de temps nous le gardons",
     "kept": "Nous confirmerons la durée exacte avant le lancement.",
     "removalHeading": "Comment être retiré",
-    "removal": "Vous pouvez nous demander de retirer votre numéro à tout moment. Nous publierons les coordonnées de contact avant le lancement."
+    "removal": "Vous pouvez nous demander de retirer votre numéro à tout moment. Écrivez-nous à <link>{email}</link>."
   },
   "terms": {
     "title": "Conditions",

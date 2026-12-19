@@ -263,7 +263,7 @@
     "keptHeading": "Igihe tuyabika",
     "kept": "Tuzemeza igihe nyacyo mbere y'uko dutangira.",
     "removalHeading": "Uko wakurwa ku rutonde",
-    "removal": "Ushobora kudusaba gukura nimero yawe igihe icyo ari cyo cyose. Tuzatangaza uko mwatuvugisha mbere y'uko dutangira."
+    "removal": "Ushobora kudusaba gukura nimero yawe igihe icyo ari cyo cyose. Twandikire kuri <link>{email}</link>."
   },
   "terms": {
     "title": "Amabwiriza",

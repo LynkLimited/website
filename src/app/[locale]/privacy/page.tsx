@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { site } from '@/content/site';
 
 const SECTIONS = ['collected', 'why', 'where', 'kept', 'removal'] as const;
 
@@ -17,7 +18,22 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
         {SECTIONS.map((s) => (
           <section key={s} className="mt-[clamp(40px,6vw,56px)]">
             <h2 className="text-card font-medium text-ink">{t(`${s}Heading`)}</h2>
-            <p className="text-body-fluid mt-3 text-body">{t(s)}</p>
+            <p className="text-body-fluid mt-3 text-body">
+              {/* R79: how to be removed names Daniel's mailbox, from site.ts, as a link. */}
+              {s === 'removal'
+                ? t.rich('removal', {
+                    email: site.contactEmail,
+                    link: (chunks) => (
+                      <a
+                        href={`mailto:${site.contactEmail}`}
+                        className="focus-ring font-medium text-ink underline underline-offset-2"
+                      >
+                        {chunks}
+                      </a>
+                    ),
+                  })
+                : t(s)}
+            </p>
           </section>
         ))}
       </div>
