@@ -466,10 +466,10 @@
   width: max-content;
   align-items: center;
   gap: 0.16em;
-  /* The lockup is 3.257em wide: 30.4cqi fills 99% of the rail (GiantWordmark.tsx). */
-  font-size: 30.4cqi;
+  /* The lockup is 3.0em wide (smile mark, R60): 33cqi fills 99% of the rail. */
+  font-size: 33cqi;
   white-space: nowrap;
-  /* Room for the mark's 0.0577em nudge inside the mask. */
+  /* Room for the descender of the "y" inside the mask. */
   padding-bottom: 0.06em;
   mask-image: linear-gradient(to bottom, #000 10%, rgb(0 0 0 / 0.12) 100%);
 }
