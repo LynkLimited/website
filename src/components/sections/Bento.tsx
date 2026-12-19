@@ -16,10 +16,8 @@ import type { ImageName } from '@/content/images';
  * The photos are mood (alt=""): each card's words say what it is, and the section the chip leads
  * to carries the described photo.
  *
- * Under a mouse (R85, Daniel): the card tilts a little to the right over a green card behind it,
- * as if stacked, and its corner arrow flies out and a new one comes in (globals.css). The `li` is
- * the still frame the mouse rests on; the face inside it is what tilts, so the card never slides
- * out from under the pointer.
+ * Under a mouse (R85): the corner arrow flies out and a new one comes in (globals.css). The card
+ * itself stays still: R85's tilt over a green card was "a bit much" (R88).
  */
 export function Bento() {
   const t = useTranslations();
@@ -38,62 +36,52 @@ export function Bento() {
             <li
               key={key}
               data-card={key}
-              className={`relative flex flex-col ${wide ? '[--tilt:1deg]' : ''} ${span}`}
+              className={`@container relative flex flex-col rounded-2xl bg-surface p-5 sm:p-6 ${span}`}
             >
               <div
-                data-card-back=""
-                aria-hidden="true"
-                className="absolute inset-0 rounded-2xl bg-green-600"
-              />
-              <div
-                data-card-face=""
-                className="@container relative flex flex-1 flex-col rounded-2xl bg-surface p-5 sm:p-6"
+                className={`flex flex-1 flex-col ${wide ? '@[38rem]:flex-row @[38rem]:gap-8' : ''}`}
               >
                 <div
-                  className={`flex flex-1 flex-col ${wide ? '@[38rem]:flex-row @[38rem]:gap-8' : ''}`}
+                  data-card-words=""
+                  className={wide ? '@[38rem]:flex @[38rem]:w-[38%] @[38rem]:flex-col' : ''}
                 >
-                  <div
-                    data-card-words=""
-                    className={wide ? '@[38rem]:flex @[38rem]:w-[38%] @[38rem]:flex-col' : ''}
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <h3 className="text-card font-bold [font-stretch:82%] text-ink">{title}</h3>
-                      <CornerChip href={href} label={t('bento.more', { name: title })} stretch />
-                    </div>
-                    <p className="text-body-fluid mt-2 max-w-[30ch] text-body">
-                      {t(`bento.cards.${key}.body`)}
+                  <div className="flex items-start justify-between gap-4">
+                    <h3 className="text-card font-bold [font-stretch:82%] text-ink">{title}</h3>
+                    <CornerChip href={href} label={t('bento.more', { name: title })} stretch />
+                  </div>
+                  <p className="text-body-fluid mt-2 max-w-[30ch] text-body">
+                    {t(`bento.cards.${key}.body`)}
+                  </p>
+                  {wide ? (
+                    // How often, said plainly (save.headingMuted): the three rhythms as quiet pills.
+                    <p className="mt-5 flex flex-wrap gap-2 @[38rem]:mt-auto">
+                      {(['daily', 'weekly', 'monthly'] as const).map((r) => (
+                        <span
+                          key={r}
+                          className="text-small rounded-full bg-white px-3 py-1.5 font-medium text-ink"
+                        >
+                          {t(`bento.cards.save.${r}`)}
+                        </span>
+                      ))}
                     </p>
-                    {wide ? (
-                      // How often, said plainly (save.headingMuted): the three rhythms as quiet pills.
-                      <p className="mt-5 flex flex-wrap gap-2 @[38rem]:mt-auto">
-                        {(['daily', 'weekly', 'monthly'] as const).map((r) => (
-                          <span
-                            key={r}
-                            className="text-small rounded-full bg-white px-3 py-1.5 font-medium text-ink"
-                          >
-                            {t(`bento.cards.save.${r}`)}
-                          </span>
-                        ))}
-                      </p>
-                    ) : null}
-                  </div>
-                  <div
-                    data-card-photo=""
-                    className={`relative mt-5 min-h-52 flex-1 overflow-hidden rounded-xl bg-green-950 sm:min-h-56 ${wide ? '@[38rem]:mt-0' : ''}`}
+                  ) : null}
+                </div>
+                <div
+                  data-card-photo=""
+                  className={`relative mt-5 min-h-52 flex-1 overflow-hidden rounded-xl bg-green-950 sm:min-h-56 ${wide ? '@[38rem]:mt-0' : ''}`}
+                >
+                  <Picture
+                    name={image}
+                    alt=""
+                    sizes={sizes}
+                    className={`absolute inset-0 h-full w-full object-cover ${position}`}
+                  />
+                  <span
+                    data-card-icon=""
+                    className="absolute bottom-3 left-3 grid size-14 place-items-center rounded-full bg-green-500 text-green-950"
                   >
-                    <Picture
-                      name={image}
-                      alt=""
-                      sizes={sizes}
-                      className={`absolute inset-0 h-full w-full object-cover ${position}`}
-                    />
-                    <span
-                      data-card-icon=""
-                      className="absolute bottom-3 left-3 grid size-14 place-items-center rounded-full bg-green-500 text-green-950"
-                    >
-                      <Icon size={28} weight="bold" aria-hidden="true" />
-                    </span>
-                  </div>
+                    <Icon size={28} weight="bold" aria-hidden="true" />
+                  </span>
                 </div>
               </div>
             </li>
