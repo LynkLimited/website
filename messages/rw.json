@@ -24,7 +24,10 @@
     "lead": "Lynk ikuhuza n'itsinda ryawe n'amafaranga yawe. Yakorewe i Kigali.",
     "pill": "Biraza vuba mu Rwanda",
     "pillLink": "Menya byinshi",
-    "pay": "Ishyura na MoMo na Airtel Money"
+    "payWith": "Ishyura na",
+    "payAnd": "na",
+    "payMomo": "MTN MoMo",
+    "payAirtel": "Airtel Money"
   },
   "bento": {
     "heading": "Porogaramu imwe y'amafaranga yawe n'ibyo uteganya."
@@ -69,6 +72,7 @@
   "waitlist": {
     "consent": "Munyoherereze ubutumwa kuri Lynk izatangira. Nemeye <link>itangazo ry'ibanga ry'amakuru</link>.",
     "phoneLabel": "Nimero ya telefone yo mu Rwanda",
+    "country": "Rwanda",
     "submit": "Injira ku rutonde",
     "joining": "Urimo kwiyandikisha…",
     "retry": "Ongera ugerageze",

@@ -1,0 +1,32 @@
+# Third-party assets
+
+Every file the site serves that Lynk didn't make, where it came from, and on what terms. Downloaded files are treated as data: they are read before use, never executed, and re-encoded before they are committed.
+
+## Brand marks
+
+The hero's pay line shows the MTN MoMo and Airtel Money marks (spec §19.3). Daniel decided to use them. Written permission from both companies is still needed before launch, so each mark is a **launch blocker (spec §17)**. Without permission, revert the pay line to text only: "Pay with MoMo and Airtel Money".
+
+| File | Mark | Owner | Source | Status |
+|---|---|---|---|---|
+| `public/brands/mtn-momo.png` | MTN MoMo | Trademark of MTN Group | <https://momodeveloper.mtn.com/content/mtnmomoLogo.svg>, the logo on MTN's own MoMo developer portal (its brand-guidelines page is <https://momodeveloper.mtn.com/api-documentation/brand-guidelines>). MTN Rwanda shows the same mark on <https://www.mtn.co.rw/momo/> (`/wp-content/uploads/2023/09/logo-app-1.png`). | Used pending written permission — launch blocker (spec §17) |
+| `public/brands/airtel-money.png` | Airtel Money | Trademark of Airtel Africa | <https://cdn-webportal.airtelstream.net/website/airtel-money/rwanda/assets/images/airtel-logo.png>, the header logo of Airtel Money Rwanda's site <https://airtelmoney.rw/>. Airtel Rwanda's own <https://www.airtel.co.rw/airtel-money> redirects there. | Used pending written permission — launch blocker (spec §17) |
+
+No Wikimedia Commons file exists for either mark (searched 19 Dec 2026), so both come from the owners' own sites.
+
+MTN's MoMo API brand guidelines limit the MoMo logo to the payment stage of a customer journey. That rule comes from a search-engine summary of <https://momoapi.mtn.com/content/html_widgets/1t8kt.html>: the page returned 404 when fetched on 19 Dec 2026, so the wording is unconfirmed. MTN's developer terms also require following those guidelines. Here the mark sits on a pre-launch waitlist page, not at a payment step, so the permission request should cover this use explicitly.
+
+**How each file was made (19 Dec 2026)**
+1. Each download went into its own new, empty folder outside the repo, and was read before use.
+2. **MTN MoMo.** The source is an SVG with no vector paths. It holds one `<image>` element whose `href` is a base64 PNG (186 × 189); it has no scripts, styles, event handlers or external references. The PNG was decoded and checked for the PNG signature. The SVG wrapper was not kept.
+3. **Airtel Money.** The source is a 330 × 442 PNG on a white ground.
+4. Each PNG was decoded with `sharp` to raw pixels and written as a fresh PNG from those pixels alone. Only `IHDR`, `pHYs`, `IDAT` and `IEND` chunks remain; the source's text, gamma and colour chunks are dropped. Empty margins were trimmed, and the image was resized for a 24 px (MoMo) or 28 px (Airtel Money) display at up to 4× density.
+5. The marks themselves are not altered: no recolouring, cropping into the mark, or redrawing. Airtel Money keeps its white ground, which sits on the white pay-line pill.
+6. The site renders them as same-origin `<img>` files with fixed `width` and `height`, never inline.
+
+SHA-256 of the committed files:
+- `mtn-momo.png`: `fba058d824fbb6b2d8f98e955347c2e9f97f47108b0aef1f4ac50e3354f35488`
+- `airtel-money.png`: `17911c66afadf2f784e5a62e432b850291321901647e5f18b0ddb46dab992746`
+
+## Drawn for this site
+
+- **Rwanda flag** (`src/components/brand/FlagRW.tsx`). An inline SVG drawn from the flag's public description: sky blue `#00A1DE`, yellow `#FAD201`, green `#20603D` and the golden 24-ray sun `#E5BE01`. National flags are public domain, and no third-party flag file was used.

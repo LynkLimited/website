@@ -67,6 +67,54 @@ test('the phone input sits above the fold at 390x844', async ({ browser }) => {
   await context.close();
 });
 
+for (const locale of ['en', 'fr', 'rw']) {
+  test(`the whole phone card sits above the fold at 390x844 in ${locale}`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await page.goto(`/${locale}/`);
+    await page.waitForTimeout(700); // let the fade-up settle so the box is final
+    const card = await page.locator('#waitlist-hero [data-phone-card]').boundingBox();
+    expect(card).not.toBeNull();
+    console.log(`${locale} phone card bottom: ${card!.y + card!.height}`);
+    expect(card!.y + card!.height).toBeLessThan(844);
+    await context.close();
+  });
+
+  test(`the +250 chip and 788 123 456 share one row at 360px in ${locale}`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 360, height: 800 } });
+    const page = await context.newPage();
+    await page.goto(`/${locale}/`);
+    await page.waitForTimeout(700);
+    const input = page.locator('#waitlist-hero [data-field="phone"]');
+    await input.fill('788 123 456');
+    const fit = await page.evaluate(() => {
+      const card = document.querySelector('#waitlist-hero [data-phone-card]')!;
+      const chip = document.querySelector('#waitlist-hero-prefix')!.getBoundingClientRect();
+      const field = document.querySelector<HTMLInputElement>(
+        '#waitlist-hero [data-field="phone"]',
+      )!;
+      const box = field.getBoundingClientRect();
+      const frame = card.getBoundingClientRect();
+      return {
+        sameRow: chip.bottom > box.top && chip.top < box.bottom,
+        chipBeforeField: chip.right <= box.left,
+        // The whole value is visible: nothing scrolled out of the field.
+        noOverflow: field.scrollWidth <= field.clientWidth,
+        inside: frame.left <= chip.left && box.right <= frame.right,
+        noPageScroll: document.documentElement.scrollWidth <= window.innerWidth,
+      };
+    });
+    expect(fit).toEqual({
+      sameRow: true,
+      chipBeforeField: true,
+      noOverflow: true,
+      inside: true,
+      noPageScroll: true,
+    });
+    await context.close();
+  });
+}
+
 test('the Join button is green-500 with green-950 text and at least 48px tall', async ({
   page,
 }) => {
@@ -80,18 +128,76 @@ test('the Join button is green-500 with green-950 text and at least 48px tall', 
   expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(48);
 });
 
-test('payment line is plain text and no partner logos exist', async ({ page }) => {
+test('the pay line shows the real MTN MoMo and Airtel Money marks, loaded and same-origin', async ({
+  page,
+}) => {
   await page.goto('/en/');
-  const hero = page.locator('#top');
-  await expect(hero.getByText('Pay with MoMo and Airtel Money')).toBeVisible();
-  const alts = await page
-    .locator('img')
-    .evaluateAll((els) => els.map((e) => e.getAttribute('alt')));
-  for (const a of alts) expect(a ?? '').not.toMatch(/momo|airtel|mtn/i);
-  expect(await hero.locator('.pay-line img, .pay-line svg').count()).toBe(0);
-  // No inline SVG other than the decorative route line and icons, all aria-hidden.
-  const unhidden = await hero.locator('svg:not([aria-hidden="true"])').count();
-  expect(unhidden).toBe(0);
+  const line = page.locator('#top .pay-line');
+  await expect(line).toBeVisible();
+  const marks = line.locator('img');
+  await expect(marks).toHaveCount(2);
+  await expect(marks.nth(0)).toHaveAttribute('alt', 'MTN MoMo');
+  await expect(marks.nth(1)).toHaveAttribute('alt', 'Airtel Money');
+  // Wait for both to decode, then check they are real pixels from this origin.
+  await expect
+    .poll(() => marks.evaluateAll((els) => (els as HTMLImageElement[]).every((e) => e.complete)))
+    .toBe(true);
+  const info = await marks.evaluateAll((els) =>
+    (els as HTMLImageElement[]).map((e) => {
+      const url = new URL(e.currentSrc || e.src);
+      return {
+        path: url.pathname,
+        sameOrigin: url.origin === location.origin,
+        natural: e.naturalWidth,
+        height: e.getBoundingClientRect().height,
+      };
+    }),
+  );
+  for (const mark of info) {
+    expect(mark.path).toMatch(/^\/brands\/[a-z-]+\.png$/);
+    expect(mark.sameOrigin).toBe(true);
+    expect(mark.natural).toBeGreaterThan(0);
+    expect(mark.height).toBeGreaterThanOrEqual(20);
+    expect(mark.height).toBeLessThanOrEqual(28);
+  }
+  // Screen readers get the whole sentence; the visible words are only "Pay with".
+  const spoken = await line.evaluate((el) => {
+    const parts: string[] = [];
+    const walk = (node: Node) => {
+      if (node.nodeType === Node.TEXT_NODE) parts.push(node.textContent ?? '');
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+      const element = node as HTMLElement;
+      if (element.getAttribute('aria-hidden') === 'true') return;
+      if (element instanceof HTMLImageElement) parts.push(` ${element.alt} `);
+      element.childNodes.forEach(walk);
+    };
+    walk(el);
+    return parts.join('').replace(/\s+/g, ' ').trim();
+  });
+  expect(spoken).toBe('Pay with MTN MoMo and Airtel Money');
+  // The marks are files, never inline third-party SVG; every SVG left in the hero is decorative.
+  expect(await line.locator('svg').count()).toBe(0);
+  expect(await page.locator('#top svg:not([aria-hidden="true"])').count()).toBe(0);
+});
+
+test('the Rwanda flag sits in the hero pill and in the +250 chip, hidden from assistive tech', async ({
+  page,
+}) => {
+  await page.goto('/en/');
+  const pill = page.locator('#top p', { hasText: 'Coming soon in Rwanda' });
+  const chip = page.locator('#waitlist-hero-prefix');
+  for (const host of [pill, chip]) {
+    const flag = host.locator('svg[data-flag="rw"]');
+    await expect(flag).toHaveCount(1);
+    await expect(flag).toBeVisible();
+    await expect(flag).toHaveAttribute('aria-hidden', 'true');
+    await expect(flag).toHaveAttribute('focusable', 'false');
+    const box = (await flag.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(18);
+    expect(box.width).toBeLessThanOrEqual(24);
+    expect(box.height).toBe(box.width);
+  }
+  await expect(chip).toHaveText('+250');
 });
 
 test('the phone mockup holds nothing focusable', async ({ page }) => {

@@ -360,3 +360,145 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('#joined')).toBeHidden();
   });
 });
+
+test.describe('the phone card', () => {
+  const card = (page: Page) => hero(page).locator('[data-phone-card]');
+  const caret = (page: Page) =>
+    phone(page).evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd]);
+
+  test('typing 788123456 groups it as 788 123 456', async ({ page }) => {
+    await open(page);
+    await phone(page).click();
+    await page.keyboard.type('788123456');
+    await expect(phone(page)).toHaveValue('788 123 456');
+    expect(await caret(page)).toEqual([11, 11]);
+  });
+
+  test('pasting +250788123456 shows 788 123 456 and still posts +250788123456', async ({
+    page,
+    context,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'clipboard permissions are Chromium-only');
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const requests = await mockEndpoint(page);
+    await open(page);
+    await page.evaluate(() => navigator.clipboard.writeText('+250788123456'));
+    await phone(page).click();
+    await page.keyboard.press('ControlOrMeta+V');
+    await expect(phone(page)).toHaveValue('788 123 456');
+    await consent(page).check();
+    await submit(page).click();
+    await expect(page.getByText(en.waitlist.success)).toBeVisible();
+    expect(requests[0].phone).toBe('+250788123456');
+  });
+
+  test('typing 07881234567 stays exactly as typed and submits as invalid', async ({ page }) => {
+    await open(page);
+    await phone(page).fill('07881234567');
+    await expect(phone(page)).toHaveValue('07881234567');
+    await consent(page).check();
+    await submit(page).click();
+    await expect(page.locator('#waitlist-hero-phone-error')).toHaveText(en.waitlist.errors.invalid);
+    await expect(phone(page)).toHaveValue('07881234567');
+  });
+
+  test('typing in the middle keeps the caret after the typed digit', async ({ page }) => {
+    await open(page);
+    await phone(page).click();
+    await page.keyboard.type('788456');
+    await expect(phone(page)).toHaveValue('788 456');
+    await phone(page).evaluate((el: HTMLInputElement) => el.setSelectionRange(3, 3));
+    await page.keyboard.type('1');
+    await expect(phone(page)).toHaveValue('788 145 6');
+    expect(await caret(page)).toEqual([5, 5]);
+    await page.keyboard.type('2');
+    await expect(phone(page)).toHaveValue('788 124 56');
+    expect(await caret(page)).toEqual([6, 6]);
+  });
+
+  test('backspace just after a group gap deletes the digit before it', async ({ page }) => {
+    await open(page);
+    await phone(page).click();
+    await page.keyboard.type('788123');
+    await phone(page).evaluate((el: HTMLInputElement) => el.setSelectionRange(4, 4));
+    await page.keyboard.press('Backspace');
+    await expect(phone(page)).toHaveValue('781 23');
+    expect(await caret(page)).toEqual([2, 2]);
+  });
+
+  test('a click on the card outside the input, even on the chip, lands at the end of the field', async ({
+    page,
+  }) => {
+    await open(page);
+    await phone(page).fill('788 123');
+    await phone(page).evaluate((el: HTMLInputElement) => el.blur());
+    await page.locator('#waitlist-hero-prefix').click();
+    await expect(phone(page)).toBeFocused();
+    expect(await caret(page)).toEqual([7, 7]);
+  });
+
+  test('an invalid number gives the card a danger border and the error sits below it', async ({
+    page,
+  }) => {
+    await open(page);
+    const before = await card(page).evaluate((el) => getComputedStyle(el).borderTopColor);
+    await phone(page).fill('688');
+    await submit(page).click();
+    const error = page.locator('#waitlist-hero-phone-error');
+    await expect(error).toBeVisible();
+    // tokens.css --danger: 4 74% 46%
+    await expect
+      .poll(() => card(page).evaluate((el) => getComputedStyle(el).borderTopColor))
+      .toBe('rgb(204, 42, 30)');
+    expect(before).not.toBe('rgb(204, 42, 30)');
+    const cardBox = (await card(page).boundingBox())!;
+    const errorBox = (await error.boundingBox())!;
+    expect(errorBox.y).toBeGreaterThanOrEqual(cardBox.y + cardBox.height);
+    expect(await card(page).locator('#waitlist-hero-phone-error').count()).toBe(0);
+  });
+
+  test('focusing the field rings the whole card in the focus colour, red while invalid', async ({
+    page,
+  }) => {
+    await open(page);
+    const ringOf = () =>
+      card(page).evaluate((el) => {
+        const s = getComputedStyle(el);
+        return {
+          style: s.outlineStyle,
+          width: s.outlineWidth,
+          color: s.outlineColor,
+          border: s.borderTopColor,
+        };
+      });
+    expect((await ringOf()).style).toBe('none');
+    await phone(page).focus();
+    // --green-700: 156 82% 27%, the light sections' focus ring; the border joins it.
+    const green = 'rgb(12, 125, 80)';
+    // The border eases over 250ms, so wait for it to settle.
+    await expect
+      .poll(ringOf)
+      .toEqual({ style: 'solid', width: '2px', color: green, border: green });
+    await phone(page).fill('688');
+    await submit(page).click();
+    await expect(phone(page)).toBeFocused();
+    // --danger: 4 74% 46%.
+    const red = 'rgb(204, 42, 30)';
+    await expect.poll(ringOf).toEqual({ style: 'solid', width: '2px', color: red, border: red });
+  });
+
+  test('the final form keeps a light card on green-900 with a light focus ring', async ({
+    page,
+  }) => {
+    await open(page);
+    const finalCard = page.locator('#waitlist-final [data-phone-card]');
+    await page.locator('#waitlist-final input[data-field=phone]').focus();
+    const look = await finalCard.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { fill: s.backgroundColor, ring: s.outlineColor };
+    });
+    // White card; --green-300 (156 60% 68%) is the dark sections' focus ring.
+    expect(look).toEqual({ fill: 'rgb(255, 255, 255)', ring: 'rgb(124, 222, 183)' });
+  });
+});

@@ -24,7 +24,10 @@
     "lead": "Lynk relie vous, votre cercle et votre argent. Conçu à Kigali.",
     "pill": "Bientôt au Rwanda",
     "pillLink": "En savoir plus",
-    "pay": "Payez avec MoMo et Airtel Money"
+    "payWith": "Payez avec",
+    "payAnd": "et",
+    "payMomo": "MTN MoMo",
+    "payAirtel": "Airtel Money"
   },
   "bento": {
     "heading": "Une seule appli pour votre argent et vos projets."
@@ -69,6 +72,7 @@
   "waitlist": {
     "consent": "Envoyez-moi un SMS pour le lancement de Lynk. J'accepte l’<link>avis de confidentialité</link>.",
     "phoneLabel": "Numéro de téléphone rwandais",
+    "country": "Rwanda",
     "submit": "Rejoindre la liste d'attente",
     "joining": "Inscription…",
     "retry": "Réessayer",
