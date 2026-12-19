@@ -8,17 +8,23 @@ export type AnalyticsEvent =
 
 type Props = Record<string, string | number | boolean>;
 
-// A run of 7+ digits, once common phone separators are stripped, could be a phone number.
-// Such props are dropped, whatever their key.
-const SEPARATORS = /[\s\-.()/+]/g;
-const LOOKS_LIKE_PHONE = /\d{7,}/;
+// Props are kept only if they are plain strings, numbers or booleans with fewer than 7 digits of
+// any script in total. Separators, however written, cannot hide a phone number from a count.
+const MAX_DIGITS = 6;
+
+function isSafe(value: unknown): boolean {
+  if (typeof value !== 'string' && typeof value !== 'number' && typeof value !== 'boolean') {
+    return false;
+  }
+  return (String(value).match(/\p{Nd}/gu)?.length ?? 0) <= MAX_DIGITS;
+}
 
 export function track(event: AnalyticsEvent, props: Props = {}): void {
-  const safe: Props = {};
-  for (const [key, value] of Object.entries(props)) {
-    if (!LOOKS_LIKE_PHONE.test(String(value).replace(SEPARATORS, ''))) safe[key] = value;
-  }
   try {
+    const safe: Props = {};
+    for (const [key, value] of Object.entries(props)) {
+      if (isSafe(value)) safe[key] = value;
+    }
     globalThis.plausible?.(event, { props: safe });
   } catch {
     // Analytics must never break the page.
