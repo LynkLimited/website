@@ -5,9 +5,11 @@ import { Circles } from '@/components/sections/Circles';
 import { Faq } from '@/components/sections/Faq';
 import { GoOut } from '@/components/sections/GoOut';
 import { Hero } from '@/components/sections/Hero';
+import { HowItWorks } from '@/components/sections/HowItWorks';
 import { Invest } from '@/components/sections/Invest';
 import { Marquee } from '@/components/sections/Marquee';
 import { Save } from '@/components/sections/Save';
+import { Security } from '@/components/sections/Security';
 import { Section, type SectionTone } from '@/components/ui/Section';
 import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
 import type { Locale } from '@/i18n/routing';
@@ -47,8 +49,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <Invest />
       <Save />
       <GoOut />
-      {placeholder('how-it-works', 'mist', t('howItWorks.heading'))}
-      {placeholder('security', 'dark', t('security.heading'))}
+      <HowItWorks />
+      <Security />
       <Gate claim="socialProof">
         {placeholder('social-proof', 'mist', t('socialProof.heading'))}
       </Gate>

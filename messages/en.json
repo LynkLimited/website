@@ -131,10 +131,33 @@
     }
   },
   "howItWorks": {
-    "heading": "How it works"
+    "heading": "How it works",
+    "steps": [
+      "Sign up with your phone number and ID.",
+      "Add money from MTN MoMo or Airtel Money.",
+      "Save, invest and go out."
+    ]
   },
   "security": {
-    "heading": "Security and trust"
+    "heading": "Security and trust",
+    "items": {
+      "yourName": {
+        "title": "Your money, your name",
+        "body": "Lynk is designed so every franc, share and unit is recorded in your own name."
+      },
+      "licensed": {
+        "title": "Licensed partners",
+        "body": "Your money is held by partners licensed by BNR and CMA."
+      },
+      "dataInRwanda": {
+        "title": "Data stays in Rwanda",
+        "body": "Your personal data is stored in Rwanda, as the law requires."
+      },
+      "locked": {
+        "title": "Locked to you",
+        "body": "Lynk is designed so your account stays locked to you, with a PIN, device binding and an alert on every transaction."
+      }
+    }
   },
   "socialProof": {
     "heading": "What early testers say"
