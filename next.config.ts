@@ -1,5 +1,12 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { assertWaitlistEnv } from './src/lib/waitlist/config';
+
+assertWaitlistEnv({
+  endpoint: process.env.NEXT_PUBLIC_WAITLIST_ENDPOINT,
+  preview: process.env.LYNK_PREVIEW,
+  nodeEnv: process.env.NODE_ENV,
+});
 
 const withNextIntl = createNextIntlPlugin();
 
