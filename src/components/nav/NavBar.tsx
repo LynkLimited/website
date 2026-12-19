@@ -37,40 +37,58 @@ export function NavBar({
   labels: Labels;
 }) {
   const [scrolled, setScrolled] = useState(false);
-  const [pastHero, setPastHero] = useState(false);
+  const [atFooter, setAtFooter] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
   const { suffix, isHome } = pageInfo(usePathname(), locale);
   const base = isHome ? '' : `/${locale}/`;
   const toggle = useRef<HTMLButtonElement>(null);
+  const bar = useRef<HTMLElement>(null);
   const pendingTarget = useRef<string | null>(null);
   const menuId = useId();
 
-  // One passive scroll listener, throttled with requestAnimationFrame.
+  // One passive scroll listener, throttled with requestAnimationFrame. It also draws the logo
+  // (R65): the line grows with the share of the page scrolled above the footer, eased so a fling
+  // never jumps it and a slow scroll is followed closely; the last dot comes when it is whole.
+  // And the bar stays while the page scrolls, giving way once the footer reaches it.
   useEffect(() => {
-    let lastY = window.scrollY;
+    const nav = bar.current;
     let frame = 0;
-    const update = () => {
+    let drawn = 0;
+    let complete: boolean | null = null;
+    const paint = () => {
       frame = 0;
       const y = window.scrollY;
       setScrolled(y > 8);
-      if (y > lastY) {
-        // Pages without a hero (privacy, terms) never hide the bar.
-        const hero = document.getElementById('top');
-        if (hero && hero.getBoundingClientRect().bottom <= 0) setPastHero(true);
-      } else if (y < lastY) {
-        setPastHero(false);
+      let target = 1;
+      const footer = document.getElementById('site-footer');
+      if (footer && nav) {
+        const top = footer.getBoundingClientRect().top;
+        setAtFooter(top <= nav.offsetHeight);
+        // Whole when the footer's top meets the window's bottom: the page above it is read.
+        const end = top + y - window.innerHeight;
+        target = end <= 0 ? 1 : Math.min(1, Math.max(0, y / end));
       }
-      lastY = y;
+      drawn += (target - drawn) * 0.2;
+      if (Math.abs(target - drawn) < 0.001) drawn = target;
+      nav?.style.setProperty('--logo-draw', drawn.toFixed(4));
+      const whole = drawn >= 0.995;
+      if (whole !== complete) {
+        complete = whole;
+        nav?.setAttribute('data-logo-complete', String(whole));
+      }
+      if (drawn !== target) frame = requestAnimationFrame(paint);
     };
     const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      if (!frame) frame = requestAnimationFrame(paint);
     };
-    update();
+    paint();
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
   }, []);
@@ -129,11 +147,12 @@ export function NavBar({
     } else toggle.current?.focus();
   }, [menuOpen]);
 
-  const hidden = pastHero && !focusWithin && !menuOpen;
+  const hidden = atFooter && !focusWithin && !menuOpen;
 
   return (
     <>
       <header
+        ref={bar}
         id="site-nav"
         className="site-nav"
         data-scrolled={scrolled}

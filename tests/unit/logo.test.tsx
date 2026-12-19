@@ -54,3 +54,14 @@ it('draws the giant footer wordmark from the same mark, as decoration only', () 
   expect(out).not.toContain('role="img"');
   expect(out).not.toContain('aria-label');
 });
+
+it('names its parts for the motion (R65): the head dot, the line, the node dot', () => {
+  const out = html(<Logo variant="onLight" />);
+  expect([...out.matchAll(/data-logo-part="(\w+)"/g)].map((m) => m[1])).toEqual([
+    'head',
+    'stroke',
+    'node',
+  ]);
+  // The line measures 1, so a dash of 1 shifted by (1 - progress) draws exactly that share.
+  expect(out).toMatch(/<path[^>]*pathLength="1"/);
+});

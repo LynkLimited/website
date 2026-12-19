@@ -1,3 +1,4 @@
+import { GiantWordmarkMotion } from './GiantWordmarkMotion';
 import { LogoMark, wordTone } from './Logo';
 
 /**
@@ -11,7 +12,7 @@ import { LogoMark, wordTone } from './Logo';
  */
 export function GiantWordmark({ className = '' }: { className?: string }) {
   return (
-    <div aria-hidden="true" data-giant-wordmark="" className={`giant-wordmark ${className}`}>
+    <GiantWordmarkMotion className={`giant-wordmark ${className}`}>
       <div className="giant-wordmark-lockup">
         <LogoMark
           variant="onDarkDisplay"
@@ -21,6 +22,6 @@ export function GiantWordmark({ className = '' }: { className?: string }) {
           lynk
         </span>
       </div>
-    </div>
+    </GiantWordmarkMotion>
   );
 }

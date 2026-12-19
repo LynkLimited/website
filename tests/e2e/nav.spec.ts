@@ -103,11 +103,20 @@ test.describe('desktop nav', () => {
     await expect(header(page)).toHaveCSS('border-bottom-width', '0px');
   });
 
-  test('hides on scroll down past the hero and returns on scroll up', async ({ page }) => {
-    await expect(header(page)).toHaveAttribute('data-hidden', 'false');
+  test('stays while the page scrolls, leaves once the footer reaches it, and comes back', async ({
+    page,
+  }) => {
+    // Daniel (R65): the bar stays so its logo can draw; it gives way to the footer's own.
     await page.evaluate(() => window.scrollTo(0, 2000));
+    await expect(header(page)).toHaveAttribute('data-scrolled', 'true');
+    await expect(header(page)).toHaveAttribute('data-hidden', 'false');
+    await page.evaluate(() =>
+      window.scrollTo(0, document.getElementById('site-footer')!.offsetTop),
+    );
     await expect(header(page)).toHaveAttribute('data-hidden', 'true');
-    await page.evaluate(() => window.scrollTo(0, 1800));
+    await page.evaluate(() =>
+      window.scrollTo(0, document.getElementById('site-footer')!.offsetTop - 600),
+    );
     await expect(header(page)).toHaveAttribute('data-hidden', 'false');
   });
 
@@ -118,7 +127,9 @@ test.describe('desktop nav', () => {
   });
 
   test('keyboard focus brings a hidden nav back', async ({ page }) => {
-    await page.evaluate(() => window.scrollTo(0, 2000));
+    await page.evaluate(() =>
+      window.scrollTo(0, document.getElementById('site-footer')!.offsetTop),
+    );
     await expect(header(page)).toHaveAttribute('data-hidden', 'true');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
@@ -433,13 +444,13 @@ test.describe('legal pages', () => {
     expect(
       await page.evaluate(() => document.querySelector('#site-nav')!.matches(':focus-within')),
     ).toBe(false);
-    await page.evaluate(() => {
-      document.body.style.minHeight = '5000px'; // the legal page is short; make it scrollable
-    });
-    await page.evaluate(() => window.scrollTo(0, 1000));
-    await page.evaluate(() => window.scrollBy(0, 1000));
-    await expect(header(page)).toHaveAttribute('data-scrolled', 'true');
+    // Same rule as the home page: the bar stays until the footer reaches it.
+    await page.evaluate(() => window.scrollTo(0, 0));
     await expect(header(page)).toHaveAttribute('data-hidden', 'false');
+    await page.evaluate(() =>
+      window.scrollTo(0, document.getElementById('site-footer')!.offsetTop),
+    );
+    await expect(header(page)).toHaveAttribute('data-hidden', 'true');
   });
 
   test('the terms page keeps its path across languages', async ({ page }) => {
@@ -533,3 +544,86 @@ test.describe('analytics and motion', () => {
     await context.close();
   });
 });
+
+/** The nav logo's parts, as painted: how much of the line is drawn and the dots' scale. */
+const logoState = (page: Page) =>
+  page.evaluate(() => {
+    const part = (name: string) => document.querySelector(`#site-nav [data-logo-part="${name}"]`)!;
+    const scale = (el: Element) => {
+      const v = getComputedStyle(el).scale;
+      return v === 'none' ? 1 : parseFloat(v);
+    };
+    const stroke = getComputedStyle(part('stroke'));
+    // With the effect on, the line is a dash of length 1 (pathLength) shifted by the offset.
+    // Computed as "calc(1.002px)" while a var() feeds it: read the number, clamp to 0..1.
+    const offset = Number(stroke.strokeDashoffset.match(/-?[\d.]+/)![0]);
+    const drawn =
+      stroke.strokeDasharray === 'none'
+        ? 1
+        : Math.round(Math.min(1, Math.max(0, 1 - offset)) * 100) / 100;
+    return { drawn, head: scale(part('head')), node: scale(part('node')) };
+  });
+
+const scrollToFraction = (page: Page, f: number) =>
+  page.evaluate((f) => {
+    const end = document.getElementById('site-footer')!.offsetTop - innerHeight;
+    window.scrollTo(0, Math.round(end * f));
+  }, f);
+
+test.describe('the nav logo draws as the page scrolls (R65)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/en/');
+    await page.waitForLoadState('networkidle');
+  });
+
+  test('starts as the first dot; the line grows with the scroll; the last dot ends it', async ({
+    page,
+  }) => {
+    await expect.poll(async () => (await logoState(page)).head).toBe(1);
+    let s = await logoState(page);
+    expect(s.drawn).toBeLessThan(0.01);
+    expect(s.node).toBe(0);
+    await scrollToFraction(page, 0.5);
+    await expect.poll(async () => (await logoState(page)).drawn).toBeGreaterThan(0.45);
+    s = await logoState(page);
+    expect(s.drawn).toBeLessThan(0.55);
+    expect(s.node).toBe(0);
+    await scrollToFraction(page, 1);
+    await expect.poll(async () => (await logoState(page)).drawn).toBeGreaterThan(0.99);
+    await expect(header(page)).toHaveAttribute('data-logo-complete', 'true');
+    await expect.poll(async () => (await logoState(page)).node).toBe(1);
+    // And back: the line retracts, the last dot goes.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(async () => (await logoState(page)).drawn).toBeLessThan(0.01);
+    await expect.poll(async () => (await logoState(page)).node).toBe(0);
+  });
+
+  test('moves without jumps: the drawn length eases toward the scroll, never past it', async ({
+    page,
+  }) => {
+    await scrollToFraction(page, 0.8);
+    const samples: number[] = [];
+    for (let i = 0; i < 12; i++) {
+      samples.push((await logoState(page)).drawn);
+      await page.waitForTimeout(16);
+    }
+    for (let i = 1; i < samples.length; i++) {
+      expect(samples[i]).toBeGreaterThanOrEqual(samples[i - 1] - 1e-6);
+      expect(samples[i]).toBeLessThanOrEqual(0.81);
+    }
+  });
+});
+
+for (const [name, options] of [
+  ['under reduced motion', { reducedMotion: 'reduce' as const }],
+  ['without JavaScript', { javaScriptEnabled: false }],
+] as const) {
+  test(`the nav logo is whole from the start ${name}`, async ({ browser }) => {
+    const context = await browser.newContext(options);
+    const page = await context.newPage();
+    await page.goto('http://localhost:4173/en/');
+    const s = await logoState(page);
+    expect(s).toEqual({ drawn: 1, head: 1, node: 1 });
+    await context.close();
+  });
+}

@@ -116,7 +116,12 @@ export function Footer({ locale, flags = claims }: { locale: Locale; flags?: Cla
                 </li>
               </ul>
             </Column>
-            <Column id="footer-follow" title={t('footer.follow')}>
+            {/* Below 360px a half column can't hold four 44px icons: the row takes the width. */}
+            <Column
+              id="footer-follow"
+              title={t('footer.follow')}
+              className="max-[359px]:col-span-2"
+            >
               {/* Icons side by side (R63): each a 44px target, named for its network. The row
                   starts 12px early so the first glyph sits on the column edge. */}
               <ul aria-labelledby="footer-follow" className="-mx-3 flex flex-row flex-wrap">
