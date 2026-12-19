@@ -101,3 +101,69 @@ it('every grouped value still normalises to the same E.164 number', () => {
     e164: '+250788123456',
   });
 });
+
+/** Types `text` one key at a time at the end of the field, as the browser and handler would. */
+function typeKeys(text: string) {
+  let shown = '';
+  const steps: { raw: string; shown: string }[] = [];
+  for (let i = 0; i < text.length; i++) {
+    const value = shown + text[i];
+    shown = formatPhoneInput({
+      value,
+      caret: value.length,
+      previous: shown,
+      inputType: 'insertText',
+    }).value;
+    steps.push({ raw: text.slice(0, i + 1), shown });
+  }
+  return steps;
+}
+/** Inserts `text` in one event (paste, autofill, drop). */
+const insertOnce = (text: string) =>
+  formatPhoneInput({ value: text, caret: text.length, previous: '', inputType: 'insertFromPaste' })
+    .value;
+const verdict = (text: string) => {
+  const r = normalizeRwandaPhone(text);
+  return r.ok ? r.e164 : 'invalid';
+};
+
+describe('formatPhoneInput: one prefix rule, the validator’s', () => {
+  it.each(['+0788123456', '00788123456', '+250 (0) 788 123 456', '0 7 8 8 1 2 3 4 5 6 7 8'])(
+    '%s stays as inserted and is still rejected',
+    (raw) => {
+      expect(insertOnce(raw)).toBe(raw);
+      expect(normalizeRwandaPhone(insertOnce(raw)).ok).toBe(false);
+    },
+  );
+
+  it.each(['00788123456', '+250 (0) 788 123 456', '+0788123456'])(
+    '%s typed key by key never ends up looking like 788 123 456',
+    (raw) => {
+      const last = typeKeys(raw).at(-1)!.shown;
+      expect(last).not.toBe('788 123 456');
+      expect(normalizeRwandaPhone(last).ok).toBe(false);
+      // Nothing typed was lost: every digit is still there.
+      expect(last.replace(/\D/g, '')).toBe(raw.replace(/\D/g, ''));
+    },
+  );
+
+  it.each([
+    '788123456',
+    '0788123456',
+    '+250788123456',
+    '+250 788 123 456',
+    '250788123456',
+    '788-123-456',
+    '(0788) 123 456',
+    '00788123456',
+    '+0788123456',
+    '+250 (0) 788 123 456',
+    '07881234567',
+    '2507881234567',
+    '0 7 8 8 1 2 3 4 5 6 7 8',
+    '788 12a 456',
+  ])('what %s shows always gets the same verdict as what was typed', (raw) => {
+    for (const step of typeKeys(raw)) expect(verdict(step.shown), step.raw).toBe(verdict(step.raw));
+    expect(verdict(insertOnce(raw))).toBe(verdict(raw));
+  });
+});

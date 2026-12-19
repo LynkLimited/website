@@ -15,8 +15,8 @@ export function normalizeRwandaPhone(input: string): PhoneResult {
   return { ok: true, national: digits, e164: `+250${digits}` };
 }
 
-/** What the visitor may type: digits and the separators people use, a + only in front. */
-const TYPABLE = /^\+?[\d\s\-().]*$/;
+/** Digits and spaces only: regrouping these changes nothing but the spacing. */
+const PLAIN = /^[\d\s]*$/;
 const countDigits = (text: string) => text.replace(/\D/g, '').length;
 /** A value this formatter produced: `788`, `788 1`, `788 123 456`. */
 const GROUPED = /^(\d{3} )*\d{1,3}$/;
@@ -35,9 +35,11 @@ export type PhoneEdit = { value: string; caret: number };
 
 /**
  * Groups a Rwandan mobile number as `788 123 456` while it is typed. Runs on every `input` event:
- * - a leading 250 (12 digits) or 0 (10 digits) is dropped, since +250 is already shown;
- * - nine digits or fewer are grouped 3-3-3;
- * - anything else (more digits, letters, a foreign +code) is left exactly as typed, never cut,
+ * - a number the validator accepts is shown as its nine national digits, so a +250, 250 or 0
+ *   prefix drops away (the card already shows +250). The prefix rule lives only in
+ *   `normalizeRwandaPhone`, so the field can never make an invalid entry look valid;
+ * - otherwise, a plain value (digits and spaces) of nine digits or fewer is grouped 3-3-3;
+ * - anything else (more digits, letters, a +, brackets) is left exactly as typed, never cut,
  *   so the validator can say what is wrong with it.
  * The caret stays after the same digit. When an edit only removed a group gap, the digit beside
  * the gap goes instead, so Backspace and Delete never stall on a space.
@@ -70,16 +72,13 @@ export function formatPhoneInput({
     text = text.slice(0, at) + text.slice(at + 1);
   }
 
-  const unchanged = { value: text, caret: at };
-  if (!TYPABLE.test(text)) return unchanged;
-  let digits = text.replace(/\D/g, '');
-  let dropped = 0;
-  if (digits.length === 12 && digits.startsWith('250')) dropped = 3;
-  else if (digits.length === 10 && digits.startsWith('0')) dropped = 1;
-  // A + with any other count is a country code still being typed, or a foreign number.
-  else if (text.trimStart().startsWith('+')) return unchanged;
-  digits = digits.slice(dropped);
-  if (digits.length > 9) return unchanged;
+  const parsed = normalizeRwandaPhone(text);
+  let digits: string;
+  if (parsed.ok) digits = parsed.national;
+  else if (PLAIN.test(text) && countDigits(text) <= 9) digits = text.replace(/\D/g, '');
+  else return { value: text, caret: at };
+  // The prefix digits the validator dropped (250 or 0), if any.
+  const dropped = countDigits(text) - digits.length;
 
   const grouped = digits.replace(/(\d{3})(?=\d)/g, '$1 ');
   const before = Math.max(0, countDigits(text.slice(0, at)) - dropped);

@@ -255,7 +255,6 @@ export function WaitlistForm({
                 type="tel"
                 inputMode="numeric"
                 autoComplete="tel-national"
-                maxLength={20}
                 placeholder={PLACEHOLDER}
                 onInput={onPhoneInput}
                 aria-invalid={fields.phone ? 'true' : undefined}
