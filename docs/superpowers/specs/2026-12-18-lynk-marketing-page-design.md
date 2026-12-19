@@ -29,7 +29,7 @@ Lynk hasn't launched. This page has one job: **get young Rwandans (18–35, Kiga
 
 **Anti-goals (a failure even if everything "works")**
 - Any claim from the plan's "not yet" or "needs permission" rows appearing on the page.
-- Invented testimonials, numbers or partner logos.
+- Invented testimonials, numbers or partner logos. (Exception, §19: the MTN MoMo and Airtel Money payment marks, by Daniel's decision, pending written permission.)
 - Content that stays invisible without JavaScript, with reduced motion, or when an animation fails.
 - Layout shift caused by fonts or animations.
 - Copying Bachs' or Thepeer's copy, logos, illustrations, photos or code. We reuse their structure and motion *patterns* only.
@@ -189,7 +189,7 @@ The copy is the plan's, in English. Mockups are built as in §5.
      - the two-tone H1, then the supporting line;
      - the **waitlist form** (§8);
      - beneath it, the "Pay with MoMo and Airtel Money" text line.
-   - Right column: a phone frame (32 px radius) showing the home-screen mockup (wallet, a circle card, an upcoming event). The **route line**, an SVG path from the logo's L-stroke in `green-400`/`green-500`, runs behind it.
+   - Right column (superseded by §19: a photo replaces the phone mockup): a phone frame (32 px radius) showing the home-screen mockup (wallet, a circle card, an upcoming event). The **route line**, an SVG path from the logo's L-stroke in `green-400`/`green-500`, runs behind it.
    - Background: the dot grid.
    - Below 1024 px the columns stack: text, form, then phone. The phone is capped at 70% width so the form stays above the fold at 390 × 844.
 3. **Bento (Bachs grid).** Five cards: Save (wide) + Invest in row 1; Go out, Circles, Pay in row 2.
@@ -197,7 +197,7 @@ The copy is the plan's, in English. Mockups are built as in §5.
    - Each card has its title top-left, the corner chip, and a mockup below.
    - Cards use **container queries**, so each mockup adapts to its card's width, not the viewport.
 4. **Circles**: two-tone headline, three numbered steps, the trust line, and an illustration placeholder (people around a table).
-5. **Invest**: the full portfolio mockup from the plan (Daniel): BK Group, MTN Rwanda and Bralirwa, company names as text with no logos, showing holdings, values and change. Plus the three points and the risk footnote.
+5. **Invest** (mockup superseded by §19: a photo replaces it): the full portfolio mockup from the plan (Daniel): BK Group, MTN Rwanda and Bralirwa, company names as text with no logos, showing holdings, values and change. Plus the three points and the risk footnote.
    - **(call)** All mockup figures are illustrative, not market data, and the mockup carries a visible **"Example"** tag.
    - Gains are marked with a sign and an arrow, never colour alone.
 6. **Save**: goal and auto-save mockup, three points. **No return figures.**
@@ -437,6 +437,8 @@ The site can be built and previewed with placeholders. These must be real before
 - Real answers for the FAQ items currently reading "We'll share this before launch" (cost, launch date, minimum to start).
 - Every claims flag checked against what's actually signed (§10, §18).
 - The trademark search for "Lynk" in Rwanda (plan).
+- Written permission from MTN Rwanda (MoMo) and Airtel Rwanda (Airtel Money) to show their payment marks (§19). Without it, revert the pay line to text only.
+- Final photography. The Unsplash photos are placeholders until Lynk's own shoot or Daniel's sign-off (§19).
 
 ## 18. Questions answered by Daniel (18 Dec 2026)
 
@@ -450,3 +452,22 @@ The site can be built and previewed with placeholders. These must be real before
 | 3 | Consent wording and privacy notice | Draft both now, marked for legal review |
 | 4 | FAQ business facts (cost, launch date, minimum to start) | Not available. Answer "We'll share this before launch"; leave them out of the FAQPage structured data |
 | 5 | Kinyarwanda and French review | Daniel reviews. The builder drafts all of it |
+
+## 19. Daniel's feedback on the first build (19 Dec 2026)
+
+Daniel reviewed the running site (nav, hero and waitlist form) and decided the following. Where this section conflicts with an earlier one, this section wins.
+
+1. **No app-screen mockups anywhere, until a real mobile UI exists.** The hero's phone mockup, the bento card mockups, the Save goal, the Invest portfolio, the Go out tickets and the bill split are all dropped, together with the "Example" tags they needed.
+   - The hero's right column is a **photo** of Rwandans or other Africans, from Unsplash. It shows people together: friends, family, a group saving or going out.
+   - The feature sections use photos in place of mockups, on the same subject.
+   - The bento cards each pair a photo crop with a large icon.
+   - Photos must feature Rwandans or other Africans, ideally in Kigali or Rwanda. They are placeholders until Lynk's own shoot.
+2. **Flags.** A round Rwanda flag appears in the hero's "Coming soon in Rwanda" pill and in the phone input's `+250` chip.
+3. **Payment marks.** The "Pay with MoMo and Airtel Money" line shows the **real MTN MoMo and Airtel Money marks**, with the names kept for screen readers. This is Daniel's call, and it needs written permission from both companies before launch (§17).
+4. **Phone input redesign.** The input is redesigned after the converter card on useaccrue.com:
+   - a soft card with a small label row;
+   - large, bold numerals that group as you type (`788 123 456`);
+   - a round-flag `+250` chip, with no dropdown, because only Rwanda is supported.
+   - All of §8's accessibility and behaviour stays.
+5. **Logo.** Daniel likes the link mark ("two things linking together"), so it stays.
+
