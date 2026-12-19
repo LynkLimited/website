@@ -207,6 +207,8 @@ test('input typed before hydration survives it', async ({ page }) => {
   await page.goto('/en/', { waitUntil: 'domcontentloaded' });
   await phone(page).fill('788123456');
   await consent(page).check();
+  // A slow connection: the scripts arrive well after the visitor started filling the form.
+  await page.waitForTimeout(1600);
   await page.unroute(scripts);
   for (const route of held) await route.continue();
   await expect(page.locator('#waitlist-hero[data-ready]')).toBeAttached();
@@ -216,6 +218,8 @@ test('input typed before hydration survives it', async ({ page }) => {
   await expect(page.getByText(en.waitlist.success)).toBeVisible();
   expect(requests).toHaveLength(1);
   expect(requests[0].phone).toBe('+250788123456');
+  // Measured from navigation start, so a backend's minimum-fill-time check doesn't drop it.
+  expect(requests[0].elapsedMs).toBeGreaterThanOrEqual(1500);
 });
 
 const failures = {

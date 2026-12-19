@@ -27,7 +27,7 @@ without a backend, use `LYNK_PREVIEW=1 npm run build`; the form then shows "not 
 | `locale`    | `en`, `rw` or `fr`. Validate against that list.                                  |
 | `source`    | `hero` or `final`.                                                               |
 | `hp`        | Honeypot. Hidden from people; a non-empty value means a bot.                     |
-| `elapsedMs` | Milliseconds from the visitor's first focus in the form to submit (0 if unknown). |
+| `elapsedMs` | Milliseconds from the visitor's first focus in the form to submit, or from navigation start when the form was filled before the page's script loaded (0 if never focused). |
 
 ### Responses
 
@@ -78,8 +78,10 @@ the backend; the site has no no-JS error page).
 ## 3. Bot checks are server-side
 
 The site does not block submission on the honeypot or on time. It sends `hp` and `elapsedMs` and the
-server decides. Suggested: reject (or quietly accept and drop) when `hp` is non-empty, or when
-`elapsedMs` is present and under about 1500 ms. Checking in the browser would be trivially skipped.
+server decides. Suggested: reject (or quietly accept and drop) when `hp` is non-empty. Treat a low
+`elapsedMs` (under about 1500 ms) as **one bot signal, combined with `hp`**, never as the sole reason
+to drop a sign-up: a real visitor on a slow connection can submit quickly once the script loads.
+Checking in the browser would be trivially skipped.
 Rate limiting, CAPTCHA and SMS also live in the backend. If a client-side bot widget is chosen, the
 form has room for it.
 
