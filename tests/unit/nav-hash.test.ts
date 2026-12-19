@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SECTION_IDS, safeHash } from '@/components/nav/items';
+import { SECTION_IDS, pageInfo, safeHash } from '@/components/nav/items';
 
 describe('safeHash', () => {
   it.each(SECTION_IDS)('keeps #%s', (id) => {
@@ -19,5 +19,21 @@ describe('safeHash', () => {
     '##save',
   ])('drops %j', (hash) => {
     expect(safeHash(hash)).toBe('');
+  });
+});
+
+describe('pageInfo', () => {
+  it.each([
+    ['/en/', 'en', '', true],
+    ['/en', 'en', '', true],
+    ['/en/privacy/', 'en', 'privacy/', false],
+    ['/rw/terms', 'rw', 'terms/', false],
+    ['/en/other/', 'en', '', false],
+    ['/en/privacy/../x/', 'en', '', false],
+    ['/fr/privacy/', 'en', '', false],
+    ['', 'en', '', false],
+    [null, 'en', '', false],
+  ])('%j in %s -> suffix %j, home %s', (path, locale, suffix, isHome) => {
+    expect(pageInfo(path, locale)).toEqual({ suffix, isHome });
   });
 });

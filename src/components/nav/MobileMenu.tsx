@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Logo } from '@/components/brand/Logo';
 import { Button } from '@/components/ui/Button';
 import type { Locale } from '@/i18n/routing';
@@ -17,16 +17,40 @@ export function MobileMenu({
   locale,
   items,
   labels,
+  base,
+  suffix,
   onClose,
 }: {
   id: string;
   locale: Locale;
   items: Item[];
-  labels: { join: string; menu: string; close: string; language: string; home: string };
+  labels: {
+    join: string;
+    joinShort?: string;
+    menu: string;
+    close: string;
+    language: string;
+    home: string;
+  };
+  /** `''` on the home page, `/${locale}/` elsewhere (links then navigate home). */
+  base: string;
+  suffix: string;
   onClose: (target?: string) => void;
 }) {
   const dialog = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  // Mount as two lines, then morph into the X on the next frames.
+  const [iconOpen, setIconOpen] = useState(false);
+  useEffect(() => {
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setIconOpen(true));
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, []);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -72,7 +96,9 @@ export function MobileMenu({
     };
   }, [onClose]);
 
+  // On the home page, close and then scroll. Elsewhere the link navigates home by itself.
   const choose = (target: string) => (e: React.MouseEvent) => {
+    if (base) return onClose();
     e.preventDefault();
     onClose(target);
   };
@@ -86,9 +112,9 @@ export function MobileMenu({
       aria-label={labels.menu}
       className="fixed inset-0 z-[60] flex flex-col bg-bg"
     >
-      <div className="rail flex h-[var(--nav-h)] shrink-0 items-center justify-between">
+      <div className="rail flex h-[var(--nav-h)] w-full shrink-0 items-center justify-between">
         <a
-          href="#top"
+          href={base || '#top'}
           aria-label={labels.home}
           onClick={choose('top')}
           className="focus-ring inline-flex min-h-11 items-center rounded-lg"
@@ -102,16 +128,16 @@ export function MobileMenu({
           onClick={() => onClose()}
           className="focus-ring -mr-2 inline-flex h-11 w-11 items-center justify-center rounded-lg"
         >
-          <MenuIcon open />
+          <MenuIcon open={iconOpen} />
         </button>
       </div>
-      <div className="rail flex flex-1 flex-col gap-2 overflow-y-auto pb-8 pt-6">
+      <div className="rail flex w-full flex-1 flex-col gap-2 overflow-y-auto pb-8 pt-6">
         <nav aria-label={labels.menu}>
           <ul className="flex flex-col">
             {items.map((item) => (
               <li key={item.id}>
                 <a
-                  href={`#${item.id}`}
+                  href={`${base}#${item.id}`}
                   onClick={choose(item.id)}
                   className="focus-ring flex min-h-14 items-center text-[22px] font-medium text-ink"
                 >
@@ -121,8 +147,8 @@ export function MobileMenu({
             ))}
           </ul>
         </nav>
-        <LanguageSwitch locale={locale} label={labels.language} inline />
-        <Button href="#waitlist-hero" onClick={() => onClose()} className="mt-auto w-full">
+        <LanguageSwitch locale={locale} label={labels.language} suffix={suffix} inline />
+        <Button href={`${base}#waitlist-hero`} onClick={() => onClose()} className="mt-auto w-full">
           {labels.join}
         </Button>
       </div>

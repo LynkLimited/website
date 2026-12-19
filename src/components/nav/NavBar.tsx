@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Logo } from '@/components/brand/Logo';
 import { Button } from '@/components/ui/Button';
@@ -8,10 +9,11 @@ import { track } from '@/lib/analytics';
 import { LanguageSwitch } from './LanguageSwitch';
 import { MenuIcon } from './MenuIcon';
 import { MobileMenu } from './MobileMenu';
-import { NAV_ITEMS } from './items';
+import { NAV_ITEMS, pageInfo } from './items';
 
 type Labels = {
   join: string;
+  joinShort: string;
   menu: string;
   close: string;
   language: string;
@@ -35,6 +37,8 @@ export function NavBar({
   const [focusWithin, setFocusWithin] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
+  const { suffix, isHome } = pageInfo(usePathname(), locale);
+  const base = isHome ? '' : `/${locale}/`;
   const toggle = useRef<HTMLButtonElement>(null);
   const pendingTarget = useRef<string | null>(null);
   const menuId = useId();
@@ -48,8 +52,9 @@ export function NavBar({
       const y = window.scrollY;
       setScrolled(y > 8);
       if (y > lastY) {
-        const heroBottom = document.getElementById('top')?.getBoundingClientRect().bottom ?? 0;
-        if (heroBottom <= 0) setPastHero(true);
+        // Pages without a hero (privacy, terms) never hide the bar.
+        const hero = document.getElementById('top');
+        if (hero && hero.getBoundingClientRect().bottom <= 0) setPastHero(true);
       } else if (y < lastY) {
         setPastHero(false);
       }
@@ -88,7 +93,7 @@ export function NavBar({
     );
     document.querySelectorAll('main section[id]').forEach((s) => observer.observe(s));
     return () => observer.disconnect();
-  }, []);
+  }, [isHome]);
 
   const closeMenu = useCallback((target?: string) => {
     pendingTarget.current = target ?? null;
@@ -106,8 +111,13 @@ export function NavBar({
     wasOpen.current = false;
     const target = pendingTarget.current;
     pendingTarget.current = null;
-    if (target) location.hash = target;
-    else toggle.current?.focus();
+    if (target) {
+      if (location.hash === `#${target}`) {
+        // Assigning the same fragment is a no-op, so scroll explicitly.
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        document.getElementById(target)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      } else location.hash = target;
+    } else toggle.current?.focus();
   }, [menuOpen]);
 
   const hidden = pastHero && !focusWithin && !menuOpen;
@@ -126,7 +136,7 @@ export function NavBar({
       >
         <div className="rail flex h-full items-center justify-between gap-4">
           <a
-            href="#top"
+            href={isHome ? '#top' : base}
             aria-label={labels.home}
             className="focus-ring inline-flex min-h-11 items-center rounded-lg"
           >
@@ -137,7 +147,7 @@ export function NavBar({
               {items.map((item) => (
                 <li key={item.id}>
                   <a
-                    href={`#${item.id}`}
+                    href={`${base}#${item.id}`}
                     aria-current={current === item.id ? 'true' : undefined}
                     className="focus-ring inline-flex h-11 items-center rounded-lg px-3 text-[14px] font-medium text-body transition-colors duration-250 ease-in-out hover:bg-ink/[.04] hover:text-ink aria-[current=true]:text-ink lg:h-10"
                   >
@@ -149,10 +159,15 @@ export function NavBar({
           </nav>
           <div className="flex items-center gap-2">
             <div className="hidden lg:block">
-              <LanguageSwitch locale={locale} label={labels.language} />
+              <LanguageSwitch locale={locale} label={labels.language} suffix={suffix} />
             </div>
-            <Button href="#waitlist-hero" size="md" className="px-4 lg:px-5">
-              {labels.join}
+            <Button
+              href={`${base}#waitlist-hero`}
+              size="md"
+              className="whitespace-nowrap px-4 lg:px-5"
+            >
+              <span className="lg:hidden">{labels.joinShort}</span>
+              <span className="hidden lg:inline">{labels.join}</span>
             </Button>
             <button
               ref={toggle}
@@ -160,7 +175,7 @@ export function NavBar({
               aria-expanded={menuOpen}
               aria-controls={menuId}
               onClick={() => setMenuOpen(true)}
-              className="focus-ring -mr-2 inline-flex h-11 w-11 items-center justify-center rounded-lg lg:hidden"
+              className="focus-ring -mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg lg:hidden"
             >
               <span className="sr-only">{labels.menu}</span>
               <MenuIcon open={menuOpen} />
@@ -169,7 +184,15 @@ export function NavBar({
         </div>
       </header>
       {menuOpen && (
-        <MobileMenu id={menuId} locale={locale} items={items} labels={labels} onClose={closeMenu} />
+        <MobileMenu
+          id={menuId}
+          locale={locale}
+          items={items}
+          labels={labels}
+          base={base}
+          suffix={suffix}
+          onClose={closeMenu}
+        />
       )}
     </>
   );

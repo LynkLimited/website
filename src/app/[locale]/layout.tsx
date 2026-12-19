@@ -30,7 +30,7 @@ export default async function LocaleLayout({
         <AnalyticsScript />
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-green-500 focus:px-4 focus:py-3 focus:font-medium focus:text-green-950"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-green-500 focus:px-4 focus:py-3 focus:font-medium focus:text-green-950"
         >
           {nav('skip')}
         </a>
