@@ -15,7 +15,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   // Placeholders: later tasks fill each section in place, keeping its id and heading id.
   const placeholder = (id: string, lead: string, rest?: string) => (
     <Section id={id} labelledBy={`${id}-title`} className="min-h-[80vh]">
-      <TwoToneHeading id={`${id}-title`} lead={lead} rest={rest} />
+      <TwoToneHeading id={`${id}-title`} lead={lead} rest={rest} className="section-head" />
     </Section>
   );
 
@@ -37,6 +37,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           tone="dark"
           lead={t('finalCta.heading')}
           rest={t('finalCta.headingMuted')}
+          className="section-head"
         />
         {/* Temporary: the final-CTA task replaces this section and keeps the form. */}
         <WaitlistForm source="final" mode={mode} tone="dark" />

@@ -5,7 +5,7 @@ import { Logo } from '@/components/brand/Logo';
 import { Button } from '@/components/ui/Button';
 import type { Locale } from '@/i18n/routing';
 import { onHomeWithForm } from '@/lib/waitlist/focus';
-import { LanguageSwitch } from './LanguageSwitch';
+import { LanguageRow } from './LanguageSwitch';
 import { MenuIcon } from './MenuIcon';
 
 type Item = { id: string; label: string };
@@ -119,7 +119,7 @@ export function MobileMenu({
       role="dialog"
       aria-modal="true"
       aria-label={labels.menu}
-      className="fixed inset-0 z-[60] flex flex-col bg-bg"
+      className="menu-sheet fixed inset-0 z-(--z-sheet) flex flex-col bg-bg"
     >
       <div className="rail flex h-[var(--nav-h)] w-full shrink-0 items-center justify-between">
         <a
@@ -140,7 +140,7 @@ export function MobileMenu({
           <MenuIcon open={iconOpen} />
         </button>
       </div>
-      <div className="rail flex w-full flex-1 flex-col gap-2 overflow-y-auto pb-8 pt-6">
+      <div className="menu-sheet-body rail flex w-full flex-1 flex-col gap-8 overflow-y-auto pb-8 pt-4">
         <nav aria-label={labels.menu}>
           <ul className="flex flex-col">
             {items.map((item) => (
@@ -148,7 +148,7 @@ export function MobileMenu({
                 <a
                   href={`${base}#${item.id}`}
                   onClick={choose(item.id)}
-                  className="focus-ring flex min-h-14 items-center text-[22px] font-medium text-ink"
+                  className="focus-ring flex min-h-14 items-center border-b border-[color:var(--rule)] py-2 text-[clamp(1.5rem,6vw,2rem)] leading-tight font-medium text-ink"
                 >
                   {item.label}
                 </a>
@@ -156,8 +156,13 @@ export function MobileMenu({
             ))}
           </ul>
         </nav>
-        <LanguageSwitch locale={locale} label={labels.language} suffix={suffix} inline />
-        <Button href={`${base}#waitlist-hero`} onClick={join} className="mt-auto w-full">
+        <LanguageRow locale={locale} label={labels.language} suffix={suffix} />
+        {/* Full width on phones; its own width on tablets, where full width is a 720px slab. */}
+        <Button
+          href={`${base}#waitlist-hero`}
+          onClick={join}
+          className="mt-auto w-full sm:w-auto sm:self-start"
+        >
           {labels.join}
         </Button>
       </div>

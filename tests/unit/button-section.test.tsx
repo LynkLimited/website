@@ -3,6 +3,9 @@ import { renderToStaticMarkup as html } from 'react-dom/server';
 import { Button } from '@/components/ui/Button';
 import { Section } from '@/components/ui/Section';
 
+/** The class list of the first element in `out`. */
+const classes = (out: string) => out.match(/class="([^"]*)"/)![1].split(/\s+/);
+
 it('renders an anchor with href and a type=button button otherwise', () => {
   expect(html(<Button href="#x">Go</Button>)).toMatch(/^<a href="#x"/);
   expect(html(<Button>Go</Button>)).toMatch(/^<button type="button"/);
@@ -32,6 +35,60 @@ it('keeps the primary button identical on dark tones', () => {
   expect(html(<Button tone="dark">Go</Button>)).toContain('bg-green-500 text-green-950');
 });
 
+it('gives each size its own padding and a minimum height, so a long label can wrap', () => {
+  const lg = classes(html(<Button>Go</Button>));
+  expect(lg).toEqual(expect.arrayContaining(['min-h-12', 'px-5', 'py-3']));
+  const md = classes(html(<Button size="md">Go</Button>));
+  expect(md).toEqual(expect.arrayContaining(['min-h-11', 'px-5', 'py-2.5']));
+  for (const c of [...lg, ...md]) expect(c).not.toMatch(/^(lg:)?h-\d/);
+});
+
+it('has a small size: 36px to see, 44px to hit, at the UI text size', () => {
+  const sm = classes(
+    html(
+      <Button href="#x" size="sm">
+        Join
+      </Button>,
+    ),
+  );
+  expect(sm).toEqual(
+    expect.arrayContaining([
+      'h-9',
+      'px-4',
+      'text-ui',
+      'relative',
+      'after:absolute',
+      'after:inset-x-0',
+      'after:-inset-y-1',
+    ]),
+  );
+  // Only the size sets the padding: no base px-5 competing with px-4.
+  expect(sm).not.toContain('px-5');
+});
+
+it('gives the secondary button a hover in both tones, and every button disabled and busy states', () => {
+  expect(classes(html(<Button variant="secondary">Go</Button>))).toContain('hover:bg-ink/[.04]');
+  expect(
+    classes(
+      html(
+        <Button variant="secondary" tone="dark">
+          Go
+        </Button>,
+      ),
+    ),
+  ).toContain('hover:bg-white/10');
+  const base = classes(html(<Button>Go</Button>));
+  expect(base).toEqual(
+    expect.arrayContaining([
+      'disabled:pointer-events-none',
+      'disabled:opacity-50',
+      'aria-busy:cursor-progress',
+      'active:scale-[.99]',
+    ]),
+  );
+  expect(base).not.toContain('active:scale-[.98]');
+});
+
 it('gives dark and darker sections a light focus ring variable, default none', () => {
   for (const tone of ['dark', 'darker'] as const) {
     expect(html(<Section id="a" labelledBy="b" tone={tone} />)).toContain(
@@ -39,4 +96,15 @@ it('gives dark and darker sections a light focus ring variable, default none', (
     );
   }
   expect(html(<Section id="a" labelledBy="b" />)).not.toContain('--focus-ring');
+});
+
+it('quiets the rules on dark and darker sections, and leaves light ones on the page rule', () => {
+  for (const tone of ['dark', 'darker'] as const) {
+    expect(html(<Section id="a" labelledBy="b" tone={tone} />)).toContain(
+      '[--rule:hsl(var(--green-50)/0.1)]',
+    );
+  }
+  for (const tone of ['default', 'tint'] as const) {
+    expect(html(<Section id="a" labelledBy="b" tone={tone} />)).not.toContain('--rule');
+  }
 });

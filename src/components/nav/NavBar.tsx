@@ -139,11 +139,12 @@ export function NavBar({
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusWithin(false);
         }}
       >
-        <div className="rail flex h-full items-center justify-between gap-4">
+        {/* From 1024px, three columns with equal outer tracks: the links centre on the page. */}
+        <div className="rail flex h-full items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
           <a
             href={isHome ? '#top' : base}
             aria-label={labels.home}
-            className="focus-ring inline-flex min-h-11 items-center rounded-lg"
+            className="focus-ring inline-flex min-h-11 items-center rounded-lg lg:justify-self-start"
           >
             <Logo variant="onLight" />
           </a>
@@ -154,7 +155,7 @@ export function NavBar({
                   <a
                     href={`${base}#${item.id}`}
                     aria-current={current === item.id ? 'true' : undefined}
-                    className="focus-ring inline-flex h-11 items-center rounded-lg px-3 text-[14px] font-medium text-body transition-colors duration-250 ease-in-out hover:bg-ink/[.04] hover:text-ink aria-[current=true]:text-ink lg:h-10"
+                    className="focus-ring inline-flex h-11 items-center rounded-lg px-3 text-ui font-medium text-muted transition-colors duration-250 ease-in-out hover:bg-ink/[.04] hover:text-ink aria-[current=true]:text-ink"
                   >
                     {item.label}
                   </a>
@@ -162,15 +163,16 @@ export function NavBar({
               ))}
             </ul>
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 lg:justify-self-end">
             <div className="hidden lg:block">
               <LanguageSwitch locale={locale} label={labels.language} suffix={suffix} />
             </div>
+            {/* The quieter of the two Join buttons in the first screen: the hero form's is the main one. */}
             <Button
               href={`${base}#waitlist-hero`}
               onClick={joinClick}
-              size="md"
-              className="whitespace-nowrap px-4 lg:px-5"
+              size="sm"
+              className="whitespace-nowrap"
             >
               <span className="lg:hidden">{labels.joinShort}</span>
               <span className="hidden lg:inline">{labels.join}</span>

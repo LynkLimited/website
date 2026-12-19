@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 declare global {
   interface Window {
@@ -13,15 +13,50 @@ async function isMobile(page: Page) {
   return (page.viewportSize()?.width ?? 0) < 1024;
 }
 
-// On mobile the language switch lives in the menu sheet.
+/**
+ * Brings the language links into view. On desktop they sit behind a disclosure in the bar; on
+ * mobile they are a row of links in the menu sheet, shown as soon as it opens.
+ */
 async function openLanguageSwitch(page: Page) {
-  if (await isMobile(page)) await menuToggle(page).click();
-  const scope = (await isMobile(page)) ? page.getByRole('dialog') : header(page);
-  const toggle = scope.getByRole('button', { name: /Language|Ururimi|Langue/ });
+  if (await isMobile(page)) {
+    await menuToggle(page).click();
+    return { scope: page.getByRole('dialog') };
+  }
+  const toggle = header(page).getByRole('button', { name: /Language|Ururimi|Langue/ });
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  return { scope, toggle };
+  return { scope: header(page) };
 }
+
+/** The largest box around the element's centre that still lands on it (pseudo-elements count). */
+function hitArea(target: Locator) {
+  return target.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const cx = r.x + r.width / 2;
+    const cy = r.y + r.height / 2;
+    const reaches = (x: number, y: number) => {
+      const t = document.elementFromPoint(x, y);
+      return !!t && (t === el || el.contains(t));
+    };
+    let left = 0;
+    let right = 0;
+    let up = 0;
+    let down = 0;
+    while (reaches(cx - left - 1, cy)) left++;
+    while (reaches(cx + right + 1, cy)) right++;
+    while (reaches(cx, cy - up - 1)) up++;
+    while (reaches(cx, cy + down + 1)) down++;
+    return { w: left + right + 1, h: up + down + 1 };
+  });
+}
+
+/** The left edge of an element's text, not of its box. */
+const textLeft = (target: Locator) =>
+  target.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return range.getBoundingClientRect().left;
+  });
 
 test.describe('desktop nav', () => {
   test.beforeEach(async ({ page }, info) => {
@@ -38,13 +73,34 @@ test.describe('desktop nav', () => {
       header(page).getByRole('button', { name: /Language|Ururimi|Langue/ }),
     ).toBeVisible();
     await expect(header(page)).toHaveCSS('height', '64px');
+    // 44px targets at every width: tablets in landscape are touch screens too.
+    for (const target of [
+      ...(await links.all()),
+      header(page).getByRole('button', { name: /Language|Ururimi|Langue/ }),
+    ]) {
+      expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
   });
+
+  for (const locale of ['en', 'rw', 'fr']) {
+    test(`the links are centred on the page, not between their neighbours (${locale})`, async ({
+      page,
+    }) => {
+      await page.goto(`/${locale}/`);
+      const box = (await header(page).getByRole('navigation').boundingBox())!;
+      const centre = await page.evaluate(() => document.documentElement.clientWidth / 2);
+      expect(Math.abs(box.x + box.width / 2 - centre)).toBeLessThanOrEqual(2);
+    });
+  }
 
   test('frosts after 8px of scroll', async ({ page }) => {
     await expect(header(page)).toHaveAttribute('data-scrolled', 'false');
     await page.evaluate(() => window.scrollTo(0, 20));
     await expect(header(page)).toHaveAttribute('data-scrolled', 'true');
-    await expect(header(page)).toHaveCSS('backdrop-filter', /blur\(18px\)/);
+    await expect(header(page)).toHaveCSS('backdrop-filter', 'blur(16px) saturate(1.4)');
+    // bg at 86%, and a bottom border in the one rule token (--line at 60%).
+    await expect(header(page)).toHaveCSS('background-color', 'rgba(249, 251, 250, 0.86)');
+    await expect(header(page)).toHaveCSS('border-bottom-color', 'rgba(221, 228, 224, 0.6)');
   });
 
   test('hides on scroll down past the hero and returns on scroll up', async ({ page }) => {
@@ -80,6 +136,15 @@ test.describe('desktop nav', () => {
     await expect(header(page).getByRole('link', { name: 'Save' })).not.toHaveAttribute(
       'aria-current',
       'true',
+    );
+    // Resting links are muted, so the current one in ink stands out.
+    await expect(header(page).getByRole('link', { name: 'Save' })).toHaveCSS(
+      'color',
+      'rgb(94, 110, 105)',
+    );
+    await expect(header(page).getByRole('link', { name: 'Invest' })).toHaveCSS(
+      'color',
+      'rgb(13, 22, 19)',
     );
   });
 });
@@ -118,16 +183,14 @@ test.describe('mobile nav', () => {
         await page.setViewportSize({ width, height: 844 });
         await page.goto(`/${locale}/`);
         await page.waitForLoadState('networkidle');
-        // Measure before opening the sheet, which makes the header inert.
-        const controls = [
-          header(page).locator('a[href$="#waitlist-hero"]'),
-          header(page).locator('button.lg\\:hidden'),
-        ];
-        for (const c of controls) {
-          const box = (await c.boundingBox())!;
-          expect(box.width).toBeGreaterThanOrEqual(44);
-          expect(box.height).toBeGreaterThanOrEqual(44);
-        }
+        // Measure before opening the sheet, which makes the header inert. The small Join button
+        // is 36px to see; its hit area reaches 44px.
+        const joinHit = await hitArea(header(page).locator('a[href$="#waitlist-hero"]'));
+        expect(joinHit.w).toBeGreaterThanOrEqual(44);
+        expect(joinHit.h).toBeGreaterThanOrEqual(44);
+        const toggleBox = (await header(page).locator('button.lg\\:hidden').boundingBox())!;
+        expect(toggleBox.width).toBeGreaterThanOrEqual(44);
+        expect(toggleBox.height).toBeGreaterThanOrEqual(44);
         const text = header(page).locator('a[href$="#waitlist-hero"] > span.lg\\:hidden');
         expect((await text.boundingBox())!.height).toBeLessThan(30);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
@@ -136,11 +199,12 @@ test.describe('mobile nav', () => {
 
         await header(page).locator('button.lg\\:hidden').click();
         const dialog = page.getByRole('dialog');
+        // Every link, the language row included.
         const targets = [
           dialog.locator('button[aria-label]').first(),
-          dialog.locator('button[aria-controls]'),
           ...(await dialog.getByRole('link').all()),
         ];
+        expect(targets.length).toBe(1 + 1 + 5 + 3 + 1);
         for (const t of targets) {
           const box = (await t.boundingBox())!;
           expect(box.width).toBeGreaterThanOrEqual(44);
@@ -191,6 +255,45 @@ test.describe('mobile nav', () => {
     await expect(page.locator('#main')).toHaveJSProperty('inert', false);
   });
 
+  test('the sheet shows every language as a row of links, aligned with the menu links', async ({
+    page,
+  }) => {
+    await menuToggle(page).click();
+    const dialog = page.getByRole('dialog');
+    // No disclosure: the three choices are in view as soon as the sheet opens.
+    await expect(dialog.getByRole('button', { name: /Language/ })).toHaveCount(0);
+    await expect(dialog.getByText('Language', { exact: true })).toBeVisible();
+    const row = dialog.getByRole('list', { name: 'Language' });
+    const links = row.getByRole('link');
+    await expect(links).toHaveText(['English', 'Ikinyarwanda', 'Français']);
+    await expect(links.nth(0)).toHaveAttribute('aria-current', 'true');
+    await expect(links.nth(1)).not.toHaveAttribute('aria-current', /.*/);
+    await expect(links.nth(1)).toHaveAttribute('href', '/rw/');
+    await expect(links.nth(2)).toHaveAttribute('href', '/fr/');
+    await expect(links.nth(2)).toHaveAttribute('lang', 'fr');
+    const boxes = await links.evaluateAll((els) =>
+      els.map((e) => {
+        const r = e.getBoundingClientRect();
+        return { top: r.top, width: r.width, height: r.height };
+      }),
+    );
+    for (const b of boxes) {
+      expect(b.height).toBeGreaterThanOrEqual(44);
+      expect(b.width).toBeGreaterThanOrEqual(44);
+      expect(b.top).toBe(boxes[0].top); // one row
+    }
+    // The row starts on the same left edge as the menu links.
+    const save = dialog.getByRole('link', { name: 'Save' });
+    expect(Math.abs((await textLeft(links.first())) - (await textLeft(save)))).toBeLessThanOrEqual(
+      1,
+    );
+    // Escape from a language link closes the sheet and returns focus to the menu button.
+    await links.nth(2).focus();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(menuToggle(page)).toBeFocused();
+  });
+
   test('choosing a link closes the menu and scrolls to the section', async ({ page }) => {
     await menuToggle(page).click();
     await page.getByRole('dialog').getByRole('link', { name: 'Security' }).click();
@@ -230,6 +333,53 @@ test('the sheet icon morphs from lines to the X after opening', async ({ page },
   await menuToggle(page).click();
   const icon = page.getByRole('dialog').locator('.menu-icon');
   await expect(icon).toHaveAttribute('data-open', 'true');
+});
+
+test('the nav Join is the small button: 36px to see, at least 44x44 to hit, 14px label', async ({
+  page,
+}) => {
+  await page.goto('/en/');
+  await page.waitForLoadState('networkidle');
+  const join = header(page).locator('a[href$="#waitlist-hero"]');
+  expect((await join.boundingBox())!.height).toBe(36);
+  await expect(join).toHaveCSS('font-size', '14px');
+  const hit = await hitArea(join);
+  console.log(`nav join hit area: ${hit.w}x${hit.h}`);
+  expect(hit.w).toBeGreaterThanOrEqual(44);
+  expect(hit.h).toBeGreaterThanOrEqual(44);
+});
+
+test('the focused skip link is a dark pill with the brand ring, inside the nav', async ({
+  page,
+}) => {
+  await page.goto('/en/');
+  await page.waitForLoadState('networkidle');
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Skip to content' });
+  await expect(skip).toBeFocused();
+  const look = await skip.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return {
+      ring: s.outlineColor,
+      style: s.outlineStyle,
+      width: s.outlineWidth,
+      fill: s.backgroundColor,
+      text: s.color,
+    };
+  });
+  // green-700 ring (no browser blue), white on green-950.
+  expect(look).toEqual({
+    ring: 'rgb(12, 125, 80)',
+    style: 'solid',
+    width: '2px',
+    fill: 'rgb(9, 37, 26)',
+    text: 'rgb(255, 255, 255)',
+  });
+  const box = (await skip.boundingBox())!;
+  const navHeight = (await header(page).boundingBox())!.height;
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(navHeight);
 });
 
 test('a focused skip link sits above the nav', async ({ page }) => {
@@ -276,8 +426,8 @@ test.describe('legal pages', () => {
       'href',
       '/fr/privacy/',
     );
+    // Closes the desktop list, or the mobile sheet.
     await page.keyboard.press('Escape');
-    if (await isMobile(page)) await page.keyboard.press('Escape');
     // Focus inside the header forces it visible, which would hide a regression: blur first.
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     expect(
@@ -313,19 +463,17 @@ test.describe('language switch', () => {
     await expect(page).toHaveURL(/\/fr\/#save$/);
   });
 
-  test('Enter opens and Escape closes, returning focus to the toggle', async ({ page }) => {
+  test('Enter opens and Escape closes, returning focus to the toggle', async ({ page }, info) => {
+    // The sheet shows the languages as links, with nothing to open (see the mobile nav tests).
+    test.skip(info.project.name !== 'desktop');
     await page.goto('/en/');
-    if (await isMobile(page)) await menuToggle(page).click();
-    const scope = (await isMobile(page)) ? page.getByRole('dialog') : header(page);
-    const toggle = scope.getByRole('button', { name: /Language|Ururimi|Langue/ });
+    const toggle = header(page).getByRole('button', { name: /Language|Ururimi|Langue/ });
     await toggle.focus();
     await page.keyboard.press('Enter');
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await page.keyboard.press('Escape');
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(toggle).toBeFocused();
-    // Escape on an open language list must not also close the mobile sheet.
-    if (await isMobile(page)) await expect(page.getByRole('dialog')).toBeVisible();
   });
 
   for (const hash of [
