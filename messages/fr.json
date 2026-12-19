@@ -45,7 +45,29 @@
     }
   },
   "bento": {
-    "heading": "Une seule appli pour votre argent et vos projets."
+    "heading": "Une seule appli pour votre argent et vos projets.",
+    "more": "En savoir plus : {name}",
+    "cards": {
+      "save": {
+        "body": "Fixez un objectif et laissez-le grandir.",
+        "daily": "Chaque jour",
+        "weekly": "Chaque semaine",
+        "monthly": "Chaque mois"
+      },
+      "invest": {
+        "body": "Détenez une part des plus grandes entreprises du Rwanda, en commençant petit."
+      },
+      "goOut": {
+        "body": "Des billets pour les concerts où vous allez vraiment."
+      },
+      "circles": {
+        "body": "Votre ikimina, sur votre téléphone."
+      },
+      "pay": {
+        "title": "Payer",
+        "body": "Rechargez depuis MTN MoMo ou Airtel Money."
+      }
+    }
   },
   "circles": {
     "heading": "Votre ikimina, sans le cahier.",
