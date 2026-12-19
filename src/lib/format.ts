@@ -26,3 +26,16 @@ export function formatChange(change: number, locale: Locale): string {
     .format(change)
     .replace('-', '−');
 }
+
+/**
+ * A calendar date (YYYY-MM-DD), day month year in every language: "20 December 2026",
+ * "20 décembre 2026", "20 Ukuboza 2026". The month name comes from Intl; the order is fixed,
+ * since Intl writes Kinyarwanda year first.
+ */
+export function formatDate(iso: string, locale: Locale): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const month = new Intl.DateTimeFormat(tags[locale], { month: 'long', timeZone: 'UTC' }).format(
+    new Date(Date.UTC(y, m - 1, d)),
+  );
+  return `${d} ${month} ${y}`;
+}

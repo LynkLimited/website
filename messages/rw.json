@@ -251,22 +251,10 @@
   "langSuggest": {
     "dismiss": "Funga"
   },
-  "privacy": {
-    "title": "Itangazo ry'ibanga ry'amakuru",
-    "draft": "Iri tangazo ni igitabo cy'ibanze kandi rizarangizwa mbere y'uko dutangira.",
-    "collectedHeading": "Icyo dukusanya",
-    "collected": "Iyo wiyandikishije ku rutonde dukusanya nimero ya telefone yawe, uko wemeye, ururimi wahisemo n'igihe wiyandikishirije.",
-    "whyHeading": "Impamvu tubikusanya",
-    "why": "Kugira ngo tukohereze ubutumwa Lynk nitangira.",
-    "whereHeading": "Aho bibikwa",
-    "where": "Amakuru y'iyandikisha ryawe azabikwa na serivisi yacu y'urutonde mu Rwanda.",
-    "keptHeading": "Igihe tuyabika",
-    "kept": "Tuzemeza igihe nyacyo mbere y'uko dutangira.",
-    "removalHeading": "Uko wakurwa ku rutonde",
-    "removal": "Ushobora kudusaba gukura nimero yawe igihe icyo ari cyo cyose. Twandikire kuri <link>{email}</link>."
-  },
-  "terms": {
-    "title": "Amabwiriza",
-    "stub": "Azaza mbere y'itangira"
+  "legal": {
+    "updated": "Byavuguruwe bwa nyuma: {date}",
+    "contents": "Ibiri kuri iyi paji",
+    "privacy": "itangazo ry'ibanga ry'amakuru",
+    "terms": "amabwiriza yo gukoresha"
   }
 }

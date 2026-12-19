@@ -251,22 +251,10 @@
   "langSuggest": {
     "dismiss": "Dismiss"
   },
-  "privacy": {
-    "title": "Privacy notice",
-    "draft": "This notice is a draft and will be finalised before launch.",
-    "collectedHeading": "What we collect",
-    "collected": "When you join the waitlist we collect your phone number, your consent, the language you chose and the time you signed up.",
-    "whyHeading": "Why we collect it",
-    "why": "To text you when Lynk launches.",
-    "whereHeading": "Where it is stored",
-    "where": "Your sign-up details will be stored by our waitlist service in Rwanda.",
-    "keptHeading": "How long we keep it",
-    "kept": "We will confirm the exact period before launch.",
-    "removalHeading": "How to be removed",
-    "removal": "You can ask us to remove your number at any time. Email us at <link>{email}</link>."
-  },
-  "terms": {
-    "title": "Terms",
-    "stub": "Coming before launch"
+  "legal": {
+    "updated": "Last updated {date}",
+    "contents": "On this page",
+    "privacy": "privacy notice",
+    "terms": "terms of use"
   }
 }
