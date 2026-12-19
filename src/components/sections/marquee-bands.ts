@@ -1,5 +1,3 @@
-import { routing, type Locale } from '@/i18n/routing';
-
 /** The `marquee` namespace of one catalogue: each phrase in that catalogue's own language. */
 export type MarqueeCopy = {
   pause: string;
@@ -13,8 +11,6 @@ export type MarqueeCopy = {
   comingSoon: string;
   phone: string;
 };
-
-export type MarqueeItem = { text: string; lang: Locale };
 
 /**
  * What the band says, in order. Every phrase is true today and no bigger than the hero's own
@@ -32,26 +28,14 @@ const GROUPS = [
 ] as const satisfies readonly (keyof MarqueeCopy)[];
 
 export type GroupKey = (typeof GROUPS)[number];
-export type MarqueeGroup = { key: GroupKey; phrases: MarqueeItem[] };
+export type MarqueeGroup = { key: GroupKey; text: string };
 
 /**
- * The band mixes the three languages for charm: each phrase is said in the page's language, then
- * in the other two. A phrase that reads the same in every language (Ikimina, +250) is said once.
+ * Each phrase once, in the page's language only (Daniel, R80: "if the current selected language
+ * is English, show only English"). It used to say each in all three, for charm.
  */
-export function marqueeGroups(locale: Locale, copy: Record<Locale, MarqueeCopy>): MarqueeGroup[] {
-  const order = [locale, ...routing.locales.filter((l) => l !== locale)];
-  return GROUPS.map((key) => {
-    const said = new Set<string>();
-    return {
-      key,
-      phrases: order.flatMap((lang) => {
-        const text = copy[lang][key].trim();
-        if (said.has(text.toLocaleLowerCase())) return [];
-        said.add(text.toLocaleLowerCase());
-        return [{ text, lang }];
-      }),
-    };
-  });
+export function marqueeGroups(copy: MarqueeCopy): MarqueeGroup[] {
+  return GROUPS.map((key) => ({ key, text: copy[key].trim() }));
 }
 
 /**

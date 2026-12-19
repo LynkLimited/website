@@ -177,28 +177,29 @@ test.describe('the marquee', () => {
     }
   });
 
-  test('gives assistive tech each list once, phrases in other languages tagged', async ({
+  test('gives assistive tech the list once, every phrase in the page language (R80)', async ({
     page,
   }) => {
-    const exposed = marquee(page).locator('ul:not([aria-hidden="true"])');
-    await expect(exposed).toHaveCount(1);
-    await expect(marquee(page).locator('ul[aria-hidden="true"]')).toHaveCount(2);
-    const snapshot = await marquee(page).ariaSnapshot();
-    for (const key of ['save', 'invest', 'goOut', 'builtIn', 'comingSoon']) {
-      for (const l of ['en', 'rw', 'fr']) {
+    for (const l of ['en', 'rw', 'fr']) {
+      await page.goto(`/${l}/`);
+      const exposed = marquee(page).locator('ul:not([aria-hidden="true"])');
+      await expect(exposed).toHaveCount(1);
+      await expect(marquee(page).locator('ul[aria-hidden="true"]')).toHaveCount(2);
+      const snapshot = await marquee(page).ariaSnapshot();
+      for (const key of ['save', 'invest', 'goOut', 'builtIn', 'comingSoon']) {
         const phrase = catalogues[l].marquee[key];
         expect(snapshot.split(phrase).length - 1, phrase).toBe(1);
+        // Daniel: "Don't just do English then Rwanda then French."
+        for (const other of ['en', 'rw', 'fr'].filter((o) => o !== l)) {
+          const foreign = catalogues[other].marquee[key];
+          if (foreign !== phrase) expect(snapshot, foreign).not.toContain(foreign);
+        }
       }
+      expect(snapshot.split('+250').length - 1).toBe(1);
+      expect(snapshot.split('Ikimina').length - 1).toBe(1);
+      expect(snapshot.split(catalogues[l].marquee.example).length - 1).toBe(1);
+      await expect(exposed.locator('li[lang]')).toHaveCount(0);
     }
-    expect(snapshot.split('+250').length - 1).toBe(1);
-    expect(snapshot.split('Ikimina').length - 1).toBe(1);
-    expect(snapshot.split(en.marquee.example).length - 1).toBe(1);
-    await expect(
-      exposed.locator(`li[lang="rw"]`, { hasText: catalogues.rw.marquee.save }),
-    ).toHaveCount(1);
-    await expect(
-      exposed.locator(`li[lang="fr"]`, { hasText: catalogues.fr.marquee.save }),
-    ).toHaveCount(1);
   });
 
   test('all marquee text is at least 4.5:1 on its band', async ({ page }) => {
@@ -228,8 +229,8 @@ test('under reduced motion the band stands still and everything is in view', asy
     // Nothing to pause, so no button.
     await expect(toggle(page)).toBeHidden();
     const items = marquee(page).locator('ul:not([aria-hidden="true"]) li');
-    // 17 phrases and the example positions.
-    expect(await items.count()).toBe(18);
+    // 7 phrases, in the page's language only (R80), and the example positions.
+    expect(await items.count()).toBe(8);
     for (const item of await items.all()) {
       const box = (await item.boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(0);
@@ -250,6 +251,31 @@ test('without JavaScript the band still moves and the button is not offered', as
   await expect(toggle(page)).toBeHidden();
   await context.close();
 });
+
+// R80: one language makes the copy a third shorter; the loop is quicker so the words aren't slower.
+for (const [width, min, max] of [
+  [390, 38, 56],
+  [1440, 50, 62],
+] as const) {
+  test(`moves at a steady reading pace at ${width}px (about 45 to 56px a second)`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    await page.goto('http://localhost:4173/en/');
+    await page.evaluate(() => document.fonts.ready);
+    const speed = await page.evaluate(() => {
+      const copy = document.querySelector('[data-marquee] .marquee-list')!;
+      const track = document.querySelector('[data-marquee] .marquee-track')!;
+      return (
+        copy.getBoundingClientRect().width / parseFloat(getComputedStyle(track).animationDuration)
+      );
+    });
+    expect(speed).toBeGreaterThanOrEqual(min);
+    expect(speed).toBeLessThanOrEqual(max);
+    await context.close();
+  });
+}
 
 for (const width of [320, 390, 1440, 2560]) {
   test(`no horizontal scroll from the marquee at ${width}px, and no gap at the loop`, async ({

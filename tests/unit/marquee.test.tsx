@@ -20,11 +20,12 @@ const copy = { en: en.marquee, rw: rw.marquee, fr: fr.marquee } as Record<
   MarqueeCopy
 >;
 const labels = (l: 'en' | 'rw' | 'fr') => ({ pause: copy[l].pause, play: copy[l].play });
-const phrases = (l: 'en' | 'rw' | 'fr') => marqueeGroups(l, copy).flatMap((g) => g.phrases);
+const phrases = (l: 'en' | 'rw' | 'fr') => marqueeGroups(copy[l]).map((g) => g.text);
 
 describe('marqueeGroups', () => {
-  it('runs the groups in order, each phrase in all three languages, the page language first', () => {
-    const groups = marqueeGroups('fr', copy);
+  it('runs the groups in order, each said once, in the page language only (R80)', () => {
+    // Daniel: "if the current selected language is English, show only English".
+    const groups = marqueeGroups(copy.fr);
     expect(groups.map((g) => g.key)).toEqual([
       'save',
       'invest',
@@ -34,25 +35,17 @@ describe('marqueeGroups', () => {
       'comingSoon',
       'phone',
     ]);
-    expect(groups[0].phrases.map((i) => [i.text, i.lang])).toEqual([
-      [fr.marquee.save, 'fr'],
-      [en.marquee.save, 'en'],
-      [rw.marquee.save, 'rw'],
-    ]);
-  });
-
-  it('says a word only once when it is the same in every language (Ikimina, +250)', () => {
-    const groups = marqueeGroups('en', copy);
-    expect(groups.find((g) => g.key === 'ikimina')!.phrases.map((i) => i.text)).toEqual([
-      'Ikimina',
-    ]);
-    expect(groups.find((g) => g.key === 'phone')!.phrases.map((i) => i.text)).toEqual(['+250']);
-    expect(phrases('en')).toHaveLength(17);
+    for (const l of ['en', 'rw', 'fr'] as const) {
+      expect(marqueeGroups(copy[l]).map((g) => [g.key, g.text])).toEqual(
+        groups.map((g) => [g.key, copy[l][g.key]]),
+      );
+    }
+    expect(phrases('en')).toHaveLength(7);
   });
 
   it('keeps the phrases to what is true today: no figures beyond +250, no partners, no claims', () => {
     for (const l of ['en', 'rw', 'fr'] as const) {
-      const all = phrases(l).map((i) => i.text);
+      const all = phrases(l);
       expect(new Set(all).size).toBe(all.length);
       for (const t of all) {
         if (t !== '+250') expect(t).not.toMatch(/\d/);
@@ -101,7 +94,7 @@ describe('example positions', () => {
 describe('MarqueeView', () => {
   const render = (l: 'en' | 'rw' | 'fr') =>
     html(
-      <MarqueeView locale={l} groups={marqueeGroups(l, copy)} copy={copy[l]} labels={labels(l)} />,
+      <MarqueeView locale={l} groups={marqueeGroups(copy[l])} copy={copy[l]} labels={labels(l)} />,
     );
   const lists = (out: string) => [...out.matchAll(/<ul ([^>]*)>([\s\S]*?)<\/ul>/g)];
   const itemText = (inner: string) =>
@@ -133,22 +126,25 @@ describe('MarqueeView', () => {
       expect(itemText(c[2])).toEqual(itemText(first[2]));
     }
     // Every phrase, in order, plus the one example-positions item.
-    expect(itemText(first[2]).filter((t) => !t.startsWith(copy.en.example))).toEqual(
-      phrases('en').map((i) => i.text),
-    );
+    expect(itemText(first[2]).filter((t) => !t.startsWith(copy.en.example))).toEqual(phrases('en'));
   });
 
-  it('marks phrases in another language with their lang', () => {
-    const out = render('en');
-    expect(out).toContain(`<li lang="rw"`);
-    expect(out).toContain(`<li lang="fr"`);
-    expect(out).not.toContain(`<li lang="en"`);
+  it('says nothing in the other two languages, so no phrase needs its own lang (R80)', () => {
+    for (const l of ['en', 'rw', 'fr'] as const) {
+      const out = render(l);
+      expect(out).not.toMatch(/<li[^>]* lang=/);
+      for (const other of (['en', 'rw', 'fr'] as const).filter((o) => o !== l)) {
+        for (const key of ['save', 'invest', 'goOut', 'builtIn', 'comingSoon'] as const) {
+          if (copy[other][key] !== copy[l][key]) expect(out).not.toContain(`>${copy[other][key]}<`);
+        }
+      }
+    }
   });
 
   it('opens every group with an icon and closes it with a pattern tile, both decorative', () => {
     const first = lists(render('en'))[0][2];
     const icons = [...first.matchAll(/<span[^>]*data-marquee-icon="(\w+)"[^>]*>/g)];
-    expect(icons.map((m) => m[1])).toEqual(marqueeGroups('en', copy).map((g) => g.key));
+    expect(icons.map((m) => m[1])).toEqual(marqueeGroups(copy.en).map((g) => g.key));
     for (const m of icons) expect(m[0]).toContain('aria-hidden="true"');
     const patterns = [...first.matchAll(/<span[^>]*data-marquee-pattern="(\w+)"[^>]*>/g)];
     expect(patterns).toHaveLength(7);
@@ -162,9 +158,7 @@ describe('MarqueeView', () => {
       const items = itemText(lists(render(l))[0][2]);
       const at = items.findIndex((t) => t.startsWith(copy[l].example));
       const lastInvest = items.lastIndexOf(
-        marqueeGroups(l, copy)
-          .find((g) => g.key === 'invest')!
-          .phrases.at(-1)!.text,
+        marqueeGroups(copy[l]).find((g) => g.key === 'invest')!.text,
       );
       expect(at).toBe(lastInvest + 1);
       // itemText collapses whitespace, French's narrow no-break space before % included.
