@@ -709,8 +709,9 @@ html[data-menu-open] {
 .site-nav[data-tone='dark'] .nav-ink[aria-current='true'] {
   color: hsl(0 0% 100%);
 }
-.site-nav[data-tone='dark'] .nav-ink:hover {
-  background-color: hsl(0 0% 100% / 0.08);
+/* The nav links' line (R87) in a lighter green on the dark bar. */
+.site-nav[data-tone='dark'] .nav-line::after {
+  background-color: hsl(var(--green-300));
 }
 .site-nav[data-tone='dark'] .menu-icon > span {
   background: hsl(var(--green-50));
@@ -843,5 +844,47 @@ html[data-menu-open] {
     [data-card]:hover [data-arrow='in'] {
       translate: none;
     }
+  }
+}
+
+/*
+ * Nav links under a mouse (R87). Daniel did not like a see-through box behind the link, and asked
+ * for "an underline that animates from left to right, kind of like keeping the same category as
+ * link". The words sit in .nav-line; on hovering the .nav-link around them, a 2px green line under
+ * the words draws in from the left, and when the mouse leaves it carries on out to the right (the
+ * origin swaps sides). A transition, so leaving halfway turns it back. The line is the width of
+ * the words even where the link is a whole row (the language list). Keyboard focus keeps its ring;
+ * touch has no hover; under reduced motion the line simply appears. [data-current-line] keeps the
+ * current language's line drawn in the menu sheet's language row.
+ */
+.nav-line {
+  position: relative;
+  display: inline-block;
+}
+.nav-line::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: -0.3125rem;
+  height: 2px;
+  border-radius: 1px;
+  background-color: hsl(var(--green-500));
+  scale: 0 1;
+  transform-origin: right;
+  transition: scale 320ms var(--ease-out-quint);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover .nav-line::after {
+    scale: 1;
+    transform-origin: left;
+  }
+}
+.nav-link[aria-current='true'][data-current-line] .nav-line::after {
+  scale: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-line::after {
+    transition: none;
   }
 }

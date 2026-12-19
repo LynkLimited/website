@@ -83,10 +83,12 @@ export function LanguageSwitch({ locale, label, suffix = '' }: Props) {
           setHash(safeHash(location.hash));
           setOpen((o) => !o);
         }}
-        className="nav-ink focus-ring inline-flex h-11 items-center gap-1.5 rounded-lg px-3 text-ui font-medium text-muted transition-colors duration-250 ease-in-out hover:bg-ink/[.04] hover:text-ink"
+        className="nav-ink nav-link focus-ring inline-flex h-11 items-center gap-1.5 rounded-lg px-3 text-ui font-medium text-muted transition-colors duration-250 ease-in-out hover:text-ink"
       >
         <Globe size={18} aria-hidden="true" />
-        <span aria-hidden="true">{current.code}</span>
+        <span aria-hidden="true" className="nav-line">
+          {current.code}
+        </span>
         <CaretDown size={12} aria-hidden="true" />
       </button>
       <ul
@@ -102,9 +104,9 @@ export function LanguageSwitch({ locale, label, suffix = '' }: Props) {
               hrefLang={l.locale}
               aria-current={l.locale === locale ? 'true' : undefined}
               onClick={onChoose(locale, l.locale)}
-              className="focus-ring flex h-11 items-center rounded-lg px-3 text-ui text-body hover:bg-ink/[.04] hover:text-ink aria-[current=true]:font-medium aria-[current=true]:text-ink"
+              className="nav-link focus-ring flex h-11 items-center rounded-lg px-3 text-ui text-body hover:text-ink aria-[current=true]:font-medium aria-[current=true]:text-ink"
             >
-              {l.name}
+              <span className="nav-line">{l.name}</span>
             </a>
           </li>
         ))}
@@ -135,9 +137,10 @@ export function LanguageRow({ locale, label, suffix = '' }: Props) {
               hrefLang={l.locale}
               aria-current={l.locale === locale ? 'true' : undefined}
               onClick={onChoose(locale, l.locale)}
-              className="focus-ring inline-flex h-11 items-center rounded-lg px-3 text-body-fluid font-medium text-muted transition-colors duration-250 ease-in-out hover:bg-ink/[.04] hover:text-ink aria-[current=true]:text-ink aria-[current=true]:underline aria-[current=true]:decoration-green-600 aria-[current=true]:decoration-2 aria-[current=true]:underline-offset-8"
+              data-current-line=""
+              className="nav-link focus-ring inline-flex h-11 items-center rounded-lg px-3 text-body-fluid font-medium text-muted transition-colors duration-250 ease-in-out hover:text-ink aria-[current=true]:text-ink"
             >
-              {l.name}
+              <span className="nav-line">{l.name}</span>
             </a>
           </li>
         ))}

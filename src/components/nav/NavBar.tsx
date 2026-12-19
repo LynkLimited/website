@@ -175,9 +175,10 @@ export function NavBar({
                   <a
                     href={`${base}#${item.id}`}
                     aria-current={current === item.id ? 'true' : undefined}
-                    className="nav-ink focus-ring inline-flex h-11 items-center rounded-lg px-3 text-ui font-medium text-muted transition-colors duration-250 ease-in-out hover:bg-ink/[.04] hover:text-ink aria-[current=true]:text-ink"
+                    className="nav-ink nav-link focus-ring inline-flex h-11 items-center rounded-lg px-3 text-ui font-medium text-muted transition-colors duration-250 ease-in-out hover:text-ink aria-[current=true]:text-ink"
                   >
-                    {item.label}
+                    {/* R87: a line draws in under the words on hover, in place of a tinted box. */}
+                    <span className="nav-line">{item.label}</span>
                   </a>
                 </li>
               ))}
