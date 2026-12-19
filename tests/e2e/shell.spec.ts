@@ -17,47 +17,55 @@ test.beforeEach(async ({ page }) => {
 });
 
 // Below 1344px the rail (1200 + 2 × 48) would put its rules on the window edge.
-for (const width of [1024, 1280, 1343, 1344, 1440, 1920]) {
-  test(`rail rules show from 1344px up only (${width}px)`, async ({ browser }) => {
+for (const width of [390, 1024, 1440, 1920]) {
+  test(`the page draws no structural lines: no rail rules, no section hairlines (${width}px)`, async ({
+    browser,
+  }) => {
+    // Daniel, R62: "remove the vertical and then the horizontal line completely".
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await context.newPage();
     await page.goto('/en/');
-    const display = await page.evaluate(() =>
-      ['::before', '::after'].map(
-        (p) => getComputedStyle(document.querySelector('main .rail')!, p).display,
-      ),
-    );
-    expect(display).toEqual(width >= 1344 ? ['block', 'block'] : ['none', 'none']);
-    // The bar never draws its own rules over the page's, whatever the width.
-    const nav = await page.evaluate(
-      () => getComputedStyle(document.querySelector('#site-nav .rail')!, '::before').display,
-    );
-    expect(nav).toBe('none');
+    const drawn = await page.evaluate(() => {
+      const lines: string[] = [];
+      for (const el of document.querySelectorAll('.rail, .section')) {
+        for (const p of ['::before', '::after']) {
+          const s = getComputedStyle(el, p);
+          if (s.content !== 'none' && s.display !== 'none') {
+            lines.push(`${el.id || el.className.toString().slice(0, 40)}${p}`);
+          }
+        }
+      }
+      return lines;
+    });
+    expect(drawn).toEqual([]);
     await context.close();
   });
 }
 
-test('one rule token feeds every line, quieter on the dark footer', async ({ browser }) => {
+test('only the footer keeps a line: the rule above its small print', async ({ browser }) => {
+  // Daniel, R62: "Let only the footer have that line."
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   await page.goto('/en/');
-  const colours = await page.evaluate(() => {
-    const before = (el: Element) => getComputedStyle(el, '::before').backgroundColor;
+  const m = await page.evaluate(() => {
+    const widths = (el: Element) => {
+      const s = getComputedStyle(el);
+      return [s.borderTopWidth, s.borderBottomWidth, s.borderLeftWidth, s.borderRightWidth];
+    };
+    const faq = document.querySelector('.faq-item')!;
     return {
-      lightRail: before(document.querySelector('#features .rail')!),
-      lightHairline: before(document.querySelector('#features')!),
-      darkRail: before(document.querySelector('#site-footer .rail')!),
-      darkRule: getComputedStyle(document.querySelector('#site-footer [data-footer-rule]')!)
+      faqItem: widths(faq),
+      faqList: widths(faq.parentElement!),
+      menuLinks: Array.from(document.querySelectorAll('.menu-sheet nav a')).flatMap(widths),
+      footer: getComputedStyle(document.querySelector('#site-footer [data-footer-rule]')!)
         .borderTopColor,
     };
   });
-  // --line (#DDE4E0) at 60%; on green-950, green-50 at 10%.
-  expect(colours).toEqual({
-    lightRail: 'rgba(221, 228, 224, 0.6)',
-    lightHairline: 'rgba(221, 228, 224, 0.6)',
-    darkRail: 'rgba(238, 252, 246, 0.1)',
-    darkRule: 'rgba(238, 252, 246, 0.1)',
-  });
+  expect(m.faqItem).toEqual(['0px', '0px', '0px', '0px']);
+  expect(m.faqList).toEqual(['0px', '0px', '0px', '0px']);
+  expect(m.menuLinks.every((w) => w === '0px')).toBe(true);
+  // On green-950: green-50 at 10%.
+  expect(m.footer).toBe('rgba(238, 252, 246, 0.1)');
   await context.close();
 });
 
