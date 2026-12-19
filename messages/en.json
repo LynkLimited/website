@@ -15,7 +15,8 @@
     "close": "Close menu",
     "language": "Language",
     "navigation": "Main",
-    "home": "Lynk home"
+    "home": "Lynk home",
+    "joinShort": "Join"
   },
   "hero": {
     "title": "Save, invest and go out.",

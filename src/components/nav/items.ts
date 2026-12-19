@@ -25,3 +25,16 @@ export const LANGUAGES = [
   { locale: 'rw', name: 'Ikinyarwanda', code: 'RW' },
   { locale: 'fr', name: 'Français', code: 'FR' },
 ] as const;
+
+const PAGE_SUFFIXES = ['privacy/', 'terms/'] as const;
+
+/**
+ * Where we are, derived from the pathname but only ever from allow-lists: `suffix` is `''`,
+ * `'privacy/'` or `'terms/'` (anything else falls back to `''`), so the pathname is never echoed.
+ */
+export function pageInfo(pathname: string | null, locale: string) {
+  const path = (pathname ?? '').replace(/\/+$/, '');
+  const rest = path.startsWith(`/${locale}/`) ? `${path.slice(locale.length + 2)}/` : '';
+  const suffix = (PAGE_SUFFIXES as readonly string[]).includes(rest) ? rest : '';
+  return { suffix, isHome: path === `/${locale}` };
+}

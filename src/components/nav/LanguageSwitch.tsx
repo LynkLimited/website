@@ -8,15 +8,19 @@ import { LANGUAGES, safeHash } from './items';
 
 /**
  * A disclosure: a button that reveals links to the same page in the other languages.
- * Hrefs render as `/${l}/` on the server and gain the current section hash on the client.
+ * Hrefs render as `/${l}/${suffix}` on the server and, on the home page only, gain the current
+ * section hash on the client.
  */
 export function LanguageSwitch({
   locale,
   label,
+  suffix = '',
   inline = false,
 }: {
   locale: Locale;
   label: string;
+  /** Allow-listed page path after the locale: '', 'privacy/' or 'terms/'. */
+  suffix?: string;
   inline?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -89,7 +93,7 @@ export function LanguageSwitch({
         {LANGUAGES.map((l) => (
           <li key={l.locale}>
             <a
-              href={`/${l.locale}/${hash}`}
+              href={`/${l.locale}/${suffix}${suffix ? '' : hash}`}
               lang={l.locale}
               hrefLang={l.locale}
               aria-current={l.locale === locale ? 'true' : undefined}

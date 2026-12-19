@@ -21,6 +21,7 @@ export async function SiteNav({ locale }: { locale: Locale }) {
       items={NAV_ITEMS.map((id) => ({ id, label: t(labelKey[id]) }))}
       labels={{
         join: t('join'),
+        joinShort: t('joinShort'),
         menu: t('menu'),
         close: t('close'),
         language: t('language'),
