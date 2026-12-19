@@ -1,0 +1,97 @@
+# Waitlist endpoint contract
+
+Handoff to the backend project. The site is a static export, so the endpoint is the only place a
+phone number is handled. The site reads it from `NEXT_PUBLIC_WAITLIST_ENDPOINT`, which must be an
+`https://` URL. A production build fails without it (or with a non-https value). For a local build
+without a backend, use `LYNK_PREVIEW=1 npm run build`; the form then shows "not connected" and sends nothing.
+
+## 1. JSON request (JavaScript on)
+
+`POST` with `Content-Type: application/json`, no cookies, no referrer.
+
+```json
+{
+  "phone": "+250788123456",
+  "consent": true,
+  "locale": "en",
+  "source": "hero",
+  "hp": "",
+  "elapsedMs": 5230
+}
+```
+
+| Field       | Meaning                                                                          |
+| ----------- | -------------------------------------------------------------------------------- |
+| `phone`     | E.164, `+2507XXXXXXXX`. The site already checked it; validate again.             |
+| `consent`   | Always `true`. Reject anything else.                                             |
+| `locale`    | `en`, `rw` or `fr`. Validate against that list.                                  |
+| `source`    | `hero` or `final`.                                                               |
+| `hp`        | Honeypot. Hidden from people; a non-empty value means a bot.                     |
+| `elapsedMs` | Milliseconds from the visitor's first focus in the form to submit (0 if unknown). |
+
+### Responses
+
+Each maps to a fixed, translated message in the site. **The site never displays response text**, and
+it reads only the status code plus the exact strings below.
+
+| Status          | Body                                         | Meaning                    |
+| --------------- | -------------------------------------------- | -------------------------- |
+| `201`           | `{ "status": "joined" }`                     | Joined                     |
+| `200`           | `{ "status": "already_joined" }`             | Number is already listed   |
+| `422`           | `{ "error": "invalid_phone" }`               | Bad number                 |
+| `422`           | `{ "error": "consent_required" }`            | Consent missing            |
+| `429`           | none                                         | Rate limited               |
+| `5xx` / network | none                                         | Generic error with a retry |
+
+Any other status, or a `200`/`422` body with other values, is treated as a generic error.
+One step only: no SMS code in v1. Send the confirmation SMS in the background.
+
+## 2. Form POST (JavaScript off)
+
+The `<form>` is `method="post"` with `action=<endpoint>` in every build, never GET, so a number never
+appears in a URL, history or log line. Without JavaScript the browser sends
+`application/x-www-form-urlencoded`:
+
+| Field      | Value                                                                      |
+| ---------- | -------------------------------------------------------------------------- |
+| `phone`    | As typed: `788123456`, `0788 123 456`, `+250 788-123-456`. Normalise it.   |
+| `dialCode` | `+250`                                                                     |
+| `consent`  | `on` when ticked, absent otherwise                                         |
+| `locale`   | `en`, `rw` or `fr`                                                         |
+| `source`   | `hero` or `final`                                                          |
+| `hp`       | Honeypot, as above                                                         |
+
+There is no `elapsedMs` in this form (no JavaScript to measure it).
+
+**Response:** `303 See Other` to `/{locale}/?joined=1#joined`, where `locale` comes from the form.
+The hero then shows the confirmation through a CSS `:target` rule (a static page cannot read the
+query string without JavaScript). On invalid input, redirect to `/{locale}/` (any message is up to
+the backend; the site has no no-JS error page).
+
+## 3. Bot checks are server-side
+
+The site does not block submission on the honeypot or on time. It sends `hp` and `elapsedMs` and the
+server decides. Suggested: reject (or quietly accept and drop) when `hp` is non-empty, or when
+`elapsedMs` is present and under about 1500 ms. Checking in the browser would be trivially skipped.
+Rate limiting, CAPTCHA and SMS also live in the backend. If a client-side bot widget is chosen, the
+form has room for it.
+
+## 4. Cross-origin settings
+
+The site posts from the production and preview origins.
+
+- Allow only those two origins in `Access-Control-Allow-Origin` (echo the matching origin, never `*`
+  in production), with `Access-Control-Allow-Methods: POST, OPTIONS` and
+  `Access-Control-Allow-Headers: Content-Type`. Answer the `OPTIONS` preflight with `204`.
+- **No credentials**: the site sends `credentials: 'omit'`, so do not set
+  `Access-Control-Allow-Credentials`, and do not set cookies.
+
+## 5. Security requirements for the backend
+
+- **No open redirect.** Build the redirect target only from a `locale` validated against
+  `en|rw|fr` (`/{locale}/?joined=1#joined`). Never use any other request value, `Referer`, `Origin`
+  or a `next` parameter in it.
+- **CORS** limited to the production and preview origins, without credentials (section 4).
+- **Never log full phone numbers.** Log at most the last 3 digits, or a salted hash.
+- Serve over HTTPS only; the site refuses an `http://` endpoint.
+- Store the phone number, consent, locale and signup time only, as the privacy notice says.

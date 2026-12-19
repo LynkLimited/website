@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Logo } from '@/components/brand/Logo';
 import { Button } from '@/components/ui/Button';
 import type { Locale } from '@/i18n/routing';
+import { onHomeWithForm } from '@/lib/waitlist/focus';
 import { LanguageSwitch } from './LanguageSwitch';
 import { MenuIcon } from './MenuIcon';
 
@@ -103,6 +104,13 @@ export function MobileMenu({
     onClose(target);
   };
 
+  // Where the form is on this page, close first and let the nav focus it once inert is released.
+  const join = (e: React.MouseEvent) => {
+    if (!onHomeWithForm()) return onClose();
+    e.preventDefault();
+    onClose('waitlist-hero');
+  };
+
   return (
     <div
       ref={dialog}
@@ -148,7 +156,7 @@ export function MobileMenu({
           </ul>
         </nav>
         <LanguageSwitch locale={locale} label={labels.language} suffix={suffix} inline />
-        <Button href={`${base}#waitlist-hero`} onClick={() => onClose()} className="mt-auto w-full">
+        <Button href={`${base}#waitlist-hero`} onClick={join} className="mt-auto w-full">
           {labels.join}
         </Button>
       </div>

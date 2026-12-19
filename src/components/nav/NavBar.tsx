@@ -6,6 +6,7 @@ import { Logo } from '@/components/brand/Logo';
 import { Button } from '@/components/ui/Button';
 import type { Locale } from '@/i18n/routing';
 import { track } from '@/lib/analytics';
+import { focusWaitlist, joinClick, onHomeWithForm } from '@/lib/waitlist/focus';
 import { LanguageSwitch } from './LanguageSwitch';
 import { MenuIcon } from './MenuIcon';
 import { MobileMenu } from './MobileMenu';
@@ -20,6 +21,9 @@ type Labels = {
   navigation: string;
   home: string;
 };
+
+/** Sheet's Join passes this so the form is focused once the sheet is gone and inert released. */
+const JOIN_TARGET = 'waitlist-hero';
 
 const isNavItem = (id: string) => (NAV_ITEMS as readonly string[]).includes(id);
 
@@ -111,7 +115,8 @@ export function NavBar({
     wasOpen.current = false;
     const target = pendingTarget.current;
     pendingTarget.current = null;
-    if (target) {
+    if (target === JOIN_TARGET && onHomeWithForm()) focusWaitlist();
+    else if (target) {
       if (location.hash === `#${target}`) {
         // Assigning the same fragment is a no-op, so scroll explicitly.
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -163,6 +168,7 @@ export function NavBar({
             </div>
             <Button
               href={`${base}#waitlist-hero`}
+              onClick={joinClick}
               size="md"
               className="whitespace-nowrap px-4 lg:px-5"
             >

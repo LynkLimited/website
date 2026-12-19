@@ -64,7 +64,21 @@
     "fontCredit": "Satoshi © Indian Type Foundry"
   },
   "waitlist": {
-    "consent": "Text me about Lynk's launch. I agree to the privacy notice.",
+    "consent": "Text me about Lynk's launch. I agree to the <link>privacy notice</link>.",
+    "phoneLabel": "Rwanda phone number",
+    "submit": "Join the waitlist",
+    "joining": "Joining…",
+    "retry": "Try again",
+    "disconnected": "Waitlist isn't connected yet. This preview can't take sign-ups.",
+    "alreadyJoined": "You're already on the list. We'll text you when Lynk launches.",
+    "rateLimited": "Too many tries. Please wait a moment and try again.",
+    "errors": {
+      "empty": "Enter your phone number.",
+      "invalid": "Enter a valid Rwanda mobile number: 9 digits starting with 7.",
+      "consent": "Please agree to receive a text so we can add you.",
+      "generic": "Something went wrong. Please try again.",
+      "summary": "Please fix the highlighted fields."
+    },
     "success": "You're on the list. We'll text you when Lynk launches."
   },
   "langSuggest": {

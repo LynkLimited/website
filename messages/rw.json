@@ -64,7 +64,21 @@
     "fontCredit": "Satoshi © Indian Type Foundry"
   },
   "waitlist": {
-    "consent": "Munyoherereze ubutumwa kuri Lynk izatangira. Nemeye itangazo ry'ibanga ry'amakuru.",
+    "consent": "Munyoherereze ubutumwa kuri Lynk izatangira. Nemeye <link>itangazo ry'ibanga ry'amakuru</link>.",
+    "phoneLabel": "Nimero ya telefone yo mu Rwanda",
+    "submit": "Injira ku rutonde",
+    "joining": "Urimo kwiyandikisha…",
+    "retry": "Ongera ugerageze",
+    "disconnected": "Urutonde rw'abategereje ntiruhuzwa tukiri hano. Iyi verisiyo y'igerageza ntishobora kwandika abantu.",
+    "alreadyJoined": "Usanzwe uri ku rutonde. Tuzakohereza ubutumwa Lynk nitangira.",
+    "rateLimited": "Wagerageje inshuro nyinshi. Tegereza gato wongere ugerageze.",
+    "errors": {
+      "empty": "Andika nimero ya telefone yawe.",
+      "invalid": "Andika nimero ya telefone yo mu Rwanda ikoze imibare 9 itangirira kuri 7.",
+      "consent": "Nyamuneka wemere kubona ubutumwa kugira ngo tukwandike.",
+      "generic": "Hari ikitagenze neza. Ongera ugerageze.",
+      "summary": "Nyamuneka sana ibyagaragajwe."
+    },
     "success": "Wanditswe ku rutonde. Tuzakohereza ubutumwa Lynk nitangira."
   },
   "langSuggest": {

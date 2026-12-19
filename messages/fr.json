@@ -64,7 +64,21 @@
     "fontCredit": "Satoshi © Indian Type Foundry"
   },
   "waitlist": {
-    "consent": "Envoyez-moi un SMS pour le lancement de Lynk. J'accepte l'avis de confidentialité.",
+    "consent": "Envoyez-moi un SMS pour le lancement de Lynk. J'accepte l'<link>avis de confidentialité</link>.",
+    "phoneLabel": "Numéro de téléphone rwandais",
+    "submit": "Rejoindre la liste d'attente",
+    "joining": "Inscription…",
+    "retry": "Réessayer",
+    "disconnected": "La liste d'attente n'est pas encore connectée. Cet aperçu ne peut pas enregistrer d'inscriptions.",
+    "alreadyJoined": "Vous êtes déjà sur la liste. Nous vous enverrons un SMS au lancement de Lynk.",
+    "rateLimited": "Trop de tentatives. Patientez un instant puis réessayez.",
+    "errors": {
+      "empty": "Saisissez votre numéro de téléphone.",
+      "invalid": "Saisissez un numéro mobile rwandais valide : 9 chiffres commençant par 7.",
+      "consent": "Veuillez accepter de recevoir un SMS pour que nous puissions vous inscrire.",
+      "generic": "Une erreur s'est produite. Veuillez réessayer.",
+      "summary": "Veuillez corriger les champs signalés."
+    },
     "success": "Vous êtes sur la liste. Nous vous enverrons un SMS au lancement de Lynk."
   },
   "langSuggest": {
