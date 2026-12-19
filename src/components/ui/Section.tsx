@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 const tones = {
   default: '',
   tint: 'bg-green-50',
-  dark: 'bg-green-900 text-green-50',
-  darker: 'bg-green-950 text-green-50',
+  dark: 'bg-green-900 text-green-50 [--focus-ring:hsl(var(--green-300))]',
+  darker: 'bg-green-950 text-green-50 [--focus-ring:hsl(var(--green-300))]',
 } as const;
 
 export function Section({
