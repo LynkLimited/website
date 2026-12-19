@@ -42,3 +42,28 @@ test('every section id exists exactly once', async ({ page }) => {
 test('the logo is visible', async ({ page }) => {
   await expect(page.getByRole('img', { name: 'Lynk' }).first()).toBeVisible();
 });
+
+test('component CSS sits in the components layer so utilities can override it', async ({
+  page,
+}) => {
+  const layers = await page.evaluate(() => {
+    const found: string[] = [];
+    const walk = (rules: CSSRuleList, layer: string) => {
+      for (const r of Array.from(rules)) {
+        if (r instanceof CSSLayerBlockRule) walk(r.cssRules, r.name);
+        else if (
+          r instanceof CSSStyleRule &&
+          /^\.(rail|section|section-pad|dot-grid)$/.test(r.selectorText)
+        )
+          found.push(`${r.selectorText}@${layer}`);
+        else if ('cssRules' in r) walk((r as CSSGroupingRule).cssRules, layer);
+      }
+    };
+    for (const sheet of Array.from(document.styleSheets)) walk(sheet.cssRules, '');
+    return found;
+  });
+  expect(layers).toContain('.rail@components');
+  expect(layers).toContain('.section@components');
+  expect(layers).toContain('.section-pad@components');
+  expect(layers.filter((l) => l.endsWith('@'))).toEqual([]);
+});

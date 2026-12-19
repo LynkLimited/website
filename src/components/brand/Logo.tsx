@@ -25,17 +25,17 @@ export function Logo({
   return (
     <span role="img" aria-label="Lynk" className={`inline-flex items-center gap-2 ${className}`}>
       <svg viewBox="20 20 350 330" className="h-7 w-auto" aria-hidden="true" focusable="false">
-        <circle cx="262" cy="240" r="95" fill="none" strokeWidth="14" className={p.ring} />
+        <circle cx="262" cy="244" r="92" fill="none" strokeWidth="18" className={p.ring} />
         <circle cx="70" cy="62" r="33" className={p.dot} />
         <path
-          d="M70 150V235H190"
+          d="M70 143V200a44 44 0 0 0 44 44h67"
           fill="none"
-          strokeWidth="62"
+          strokeWidth="52"
           strokeLinecap="round"
           strokeLinejoin="round"
           className={p.stroke}
         />
-        <circle cx="262" cy="240" r="33" className={p.dot} />
+        <circle cx="262" cy="244" r="33" className={p.dot} />
       </svg>
       <span aria-hidden="true" className={`text-[22px] font-bold leading-none ${p.word}`}>
         lynk

@@ -18,7 +18,7 @@ export function Pill({
           <span aria-hidden="true" className="h-4 w-px bg-line" />
           <a
             href={href}
-            className="inline-flex items-center gap-1 font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
+            className="relative inline-flex items-center gap-1 font-medium text-ink after:absolute after:-inset-x-3 after:-inset-y-3.5 after:content-[''] focus-ring"
           >
             {linkLabel}
             <ArrowRight aria-hidden="true" size={14} />
