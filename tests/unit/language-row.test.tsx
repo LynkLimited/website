@@ -8,7 +8,8 @@ it('shows every language as a link under a visible label, with no disclosure', (
   expect(out).toContain(`<ul aria-labelledby="${labelId}"`);
   expect(out).not.toContain('<button');
   expect(out).not.toMatch(/\shidden(=|\s|>)/);
-  const links = out.match(/<a [^>]*>[^<]*<\/a>/g) ?? [];
+  // The name sits in a span since R87 (the hover line); the link's text is what counts.
+  const links = out.match(/<a [^>]*>.*?<\/a>/g) ?? [];
   expect(links.map((a) => a.replace(/<[^>]+>/g, ''))).toEqual([
     'English',
     'Ikinyarwanda',
@@ -29,7 +30,7 @@ it('links to the same page in each language, each named in its own language', ()
 
 it('marks only the current language', () => {
   const out = html(<LanguageRow locale="en" label="Language" suffix="" />);
-  const current = out.match(/<a [^>]*aria-current="true"[^>]*>([^<]*)<\/a>/g) ?? [];
+  const current = out.match(/<a [^>]*aria-current="true"[^>]*>.*?<\/a>/g) ?? [];
   expect(current).toHaveLength(1);
   expect(current[0]).toContain('English');
 });
