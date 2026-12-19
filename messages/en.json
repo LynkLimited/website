@@ -134,7 +134,6 @@
     "submit": "Join the waitlist",
     "joining": "Joining…",
     "retry": "Try again",
-    "disconnected": "Waitlist isn't connected yet. This preview can't take sign-ups.",
     "alreadyJoined": "You're already on the list. We'll text you when Lynk launches.",
     "rateLimited": "Too many tries. Please wait a moment and try again.",
     "errors": {

@@ -6,8 +6,9 @@ import { phoneCard, WaitlistForm, waitlistTones } from '@/components/waitlist/Wa
 import type { WaitlistMode } from '@/lib/waitlist/config';
 import { contrast, readRootTokens } from './helpers/color';
 import en from '../../messages/en.json';
+import fr from '../../messages/fr.json';
+import rw from '../../messages/rw.json';
 
-const esc = (text: string) => text.replace(/'/g, '&#x27;');
 const live: WaitlistMode = { mode: 'live', endpoint: 'https://x/join' };
 const render = (mode: WaitlistMode, source: 'hero' | 'final' = 'hero', tone?: 'dark') =>
   html(
@@ -16,9 +17,17 @@ const render = (mode: WaitlistMode, source: 'hero' | 'final' = 'hero', tone?: 'd
     </NextIntlClientProvider>,
   );
 
-it('shows the not-connected notice only when disconnected', () => {
-  expect(render({ mode: 'disconnected' })).toContain(esc(en.waitlist.disconnected));
-  expect(render(live)).not.toContain(esc(en.waitlist.disconnected));
+/** What a reader sees: the markup without its tags. */
+const text = (markup: string) =>
+  markup
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+it('says exactly the same in both modes: no preview notice (R57)', () => {
+  expect(text(render({ mode: 'disconnected' }))).toBe(text(render(live)));
+  for (const catalogue of [en, rw, fr])
+    expect(catalogue.waitlist).not.toHaveProperty('disconnected');
 });
 it('posts to the endpoint in live mode, and never uses GET', () => {
   const out = render(live);

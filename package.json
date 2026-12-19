@@ -7,6 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "serve": "serve out -l 4173",
+    "serve:preview": "next build && rm -rf out-preview && mv out out-preview && serve out-preview -l 4174",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",

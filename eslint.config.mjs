@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     'out/**',
     'build/**',
     'next-env.d.ts',
+    // The disconnected preview build the e2e suite serves (playwright.config.ts).
+    'out-preview/**',
   ]),
 ]);
 
