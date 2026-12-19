@@ -56,7 +56,6 @@ export function NavBar({
     const nav = bar.current;
     let frame = 0;
     let drawn = 0;
-    let complete: boolean | null = null;
     const paint = () => {
       frame = 0;
       const y = window.scrollY;
@@ -72,12 +71,8 @@ export function NavBar({
       }
       drawn += (target - drawn) * 0.2;
       if (Math.abs(target - drawn) < 0.001) drawn = target;
+      // The CSS (globals.css, R65) turns this one number into the line and the last dot.
       nav?.style.setProperty('--logo-draw', drawn.toFixed(4));
-      const whole = drawn >= 0.995;
-      if (whole !== complete) {
-        complete = whole;
-        nav?.setAttribute('data-logo-complete', String(whole));
-      }
       if (drawn !== target) frame = requestAnimationFrame(paint);
     };
     const onScroll = () => {
