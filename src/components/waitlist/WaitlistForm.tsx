@@ -2,30 +2,37 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { FlagRW } from '@/components/brand/FlagRW';
 import { Button } from '@/components/ui/Button';
 import type { Locale } from '@/i18n/routing';
 import { track } from '@/lib/analytics';
 import type { WaitlistMode } from '@/lib/waitlist/config';
-import { normalizeRwandaPhone } from '@/lib/waitlist/phone';
+import { formatPhoneInput, normalizeRwandaPhone } from '@/lib/waitlist/phone';
 import { submitWaitlist } from '@/lib/waitlist/submit';
 
 /** The dark tone uses a light red for errors: 6.2:1 on green-900, where `danger` is far too dark. */
 export const waitlistTones = {
-  light: {
-    text: 'text-ink',
-    body: 'text-body',
-    error: 'text-danger',
-    errorBorder: 'border-danger',
-    inputBorder: 'border-muted',
-  },
-  dark: {
-    text: 'text-green-50',
-    body: 'text-green-50',
-    error: 'text-[hsl(4_90%_80%)]',
-    errorBorder: 'border-[hsl(4_90%_80%)]',
-    inputBorder: 'border-white',
-  },
+  light: { text: 'text-ink', body: 'text-body', error: 'text-danger' },
+  dark: { text: 'text-green-50', body: 'text-green-50', error: 'text-[hsl(4_90%_80%)]' },
 } as const;
+
+/**
+ * The phone card is the field: light in both tones, so its contents never change colour.
+ * Its border is 3.3:1 on the page (WCAG 1.4.11); every text on it is at least 4.5:1.
+ */
+export const phoneCard = {
+  fill: 'bg-white',
+  border: 'border-[hsl(156_8%_52%)]',
+  errorBorder: 'border-danger',
+  label: 'text-muted',
+  country: 'text-muted',
+  value: 'text-ink',
+  placeholder: 'placeholder:text-muted',
+  chipFill: 'bg-surface',
+  chipText: 'text-ink',
+} as const;
+
+const PLACEHOLDER = '788 123 456';
 
 /** Anchors land below the fixed nav, not under it. */
 const ANCHOR_OFFSET = 'scroll-mt-[calc(var(--nav-h)+16px)]';
@@ -59,11 +66,14 @@ export function WaitlistForm({
   const doneRef = useRef<HTMLDivElement>(null);
   const firstFocus = useRef<number | null>(null);
   const busy = useRef(false);
+  /** The phone value after the last edit, so a deleted group gap can be told from a digit. */
+  const lastPhone = useRef<string | null>(null);
 
   // The no-JS fallback is a native POST; mark when React has taken over the form.
   useEffect(() => {
     const form = formRef.current;
     form?.setAttribute('data-ready', '');
+    lastPhone.current = phoneRef.current?.value ?? '';
     // Filled before the scripts arrived: no focus event was seen, so count from navigation start
     // (0 on the performance.now() timeline), a true lower bound on how long the fill took.
     if (phoneRef.current?.value || form?.contains(document.activeElement)) firstFocus.current = 0;
@@ -80,6 +90,23 @@ export function WaitlistForm({
     if (firstFocus.current !== null) return;
     firstFocus.current = performance.now();
     track('waitlist_start', { source, locale });
+  };
+
+  // Uncontrolled on purpose: the value is set here, never from state, so typing before hydration
+  // survives and submit reads exactly what the visitor sees.
+  const onPhoneInput = (e: FormEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    const next = formatPhoneInput({
+      value: input.value,
+      caret: input.selectionStart ?? input.value.length,
+      previous: lastPhone.current,
+      inputType: (e.nativeEvent as InputEvent).inputType,
+    });
+    if (next.value !== input.value) {
+      input.value = next.value;
+      if (document.activeElement === input) input.setSelectionRange(next.caret, next.caret);
+    }
+    lastPhone.current = input.value;
   };
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -192,29 +219,50 @@ export function WaitlistForm({
           </p>
         )}
         <div className="flex flex-col gap-2">
-          <label htmlFor={`${id}-phone`} className={`text-[14px] font-medium ${c.text}`}>
-            {t('phoneLabel')}
-          </label>
-          <div className="flex gap-2">
-            <span
-              id={prefixId}
-              className={`flex h-12 items-center rounded-lg border bg-white px-3 font-medium text-ink ${c.inputBorder}`}
-            >
-              +250
-            </span>
-            <input
-              ref={phoneRef}
-              id={`${id}-phone`}
-              data-field="phone"
-              name={mode.mode === 'live' ? 'phone' : undefined}
-              type="tel"
-              inputMode="numeric"
-              autoComplete="tel-national"
-              maxLength={20}
-              aria-invalid={fields.phone ? 'true' : undefined}
-              aria-describedby={fields.phone ? `${prefixId} ${phoneErrId}` : prefixId}
-              className={`focus-ring h-12 min-w-0 flex-1 rounded-lg border bg-white px-3 text-[16px] text-ink ${fields.phone ? c.errorBorder : c.inputBorder}`}
-            />
+          {/* The whole card is the field: a press anywhere on it lands in the input. */}
+          <div
+            data-phone-card=""
+            data-invalid={fields.phone ? '' : undefined}
+            onClick={(e) => {
+              const input = phoneRef.current;
+              if (!input || e.target === input) return;
+              input.focus();
+              input.setSelectionRange(input.value.length, input.value.length);
+            }}
+            className={`phone-card cursor-text rounded-[18px] border px-4 pb-2 pt-3 ${phoneCard.fill} ${fields.phone ? phoneCard.errorBorder : phoneCard.border}`}
+          >
+            <div className="flex items-baseline justify-between gap-3 text-[13px] leading-5">
+              <label htmlFor={`${id}-phone`} className={`font-medium ${phoneCard.label}`}>
+                {t('phoneLabel')}
+              </label>
+              <span aria-hidden="true" className={phoneCard.country}>
+                {t('country')}
+              </span>
+            </div>
+            <div className="mt-1 flex items-center gap-3">
+              <span
+                id={prefixId}
+                className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full pl-1.5 pr-3 text-[16px] font-bold tabular-nums ${phoneCard.chipFill} ${phoneCard.chipText}`}
+              >
+                <FlagRW size={22} />
+                +250
+              </span>
+              <input
+                ref={phoneRef}
+                id={`${id}-phone`}
+                data-field="phone"
+                name={mode.mode === 'live' ? 'phone' : undefined}
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                maxLength={20}
+                placeholder={PLACEHOLDER}
+                onInput={onPhoneInput}
+                aria-invalid={fields.phone ? 'true' : undefined}
+                aria-describedby={fields.phone ? `${prefixId} ${phoneErrId}` : prefixId}
+                className={`phone-input h-12 w-full min-w-0 flex-1 bg-transparent font-bold tabular-nums outline-none ${phoneCard.value} ${phoneCard.placeholder}`}
+              />
+            </div>
           </div>
           {fields.phone && (
             <p id={phoneErrId} className={`text-[14px] ${c.error}`}>

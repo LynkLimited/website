@@ -157,7 +157,8 @@
     top: 0;
     bottom: 0;
     width: 1px;
-    background: hsl(var(--line));
+    /* Quiet structure, not decoration (spec §19 addendum 7). */
+    background: hsl(var(--line) / 0.55);
     display: none;
     pointer-events: none;
   }
@@ -194,10 +195,41 @@
     padding-block: clamp(80px, calc(80px + 48 * ((100vw - 360px) / 920)), 128px);
   }
 
+  /* Waitlist phone card: the card is the field, so it carries the focus ring (see below). */
+  .phone-card {
+    box-shadow:
+      0 1px 2px hsl(var(--ink) / 0.04),
+      0 12px 28px -16px hsl(var(--ink) / 0.18);
+    transition: border-color 250ms ease-in-out;
+  }
+  .phone-input {
+    font-size: clamp(28px, 7vw, 40px);
+    letter-spacing: -0.02em;
+  }
+  /* Lighter weight than a typed number, so the example never reads as filled in. */
+  .phone-input::placeholder {
+    font-weight: 500;
+    opacity: 1;
+  }
+
   .dot-grid {
     background: radial-gradient(hsl(var(--line) / 0.6) 1px, transparent 1px) 0 0 / 24px 24px;
     mask-image: radial-gradient(ellipse at center, #000 40%, transparent 75%);
   }
+}
+
+/*
+ * Focus on the phone card: border and outline in one colour make a single 3px ring that hugs
+ * the card. Unlayered, so it beats the card's border utility; red while the number is invalid.
+ */
+.phone-card:focus-within {
+  --card-ring: var(--focus-ring, hsl(var(--green-700)));
+  border-color: var(--card-ring);
+  outline: 2px solid var(--card-ring);
+  outline-offset: 0;
+}
+.phone-card[data-invalid]:focus-within {
+  --card-ring: hsl(var(--danger));
 }
 
 /* Hero intro: the route line draws itself; reduced motion shows it fully drawn. */

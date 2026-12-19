@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { FlagRW } from '@/components/brand/FlagRW';
 import { RouteLine } from '@/components/brand/RouteLine';
 import { HomeScreen } from '@/components/mockups/HomeScreen';
 import { PhoneFrame } from '@/components/ui/PhoneFrame';
@@ -26,7 +27,7 @@ export function Hero({ mode }: { mode: WaitlistMode }) {
       />
       <div className="hero-intro grid gap-x-12 gap-y-4 lg:grid-cols-2 lg:grid-rows-[auto_auto_auto_1fr] lg:items-start">
         <div data-intro="0" className="lg:col-start-1">
-          <Pill href="#how-it-works" linkLabel={t('hero.pillLink')}>
+          <Pill href="#how-it-works" linkLabel={t('hero.pillLink')} icon={<FlagRW size={20} />}>
             {t('hero.pill')}
           </Pill>
         </div>
@@ -42,7 +43,37 @@ export function Hero({ mode }: { mode: WaitlistMode }) {
         </p>
         <div data-intro="1" className="flex flex-col gap-3 lg:col-start-1">
           <WaitlistForm source="hero" mode={mode} />
-          <p className="pay-line text-small text-muted">{t('hero.pay')}</p>
+          {/*
+            The official marks, used pending written permission (spec §17, docs/assets.md).
+            Plain same-origin files with fixed sizes; screen readers hear one sentence:
+            "Pay with" + "MTN MoMo" + "and" + "Airtel Money".
+          */}
+          <p className="pay-line text-small flex items-center gap-3 text-muted">
+            <span>{t('hero.payWith')}</span>
+            {/* One white pill for both marks, like the hero pill and the +250 chip. */}
+            <span className="inline-flex h-9 items-center gap-2.5 rounded-full border border-line bg-white px-3">
+              {/* eslint-disable-next-line @next/next/no-img-element -- static export, fixed-size mark */}
+              <img
+                src="/brands/mtn-momo.png"
+                alt={t('hero.payMomo')}
+                width={24}
+                height={24}
+                decoding="async"
+                className="h-6 w-6"
+              />
+              <span aria-hidden="true" className="h-4 w-px bg-line" />
+              <span className="sr-only">{t('hero.payAnd')}</span>
+              {/* eslint-disable-next-line @next/next/no-img-element -- static export, fixed-size mark */}
+              <img
+                src="/brands/airtel-money.png"
+                alt={t('hero.payAirtel')}
+                width={21}
+                height={28}
+                decoding="async"
+                className="h-7 w-auto"
+              />
+            </span>
+          </p>
         </div>
         <div
           data-intro="2"

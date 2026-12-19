@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { NextIntlClientProvider } from 'next-intl';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { expect, it } from 'vitest';
-import { WaitlistForm, waitlistTones } from '@/components/waitlist/WaitlistForm';
+import { phoneCard, WaitlistForm, waitlistTones } from '@/components/waitlist/WaitlistForm';
 import type { WaitlistMode } from '@/lib/waitlist/config';
 import { contrast, readRootTokens } from './helpers/color';
 import en from '../../messages/en.json';
@@ -68,12 +68,70 @@ it('keeps dark-tone text and errors at 4.5:1 on green-900', () => {
     );
   }
 });
-it('gives the light input a border of at least 3:1 against its fill and the page', () => {
-  const tokens = readRootTokens(readFileSync('src/styles/tokens.css', 'utf8'));
-  const border = tokens[waitlistTones.light.inputBorder.replace('border-', '')];
-  expect(contrast(border, '#ffffff')).toBeGreaterThanOrEqual(3);
-  expect(contrast(border, tokens.bg)).toBeGreaterThanOrEqual(3);
-  expect(contrast(border, tokens['green-50'])).toBeGreaterThanOrEqual(3);
+/** Bare HSL channels (or hex) for a utility class: a token name or an arbitrary `[hsl(h_s%_l%)]`. */
+function colourOf(cls: string, tokens: Record<string, string>) {
+  const arbitrary = cls.match(/\[hsl\((\d+)_(\d+%)_(\d+%)\)\]$/);
+  if (arbitrary) return `${arbitrary[1]} ${arbitrary[2]} ${arbitrary[3]}`;
+  const name = cls.replace(/^(?:[\w-]+:)*(?:bg|border|text)-/, '');
+  if (name === 'white') return '#ffffff';
+  const token = tokens[name];
+  if (!token) throw new Error(`No colour for ${cls}`);
+  return token;
+}
+const rootTokens = () => readRootTokens(readFileSync('src/styles/tokens.css', 'utf8'));
+
+it('gives the light card a boundary of at least 3:1 against every light page it sits on', () => {
+  const tokens = rootTokens();
+  const border = colourOf(phoneCard.border, tokens);
+  for (const page of ['#ffffff', tokens.bg, tokens.surface, tokens['green-50']]) {
+    expect(contrast(border, page)).toBeGreaterThanOrEqual(3);
+  }
+  // The error border must mark the boundary at least as clearly.
+  for (const page of ['#ffffff', tokens.bg, tokens['green-50']]) {
+    expect(contrast(colourOf(phoneCard.errorBorder, tokens), page)).toBeGreaterThanOrEqual(3);
+  }
+});
+it('keeps the card light on green-900, with its fill as a 3:1 boundary', () => {
+  const tokens = rootTokens();
+  expect(contrast(colourOf(phoneCard.fill, tokens), tokens['green-900'])).toBeGreaterThanOrEqual(3);
+});
+it('keeps every text on the card at 4.5:1: label, country, numerals, placeholder and chip', () => {
+  const tokens = rootTokens();
+  const fill = colourOf(phoneCard.fill, tokens);
+  for (const key of ['label', 'country', 'value', 'placeholder'] as const) {
+    expect(contrast(colourOf(phoneCard[key], tokens), fill), key).toBeGreaterThanOrEqual(4.5);
+  }
+  expect(
+    contrast(colourOf(phoneCard.chipText, tokens), colourOf(phoneCard.chipFill, tokens)),
+  ).toBeGreaterThanOrEqual(4.5);
+});
+it('builds the phone field as a card in both tones, with light-tone contents', () => {
+  for (const tone of [undefined, 'dark'] as const) {
+    const out = render(live, 'hero', tone);
+    const card = out.match(/<div[^>]*data-phone-card[^>]*>[\s\S]*?<input[^>]*>/)?.[0] ?? '';
+    expect(card, tone).toContain(phoneCard.fill);
+    expect(card).toContain(phoneCard.border);
+    // The visible label stays the real label, in the card's own (light) colours.
+    const label = card.match(/<label[^>]*for="waitlist-hero-phone"[^>]*>([^<]*)<\/label>/);
+    expect(label?.[1]).toBe(en.waitlist.phoneLabel);
+    expect(label?.[0]).toContain(phoneCard.label);
+    expect(label?.[0]).not.toContain('text-green-50');
+    // The country name is decoration: the label already says Rwanda.
+    expect(card).toMatch(new RegExp(`<span aria-hidden="true"[^>]*>${en.waitlist.country}</span>`));
+    // A static chip: flag and +250, no button, no chevron.
+    const chip = card.match(/<span id="waitlist-hero-prefix"[^>]*>([\s\S]*?)<\/span>/)?.[1] ?? '';
+    expect(chip).toMatch(
+      /<svg[^>]*data-flag="rw"[^>]*aria-hidden="true"|<svg[^>]*aria-hidden="true"[^>]*data-flag="rw"/,
+    );
+    expect(chip.replace(/<svg[\s\S]*<\/svg>/, '')).toBe('+250');
+    expect(card).not.toMatch(/<button|<select|chevron|caret/i);
+    // The input: large tabular numerals, the grouped placeholder.
+    const input = card.match(/<input[^>]*>/)![0];
+    expect(input).toContain('placeholder="788 123 456"');
+    expect(input).toContain('tabular-nums');
+    expect(input).toContain(phoneCard.value);
+    expect(input).toContain(phoneCard.placeholder);
+  }
 });
 it('uses the danger token for light-tone errors', () => {
   expect(waitlistTones.light.error).toBe('text-danger');
