@@ -47,6 +47,13 @@ it('maps network failure and timeout to error', async () => {
   ).toEqual({ kind: 'error' });
 });
 
+it('maps a refused redirect to error', async () => {
+  const redirected = async () => {
+    throw new TypeError('Failed to fetch: redirect mode is set to error');
+  };
+  expect(await submitWaitlist(url, payload, { fetchImpl: redirected })).toEqual({ kind: 'error' });
+});
+
 it('posts JSON with no credentials and no referrer', async () => {
   let seen: RequestInit | undefined;
   await submitWaitlist(url, payload, {
@@ -57,6 +64,7 @@ it('posts JSON with no credentials and no referrer', async () => {
   });
   expect(seen).toMatchObject({
     method: 'POST',
+    redirect: 'error',
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     headers: { 'Content-Type': 'application/json' },

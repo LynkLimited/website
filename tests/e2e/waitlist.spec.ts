@@ -38,7 +38,7 @@ async function open(page: Page, locale = 'en') {
 }
 
 const hero = (page: Page) => page.locator('#waitlist-hero');
-const phone = (page: Page) => hero(page).locator('input[name=phone]');
+const phone = (page: Page) => hero(page).locator('input[data-field=phone]');
 const consent = (page: Page) => hero(page).locator('input[name=consent]');
 const submit = (page: Page) => hero(page).locator('button[type=submit]');
 
@@ -199,6 +199,79 @@ test('analytics: only constant events, and never a phone number', async ({ page 
   expect(JSON.stringify(calls)).not.toMatch(/\d{7,}/);
 });
 
+test('input typed before hydration survives it', async ({ page }) => {
+  const requests = await mockEndpoint(page);
+  const held: Route[] = [];
+  const scripts = /\/_next\/static\/chunks\/.*\.js/;
+  await page.route(scripts, (route) => void held.push(route));
+  await page.goto('/en/', { waitUntil: 'domcontentloaded' });
+  await phone(page).fill('788123456');
+  await consent(page).check();
+  await page.unroute(scripts);
+  for (const route of held) await route.continue();
+  await expect(page.locator('#waitlist-hero[data-ready]')).toBeAttached();
+  await expect(phone(page)).toHaveValue('788123456');
+  await expect(consent(page)).toBeChecked();
+  await submit(page).click();
+  await expect(page.getByText(en.waitlist.success)).toBeVisible();
+  expect(requests).toHaveLength(1);
+  expect(requests[0].phone).toBe('+250788123456');
+});
+
+const failures = {
+  '500': (route: Route) => route.fulfill({ status: 500, headers: cors }),
+  '429': (route: Route) => route.fulfill({ status: 429, headers: cors }),
+  timeout: (route: Route) => route.abort('timedout'),
+};
+for (const [name, reply] of Object.entries(failures)) {
+  for (const how of ['click', 'keyboard'] as const) {
+    test(`focus returns to the submit button after a ${name} (${how})`, async ({ page }) => {
+      await mockEndpoint(page, reply);
+      await open(page);
+      await fillValid(page);
+      if (how === 'click') await submit(page).click();
+      else {
+        await submit(page).focus();
+        await page.keyboard.press('Enter');
+      }
+      await expect(submit(page)).toHaveText(en.waitlist.retry);
+      await expect(submit(page)).toBeFocused();
+    });
+  }
+}
+
+test('a stale server error does not mask validation after a retry', async ({ page }) => {
+  await mockEndpoint(page, (route) => route.fulfill({ status: 500, headers: cors }));
+  await open(page);
+  await fillValid(page);
+  await submit(page).click();
+  await expect(hero(page).getByRole('status')).toHaveText(en.waitlist.errors.generic);
+  await phone(page).fill('688');
+  await submit(page).click();
+  await expect(page.locator('#waitlist-hero-phone-error')).toHaveText(en.waitlist.errors.invalid);
+  await expect(hero(page).getByRole('status')).toHaveText(en.waitlist.errors.summary);
+  await expect(page.getByText(en.waitlist.errors.generic)).toHaveCount(0);
+  await expect(submit(page)).toHaveText(en.waitlist.submit);
+});
+
+/** The element's top edge must clear the fixed header, which `toBeVisible` does not check. */
+async function expectBelowNav(page: Page, selector: string) {
+  const nav = (await page.locator('#site-nav').boundingBox())!;
+  await expect
+    .poll(async () => (await page.locator(selector).boundingBox())?.y ?? -1)
+    .toBeGreaterThanOrEqual(nav.y + nav.height);
+}
+
+test('the form anchor clears the nav', async ({ page }) => {
+  await page.goto('/en/#waitlist-hero');
+  await expectBelowNav(page, '#waitlist-hero');
+});
+
+test('the joined confirmation clears the nav with JavaScript on', async ({ page }) => {
+  await page.goto('/en/?joined=1#joined');
+  await expectBelowNav(page, '#joined');
+});
+
 test.describe('the Join button', () => {
   const join = (page: Page) => page.locator('#site-nav').getByRole('link', { name: /^Join/ });
 
@@ -210,7 +283,17 @@ test.describe('the Join button', () => {
     await expect(phone(page)).toBeFocused();
     await phone(page).fill('788123456');
     await join(page).click();
-    await expect(page.locator('#waitlist-final input[name=phone]')).toBeFocused();
+    await expect(page.locator('#waitlist-final input[data-field=phone]')).toBeFocused();
+  });
+
+  test('after a hero success it focuses the confirmation', async ({ page }) => {
+    await mockEndpoint(page);
+    await open(page);
+    await fillValid(page);
+    await submit(page).click();
+    await expect(page.getByText(en.waitlist.success)).toBeFocused();
+    await page.locator('#site-nav').getByRole('link', { name: /^Join/ }).click();
+    await expect(page.locator('#waitlist-hero-done')).toBeFocused();
   });
 
   test('on a legal page it stays a link to the home form', async ({ page }) => {
@@ -258,6 +341,11 @@ test.describe('without JavaScript', () => {
       expect(body).toContain(part);
     }
     expect(body).not.toContain('elapsedMs');
+  });
+
+  test('the joined confirmation clears the nav', async ({ page }) => {
+    await page.goto('/en/?joined=1#joined');
+    await expectBelowNav(page, '#joined');
   });
 
   test('the joined confirmation shows only on #joined', async ({ page }) => {

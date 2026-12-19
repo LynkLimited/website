@@ -1,18 +1,21 @@
 export type WaitlistEnv = { endpoint?: string; preview?: string; nodeEnv?: string };
 export type WaitlistMode = { mode: 'live'; endpoint: string } | { mode: 'disconnected' };
 
-const isHttps = (value: string) => {
+/** The URL's href when it is a plain https URL: literal `https://`, no credentials. */
+const httpsHref = (value: string): string | null => {
+  if (!value.startsWith('https://')) return null;
   try {
-    return new URL(value).protocol === 'https:';
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
   } catch {
-    return false;
+    return null;
   }
 };
 
 /** Live only for an https endpoint. Anything else, including http:, javascript: and garbage, is not. */
 export function resolveWaitlistMode(env: WaitlistEnv): WaitlistMode {
-  const endpoint = env.endpoint?.trim();
-  return endpoint && isHttps(endpoint) ? { mode: 'live', endpoint } : { mode: 'disconnected' };
+  const href = httpsHref(env.endpoint?.trim() ?? '');
+  return href ? { mode: 'live', endpoint: href } : { mode: 'disconnected' };
 }
 
 /** Called from next.config.ts: a production build must not ship a form that goes nowhere or over http. */
@@ -25,8 +28,10 @@ export function assertWaitlistEnv(env: WaitlistEnv): void {
         'Set it to the https waitlist URL, or set LYNK_PREVIEW=1 for a local or preview build.',
     );
   }
-  if (endpoint && !isHttps(endpoint)) {
-    throw new Error('NEXT_PUBLIC_WAITLIST_ENDPOINT must be an https:// URL.');
+  if (endpoint && !httpsHref(endpoint)) {
+    throw new Error(
+      'NEXT_PUBLIC_WAITLIST_ENDPOINT must be an https:// URL without a username or password.',
+    );
   }
 }
 

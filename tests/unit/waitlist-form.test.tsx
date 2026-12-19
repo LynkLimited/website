@@ -43,6 +43,14 @@ it('renders the fields, hidden values and a hidden honeypot', () => {
   expect(out).toMatch(/aria-hidden="true"[^>]*><input[^>]*tabindex="-1"[^>]*name="hp"/i);
   expect(out).toContain('href="/en/privacy/"');
 });
+it('never names the phone field when disconnected, so no build can post it', () => {
+  const off = render({ mode: 'disconnected' });
+  expect(off).not.toContain('name="phone"');
+  expect(off).toContain('data-field="phone"');
+  const on = render(live);
+  expect(on).toContain('name="phone"');
+  expect(on).toContain('data-field="phone"');
+});
 it('renders the no-JS confirmation only in the hero form', () => {
   expect(render(live, 'hero')).toContain('id="joined"');
   expect(render(live, 'final')).not.toContain('id="joined"');
@@ -59,6 +67,13 @@ it('keeps dark-tone text and errors at 4.5:1 on green-900', () => {
       4.5,
     );
   }
+});
+it('gives the light input a border of at least 3:1 against its fill and the page', () => {
+  const tokens = readRootTokens(readFileSync('src/styles/tokens.css', 'utf8'));
+  const border = tokens[waitlistTones.light.inputBorder.replace('border-', '')];
+  expect(contrast(border, '#ffffff')).toBeGreaterThanOrEqual(3);
+  expect(contrast(border, tokens.bg)).toBeGreaterThanOrEqual(3);
+  expect(contrast(border, tokens['green-50'])).toBeGreaterThanOrEqual(3);
 });
 it('uses the danger token for light-tone errors', () => {
   expect(waitlistTones.light.error).toBe('text-danger');

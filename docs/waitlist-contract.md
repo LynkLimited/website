@@ -2,7 +2,7 @@
 
 Handoff to the backend project. The site is a static export, so the endpoint is the only place a
 phone number is handled. The site reads it from `NEXT_PUBLIC_WAITLIST_ENDPOINT`, which must be an
-`https://` URL. A production build fails without it (or with a non-https value). For a local build
+`https://` URL (no username or password). A production build fails without it (or with a non-https value). For a local build
 without a backend, use `LYNK_PREVIEW=1 npm run build`; the form then shows "not connected" and sends nothing.
 
 ## 1. JSON request (JavaScript on)
@@ -48,7 +48,7 @@ One step only: no SMS code in v1. Send the confirmation SMS in the background.
 
 ## 2. Form POST (JavaScript off)
 
-The `<form>` is `method="post"` with `action=<endpoint>` in every build, never GET, so a number never
+The `<form>` is `method="post"` in every build and never GET, with `action=<endpoint>` **only in live builds** (a disconnected preview has no `action`, and its phone input has no `name`, so no number is posted anywhere), so a number never
 appears in a URL, history or log line. Without JavaScript the browser sends
 `application/x-www-form-urlencoded`:
 
@@ -67,6 +67,13 @@ There is no `elapsedMs` in this form (no JavaScript to measure it).
 The hero then shows the confirmation through a CSS `:target` rule (a static page cannot read the
 query string without JavaScript). On invalid input, redirect to `/{locale}/` (any message is up to
 the backend; the site has no no-JS error page).
+
+### Abuse limits
+
+- **Rate-limit per phone number and per IP.** The distinct `already_joined` response lets anyone
+  test whether a number is on the list, and the limits also bound SMS abuse.
+- **Never answer the JSON request with a 3xx.** The site fetches with `redirect: 'error'`, so a
+  redirect counts as a network failure. Redirects belong to the form POST only.
 
 ## 3. Bot checks are server-side
 
