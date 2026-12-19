@@ -96,11 +96,39 @@
     "risk": "Investir comporte des risques. La valeur des investissements peut baisser comme monter."
   },
   "save": {
-    "heading": "Fixez un objectif et laissez-le grandir.",
-    "headingMuted": "Épargne automatique, chaque jour, semaine ou mois."
+    "heading": "Une épargne qui travaille pendant que vous dormez.",
+    "headingMuted": "Épargne automatique, chaque jour, semaine ou mois.",
+    "fund": "Épargne automatique dans un fonds géré par des professionnels.",
+    "points": {
+      "goal": "Fixez un objectif et laissez-le grandir.",
+      "roundup": "Arrondissez vos paiements.",
+      "withdraw": "Retirez quand vous en avez besoin."
+    },
+    "photo": {
+      "alt": "Une jeune femme avec un casque sourit à son téléphone.",
+      "caption": "Votre objectif, petit à petit"
+    }
   },
   "goOut": {
-    "heading": "Épargnez pour le grand concert avant l'ouverture des billets."
+    "heading": "Kigali, réservée.",
+    "headingMuted": "Concerts, matchs et festivals, avec des billets à partager.",
+    "point": "Épargnez pour le grand concert avant l'ouverture des billets.",
+    "row": "Concerts, matchs et festivals",
+    "split": "Partagez le billet avec vos amis.",
+    "tiles": {
+      "concerts": {
+        "title": "Concerts",
+        "alt": "Des fans chantent pendant un concert, en noir et blanc."
+      },
+      "matches": {
+        "title": "Matchs",
+        "alt": "Trois amis au visage peint regardent un match."
+      },
+      "festivals": {
+        "title": "Festivals",
+        "alt": "Des tambourinaires portent leurs tambours au coucher du soleil, lors d’un festival à Kigali."
+      }
+    }
   },
   "howItWorks": {
     "heading": "Comment ça marche"
