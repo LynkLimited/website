@@ -728,3 +728,97 @@ html[data-menu-open] {
     background-color: hsl(var(--green-900));
   }
 }
+
+/*
+ * Motion with the scroll (R83). Daniel: "micro animations... fun, relatable and friendly... it
+ * doesn't need to be crazy", and no hover effects. MotionObserver.tsx marks each [data-motion]
+ * group [data-inview] once, as it comes into view; [data-m] names what a part does. The resting
+ * state is the finished one: the opening poses apply only under <html data-motion-ready> to a
+ * group not yet in view, and never hide anything (a photo a touch close, an icon small). The
+ * transitions are declared on the in-view state only, so a part never animates into its pose.
+ *   photo  settles from 108% to 100%;              pop    grows in from 40%;
+ *   lock   turns a quarter into place (Security);  slide  comes in 28px from the right;
+ *   line   draws down from its top (Circles);      wiggle the split ticket, once the friends land.
+ * --i staggers parts within a group, 90ms a step.
+ */
+:root {
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion-ready]
+    :is(
+      [data-motion]:not([data-inview]) [data-m='photo'],
+      [data-m='photo'][data-motion]:not([data-inview])
+    )
+    img {
+    scale: 1.08;
+  }
+  :is([data-motion][data-inview] [data-m='photo'], [data-m='photo'][data-motion][data-inview]) img {
+    transition: scale 1400ms var(--ease-out-quint) calc(var(--i, 0) * 90ms);
+  }
+
+  html[data-motion-ready] [data-motion]:not([data-inview]) [data-m='pop'] {
+    scale: 0.4;
+  }
+  [data-motion][data-inview] [data-m='pop'] {
+    transition: scale 650ms var(--ease-out-expo) calc(var(--i, 0) * 90ms);
+  }
+
+  html[data-motion-ready] [data-motion]:not([data-inview]) [data-m='lock'] {
+    rotate: -90deg;
+    scale: 0.6;
+  }
+  [data-motion][data-inview] [data-m='lock'] {
+    transition:
+      rotate 800ms var(--ease-out-expo) calc(150ms + var(--i, 0) * 90ms),
+      scale 800ms var(--ease-out-expo) calc(150ms + var(--i, 0) * 90ms);
+  }
+
+  html[data-motion-ready] [data-motion]:not([data-inview]) [data-m='slide'] {
+    translate: 28px 0;
+  }
+  [data-motion][data-inview] [data-m='slide'] {
+    transition: translate 700ms var(--ease-out-quint) calc(var(--i, 0) * 90ms);
+  }
+
+  [data-m='line'] {
+    transform-origin: top;
+  }
+  html[data-motion-ready] [data-motion]:not([data-inview]) [data-m='line'] {
+    scale: 1 0;
+  }
+  [data-motion][data-inview] [data-m='line'] {
+    transition: scale 500ms var(--ease-out-quint) calc(var(--i, 0) * 90ms);
+  }
+
+  [data-motion][data-inview] [data-m='wiggle'] {
+    animation: ticket-wiggle 700ms ease-in-out calc(var(--i, 0) * 90ms) both;
+  }
+
+  /* Money on the move: the dots of a route line flow toward its end (Pay; the split ticket). */
+  path[data-flow] {
+    animation: route-flow 900ms linear infinite;
+  }
+}
+@keyframes ticket-wiggle {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: -14deg;
+  }
+  55% {
+    rotate: 9deg;
+  }
+  80% {
+    rotate: -3deg;
+  }
+}
+/* The line's dashes repeat every 6px (2 on, 4 off): two of them a loop, so it never jumps. */
+@keyframes route-flow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}

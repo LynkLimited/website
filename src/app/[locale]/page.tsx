@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Gate } from '@/components/Gate';
+import { MotionObserver } from '@/components/motion/MotionObserver';
 import { Bento } from '@/components/sections/Bento';
 import { Circles } from '@/components/sections/Circles';
 import { Faq } from '@/components/sections/Faq';
@@ -54,6 +55,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         {placeholder('social-proof', 'mist', t('socialProof.heading'))}
       </Gate>
       <Faq />
+      {/* Plays each section's small moves as it scrolls into view (R83). */}
+      <MotionObserver />
     </>
   );
 }

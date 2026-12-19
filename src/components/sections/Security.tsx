@@ -34,7 +34,11 @@ export function Security() {
           tone="dark"
           className="section-head lg:col-start-1 lg:row-start-1"
         />
-        <figure className="relative mb-4 aspect-[4/5] overflow-hidden rounded-2xl bg-green-950 sm:aspect-[16/10] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0 lg:aspect-auto lg:min-h-[34rem]">
+        <figure
+          data-motion=""
+          data-m="photo"
+          className="relative mb-4 aspect-[4/5] overflow-hidden rounded-2xl bg-green-950 sm:aspect-[16/10] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0 lg:aspect-auto lg:min-h-[34rem]"
+        >
           <Picture
             name="security-phone"
             alt={t('photo.alt')}

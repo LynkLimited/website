@@ -59,7 +59,9 @@ test('each photo card pairs a decorative photo with a large icon', async ({ page
     await expect(img).toHaveAttribute('alt', '');
     const icon = card.locator('[data-card-icon] svg');
     await expect(icon).toHaveCount(1);
-    expect((await icon.boundingBox())!.width).toBeGreaterThanOrEqual(28);
+    // Below the fold it waits small (R83): measure it once the card is in view and has popped in.
+    await card.scrollIntoViewIfNeeded();
+    await expect.poll(async () => (await icon.boundingBox())!.width).toBeGreaterThanOrEqual(28);
   }
 });
 

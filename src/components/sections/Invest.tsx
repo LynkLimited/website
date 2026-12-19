@@ -1,5 +1,6 @@
 import { Bank, ChartPieSlice, Clock, Coins } from '@phosphor-icons/react/ssr';
 import { useTranslations } from 'next-intl';
+import { stagger } from '@/components/motion/stagger';
 import { examplePositions } from '@/components/sections/marquee-bands';
 import { Section } from '@/components/ui/Section';
 import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
@@ -27,11 +28,13 @@ export function Invest() {
       */}
       <div className="grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-10">
         <div className="lg:col-start-1 lg:row-start-1">
-          <ul data-points="" role="list" className="flex flex-col gap-7">
-            {POINTS.map(({ key, Icon }) => (
+          <ul data-points="" data-motion="" role="list" className="flex flex-col gap-7">
+            {POINTS.map(({ key, Icon }, i) => (
               <li key={key} className="flex items-start gap-4">
                 <span
                   aria-hidden="true"
+                  data-m="pop"
+                  style={stagger(i * 2)}
                   className="grid size-11 shrink-0 place-items-center rounded-full bg-green-500 text-green-950"
                 >
                   <Icon size={22} weight="bold" />
@@ -46,9 +49,19 @@ export function Invest() {
           className="rounded-2xl bg-green-900 p-2 sm:p-3 lg:col-start-2 lg:row-span-2 lg:row-start-1"
         >
           <p className="text-small px-3 pt-2 pb-3 text-green-50/75">{t('board')}</p>
-          <ul role="list" className="divide-y divide-green-50/10 rounded-xl bg-green-950/50">
-            {examplePositions.map((p) => (
-              <li key={p.ticker} className="flex items-center gap-4 px-3 py-3.5 sm:px-4">
+          {/* The board fills in row by row as it comes into view (R83). */}
+          <ul
+            role="list"
+            data-motion=""
+            className="divide-y divide-green-50/10 overflow-hidden rounded-xl bg-green-950/50"
+          >
+            {examplePositions.map((p, i) => (
+              <li
+                key={p.ticker}
+                data-m="slide"
+                style={stagger(i)}
+                className="flex items-center gap-4 px-3 py-3.5 sm:px-4"
+              >
                 <span
                   className={`grid h-11 w-24 shrink-0 place-items-center rounded-lg ${p.logo.chip}`}
                 >
@@ -69,7 +82,11 @@ export function Invest() {
                 </span>
               </li>
             ))}
-            <li className="flex items-center gap-4 px-3 py-3.5 sm:px-4">
+            <li
+              data-m="slide"
+              style={stagger(examplePositions.length)}
+              className="flex items-center gap-4 px-3 py-3.5 sm:px-4"
+            >
               <span
                 aria-hidden="true"
                 className="grid h-11 w-24 shrink-0 place-items-center rounded-lg bg-green-500 text-green-950"

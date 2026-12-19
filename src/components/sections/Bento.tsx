@@ -2,6 +2,7 @@ import { PiggyBank, Ticket, TrendUp, UsersThree } from '@phosphor-icons/react/ss
 import { useTranslations } from 'next-intl';
 import { LogoMark } from '@/components/brand/Logo';
 import { CornerChip } from '@/components/ui/CornerChip';
+import { stagger } from '@/components/motion/stagger';
 import { Picture } from '@/components/ui/Picture';
 import { Section } from '@/components/ui/Section';
 import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
@@ -33,7 +34,8 @@ export function Bento() {
             <li
               key={key}
               data-card={key}
-              className={`@container flex flex-col rounded-2xl bg-surface p-5 sm:p-6 ${span}`}
+              data-motion=""
+              className={`@container relative flex flex-col rounded-2xl bg-surface p-5 sm:p-6 ${span}`}
             >
               <div
                 className={`flex flex-1 flex-col ${wide ? '@[38rem]:flex-row @[38rem]:gap-8' : ''}`}
@@ -44,7 +46,7 @@ export function Bento() {
                 >
                   <div className="flex items-start justify-between gap-4">
                     <h3 className="text-card font-bold [font-stretch:82%] text-ink">{title}</h3>
-                    <CornerChip href={href} label={t('bento.more', { name: title })} />
+                    <CornerChip href={href} label={t('bento.more', { name: title })} stretch />
                   </div>
                   <p className="text-body-fluid mt-2 max-w-[30ch] text-body">
                     {t(`bento.cards.${key}.body`)}
@@ -65,6 +67,7 @@ export function Bento() {
                 </div>
                 <div
                   data-card-photo=""
+                  data-m="photo"
                   className={`relative mt-5 min-h-52 flex-1 overflow-hidden rounded-xl bg-green-950 sm:min-h-56 ${wide ? '@[38rem]:mt-0' : ''}`}
                 >
                   <Picture
@@ -75,6 +78,8 @@ export function Bento() {
                   />
                   <span
                     data-card-icon=""
+                    data-m="pop"
+                    style={stagger(3)}
                     className="absolute bottom-3 left-3 grid size-14 place-items-center rounded-full bg-green-500 text-green-950"
                   >
                     <Icon size={28} weight="bold" aria-hidden="true" />
@@ -126,6 +131,7 @@ export function Bento() {
               className="h-10 min-w-6 flex-1 overflow-visible"
             >
               <path
+                data-flow=""
                 d="M0 20C30 20 40 6 60 6S80 20 100 20"
                 strokeWidth="1"
                 strokeLinecap="round"
