@@ -29,4 +29,5 @@ SHA-256 of the committed files:
 
 ## Drawn for this site
 
+- **Favicon and Apple touch icon** (`src/app/icon.svg`, `src/app/apple-icon.png`). The logo's dot-L-dot glyph in green-950 `#09251A` on a green-500 `#14B876` tile, without the ring, which can't survive 16 px (impeccable pass 1, P1-3). The 180 × 180 PNG is rendered from `icon.svg` by `node scripts/build-apple-icon.mjs`, with square corners because iOS rounds them itself. Re-run it after changing the favicon.
 - **Rwanda flag** (`src/components/brand/FlagRW.tsx`). An inline SVG drawn from the flag's public description: sky blue `#00A1DE`, yellow `#FAD201`, green `#20603D` and the golden 24-ray sun `#E5BE01`. National flags are public domain, and no third-party flag file was used.
