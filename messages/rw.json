@@ -21,12 +21,12 @@
     "faq": "Ibibazo"
   },
   "hero": {
-    "title": "Bika, shora imari kandi usohoke.",
-    "titleMuted": "Hamwe, n'abantu wizeye.",
-    "lead": "Lynk ikuhuza n'itsinda ryawe n'amafaranga yawe. Yakorewe i Kigali.",
+    "title": "Bika, shora n’ibindi byinshi.",
+    "titleMuted": "Byose muri porogaramu imwe.",
+    "lead": "Ongera ubwizigame bwawe, gura imigabane n’impapuro mpeshamwenda zo mu Rwanda ku mafaranga make, kandi wishyure ibitaramo n’ibirori ukunda. Bikore wenyine, cyangwa n’ikimina cyawe mu itsinda rya Lynk.",
     "pill": "Biraza vuba mu Rwanda",
-    "payWith": "Ishyura na",
-    "payAnd": "na",
+    "payWith": "Ishyura biturutse kuri",
+    "payAnd": "cyangwa",
     "payMomo": "MTN MoMo",
     "payAirtel": "Airtel Money",
     "photoAlt": "Inshuti ebyiri zisangira icyo kunywa ku mugoroba ushyushye kuri Park25 i Kigali.",

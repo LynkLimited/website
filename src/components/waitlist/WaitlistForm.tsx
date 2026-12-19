@@ -287,7 +287,8 @@ export function WaitlistForm({
           />
         </div>
         <div className="flex flex-col gap-1">
-          <label className={`flex min-h-11 items-start gap-3 text-[14px] ${c.body}`}>
+          {/* A 20px line beside a 20px box: the box sits centred on the first line (Daniel). */}
+          <label className={`flex min-h-11 items-start gap-3 text-[14px] leading-5 ${c.body}`}>
             <input
               ref={consentRef}
               type="checkbox"
@@ -295,7 +296,7 @@ export function WaitlistForm({
               required
               aria-invalid={fields.consent ? 'true' : undefined}
               aria-describedby={fields.consent ? consentErrId : undefined}
-              className="focus-ring mt-0.5 h-5 w-5 shrink-0 accent-green-600"
+              className="focus-ring h-5 w-5 shrink-0 accent-green-600"
             />
             <span>
               {t.rich('consent', {

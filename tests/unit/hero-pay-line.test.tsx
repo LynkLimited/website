@@ -28,9 +28,10 @@ function accessibleText(fragment: string) {
 
 describe('the hero pay line', () => {
   it.each([
-    ['en', 'Pay with MTN MoMo and Airtel Money'],
-    ['fr', 'Payez avec MTN MoMo et Airtel Money'],
-    ['rw', 'Ishyura na MTN MoMo na Airtel Money'],
+    // Daniel's third sentence, said once, by the marks themselves (R72).
+    ['en', 'Pay straight from MTN MoMo or Airtel Money'],
+    ['fr', 'Payez directement avec MTN MoMo ou Airtel Money'],
+    ['rw', 'Ishyura biturutse kuri MTN MoMo cyangwa Airtel Money'],
   ] as const)('reads as one full sentence in %s', (locale, sentence) => {
     expect(accessibleText(payLine(render(locale)))).toBe(sentence);
   });
@@ -58,5 +59,27 @@ describe('the hero pay line', () => {
     expect(kicker.indexOf('data-flag="rw"')).toBeLessThan(kicker.indexOf(en.hero.pill));
     expect(kicker).not.toMatch(/rounded-full|border/);
     expect(kicker).not.toContain('<a ');
+  });
+});
+
+describe('the hero copy (Daniel, 19 Dec)', () => {
+  it('says what Lynk does in his words', () => {
+    expect(en.hero.title).toBe('Save, invest and much more.');
+    expect(en.hero.titleMuted).toBe('All in one app.');
+    // His third sentence, "Pay straight from MTN MoMo or Airtel Money.", is the pay line under
+    // the button, carried by the two marks (R72): said once, and the button stays in view.
+    expect(en.hero.lead).toBe(
+      'Grow your savings, own Rwandan shares and bonds with small amounts, and pay for the ' +
+        'concerts and events you love. Do it on your own, or with your ikimina in a Lynk circle.',
+    );
+  });
+
+  it('carries the same two sentences and the ikimina in French and Kinyarwanda', () => {
+    for (const m of [fr, rw]) {
+      expect(m.hero.lead.split(/(?<=\.)\s+/)).toHaveLength(2);
+      expect(m.hero.lead).toContain('ikimina');
+      expect(m.hero.lead).not.toContain('MoMo');
+      expect(m.hero.title).not.toBe(en.hero.title);
+    }
   });
 });
