@@ -1,5 +1,6 @@
 import { ArrowCircleUp, HandCoins, PiggyBank, Target } from '@phosphor-icons/react/ssr';
 import { useTranslations } from 'next-intl';
+import { stagger } from '@/components/motion/stagger';
 import { Picture } from '@/components/ui/Picture';
 import { Section } from '@/components/ui/Section';
 import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
@@ -22,11 +23,13 @@ export function Save() {
             rest={claims.fundPartner ? t('fund') : t('headingMuted')}
             className="section-head"
           />
-          <ul data-points="" role="list" className="border-t border-line">
-            {POINTS.map(({ key, Icon }) => (
+          <ul data-points="" data-motion="" role="list" className="border-t border-line">
+            {POINTS.map(({ key, Icon }, i) => (
               <li key={key} className="flex items-center gap-4 border-b border-line py-5">
                 <span
                   aria-hidden="true"
+                  data-m="pop"
+                  style={stagger(i * 2)}
                   className="grid size-11 shrink-0 place-items-center rounded-full bg-green-500 text-green-950"
                 >
                   <Icon size={22} weight="bold" />
@@ -36,7 +39,11 @@ export function Save() {
             ))}
           </ul>
         </div>
-        <figure className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-green-950 sm:aspect-[16/10] lg:aspect-square">
+        <figure
+          data-motion=""
+          data-m="photo"
+          className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-green-950 sm:aspect-[16/10] lg:aspect-square"
+        >
           <Picture
             name="save-phone"
             alt={t('photo.alt')}

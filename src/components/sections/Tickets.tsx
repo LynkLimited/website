@@ -6,6 +6,7 @@ import {
   Ticket,
 } from '@phosphor-icons/react/ssr';
 import { useTranslations } from 'next-intl';
+import { stagger } from '@/components/motion/stagger';
 import { Picture } from '@/components/ui/Picture';
 import { Section } from '@/components/ui/Section';
 import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
@@ -31,11 +32,14 @@ export function Tickets() {
         role="region"
         aria-label={t('row')}
         tabIndex={0}
+        data-motion=""
         className="-mx-[var(--rail-pad)] flex snap-x snap-mandatory scroll-px-[var(--rail-pad)] gap-3 overflow-x-auto px-[var(--rail-pad)] pb-2 focus-ring sm:gap-4 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 lg:pb-0"
       >
-        {TILES.map(({ key, image, Icon, position }) => (
+        {TILES.map(({ key, image, Icon, position }, i) => (
           <figure
             key={key}
+            data-m="photo"
+            style={stagger(i * 2)}
             className="relative aspect-[4/5] w-[78%] shrink-0 snap-start overflow-hidden rounded-2xl bg-green-950 sm:w-[44%] lg:w-auto"
           >
             <Picture
@@ -57,6 +61,7 @@ export function Tickets() {
       </div>
       <div
         data-split=""
+        data-motion=""
         className="mt-8 flex flex-col gap-8 rounded-2xl bg-white p-5 sm:p-8 lg:mt-10 lg:flex-row lg:items-center lg:justify-between"
       >
         {/*
@@ -65,8 +70,9 @@ export function Tickets() {
         */}
         <div aria-hidden="true" className="flex items-center">
           <div className="flex -space-x-3">
-            {FACES.map((f) => (
-              <Face key={`${f.name}-${f.fx}`} {...f} />
+            {/* Four friends land one by one, then the ticket they share gives a wiggle (R83). */}
+            {FACES.map((f, i) => (
+              <Face key={`${f.name}-${f.fx}`} {...f} i={i} />
             ))}
           </div>
           <svg
@@ -77,6 +83,7 @@ export function Tickets() {
             className="mx-2 h-10 min-w-6 flex-1 overflow-visible sm:w-28 sm:flex-none"
           >
             <path
+              data-flow=""
               d="M0 20C30 20 40 6 60 6S80 20 100 20"
               strokeWidth="1"
               strokeLinecap="round"
@@ -87,6 +94,8 @@ export function Tickets() {
           </svg>
           <span
             data-split-ticket=""
+            data-m="wiggle"
+            style={stagger(9)}
             className="grid size-12 shrink-0 place-items-center rounded-full bg-green-500 text-green-950 sm:size-14"
           >
             <Ticket size={26} weight="bold" />
@@ -113,11 +122,25 @@ export function Tickets() {
  * A face, cut round from one of the page's photos: the photo is drawn `zoom` times the circle's
  * width and shifted so the point (fx, fy), as fractions of the photo, sits at the centre.
  */
-function Face({ name, fx, fy, zoom }: { name: ImageName; fx: number; fy: number; zoom: number }) {
+function Face({
+  name,
+  fx,
+  fy,
+  zoom,
+  i,
+}: {
+  name: ImageName;
+  fx: number;
+  fy: number;
+  zoom: number;
+  i: number;
+}) {
   const ratio = images[name].height / images[name].width;
   return (
     <span
       data-face=""
+      data-m="pop"
+      style={stagger(i * 2)}
       className="relative size-11 shrink-0 overflow-hidden rounded-full bg-green-900 ring-4 ring-white sm:size-14"
     >
       <span

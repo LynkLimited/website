@@ -1,5 +1,6 @@
 import { ShieldCheck, UsersThree } from '@phosphor-icons/react/ssr';
 import { useTranslations } from 'next-intl';
+import { stagger } from '@/components/motion/stagger';
 import { Picture } from '@/components/ui/Picture';
 import { Section } from '@/components/ui/Section';
 import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
@@ -21,7 +22,11 @@ export function Circles() {
         className="section-head"
       />
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-16">
-        <figure className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-green-950 lg:aspect-[5/4]">
+        <figure
+          data-motion=""
+          data-m="photo"
+          className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-green-950 lg:aspect-[5/4]"
+        >
           <Picture
             name="circles-table"
             alt={t('photo.alt')}
@@ -39,11 +44,14 @@ export function Circles() {
           </figcaption>
         </figure>
         <div>
-          <ol role="list">
+          {/* The steps in order (R83): each number pops in, then its line draws to the next. */}
+          <ol role="list" data-motion="">
             {steps.map((step, i) => (
               <li key={step} className="relative flex items-start gap-5 pb-9 last:pb-0">
                 <span
                   aria-hidden="true"
+                  data-m="pop"
+                  style={stagger(i * 3)}
                   className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full bg-green-900 text-[18px] font-extrabold [font-stretch:70%] text-white tabular-nums"
                 >
                   {i + 1}
@@ -51,6 +59,8 @@ export function Circles() {
                 {i < steps.length - 1 ? (
                   <span
                     data-step-line=""
+                    data-m="line"
+                    style={stagger(i * 3 + 1)}
                     aria-hidden="true"
                     className="absolute top-11 bottom-0 left-[21.5px] w-px bg-green-500/60"
                   />
