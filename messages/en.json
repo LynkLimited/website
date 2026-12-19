@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Lynk: save, invest and go out, together",
+    "title": "Lynk: save, invest and split tickets, together",
     "description": "Lynk links you, your circle and your money. Built in Kigali. Join the waitlist."
   },
   "nav": {
@@ -9,7 +9,7 @@
     "skip": "Skip to content",
     "save": "Save",
     "invest": "Invest",
-    "goOut": "Go out",
+    "tickets": "Tickets",
     "circles": "Circles",
     "security": "Security",
     "close": "Close menu",
@@ -56,8 +56,8 @@
       "invest": {
         "body": "Own a piece of Rwanda's biggest companies, starting small."
       },
-      "goOut": {
-        "body": "Tickets for the shows you actually go to."
+      "tickets": {
+        "body": "For the shows you actually go to."
       },
       "circles": {
         "body": "Your ikimina, on your phone."
@@ -108,7 +108,7 @@
       "caption": "Your goal, a little at a time"
     }
   },
-  "goOut": {
+  "tickets": {
     "heading": "Kigali, booked.",
     "headingMuted": "Concerts, matches and festivals, with tickets you can split.",
     "point": "Save for the big show before tickets drop.",
@@ -162,7 +162,7 @@
     "items": [
       {
         "q": "Is Lynk a bank?",
-        "a": "No. Lynk is a technology company, not a bank. It's one app to save, invest and go out, on your own or with the people you trust.",
+        "a": "No. Lynk is a technology company, not a bank. It's one app to save, invest and get tickets, on your own or with the people you trust.",
         "known": true
       },
       {
@@ -224,7 +224,7 @@
     "example": "Example",
     "save": "Save together",
     "invest": "Invest together",
-    "goOut": "Go out",
+    "tickets": "Split tickets",
     "builtIn": "Built in Kigali",
     "ikimina": "Ikimina",
     "comingSoon": "Coming soon",

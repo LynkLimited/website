@@ -12,17 +12,17 @@ import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
 import { images, type ImageName } from '@/content/images';
 
 /**
- * Go out (R76): three moments, not invented events: concerts, matches, festivals, each a real photo.
+ * Tickets (R76; called Go out until R81): three moments, not invented events: concerts, matches, festivals, each a real photo.
  * On a phone they bleed to the screen's edges in a row that snaps and scrolls with the arrow keys
  * (a focusable region); from 1024px all three stand side by side. Then the split, drawn with real
  * faces from the page's own photos: four friends along the route line into one ticket.
  */
-export function GoOut() {
-  const t = useTranslations('goOut');
+export function Tickets() {
+  const t = useTranslations('tickets');
   return (
-    <Section id="go-out" labelledBy="go-out-title" tone="tint">
+    <Section id="tickets" labelledBy="tickets-title" tone="tint">
       <TwoToneHeading
-        id="go-out-title"
+        id="tickets-title"
         lead={t('heading')}
         rest={t('headingMuted')}
         className="section-head"

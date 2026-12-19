@@ -67,7 +67,7 @@ test.describe('desktop nav', () => {
 
   test('links, join button and language toggle', async ({ page }) => {
     const links = header(page).getByRole('navigation').getByRole('link');
-    await expect(links).toHaveText(['Save', 'Invest', 'Go out', 'Circles', 'Security']);
+    await expect(links).toHaveText(['Save', 'Invest', 'Tickets', 'Circles', 'Security']);
     await expect(header(page).getByRole('link', { name: 'Join the waitlist' })).toBeVisible();
     await expect(
       header(page).getByRole('button', { name: /Language|Ururimi|Langue/ }),

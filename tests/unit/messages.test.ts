@@ -35,6 +35,24 @@ describe('message catalogues', () => {
     }
   });
 
+  it('Go out is now Tickets, in every language, with no trace of the old term (R81)', () => {
+    // Daniel: "you understand what save is, you understand what invest is, but go out is just
+    // what is go out".
+    expect([en.nav.tickets, fr.nav.tickets, rw.nav.tickets]).toEqual([
+      'Tickets',
+      'Billets',
+      'Amatike',
+    ]);
+    const old = { en: /\bgo(ing)? out\b/i, fr: /\bsort(ir|ez|ie|ies)\b/i, rw: /sohok/i };
+    for (const [l, cat] of [
+      ['en', en],
+      ['fr', fr],
+      ['rw', rw],
+    ] as const) {
+      for (const [k, v] of Object.entries(flat(cat))) expect(v, `${l} ${k}`).not.toMatch(old[l]);
+    }
+  });
+
   it('en defines every namespace', () => {
     expect(Object.keys(en).sort()).toEqual(
       [
@@ -45,7 +63,7 @@ describe('message catalogues', () => {
         'circles',
         'invest',
         'save',
-        'goOut',
+        'tickets',
         'security',
         'socialProof',
         'faq',

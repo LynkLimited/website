@@ -5,7 +5,7 @@ export type MarqueeCopy = {
   example: string;
   save: string;
   invest: string;
-  goOut: string;
+  tickets: string;
   builtIn: string;
   ikimina: string;
   comingSoon: string;
@@ -20,7 +20,7 @@ export type MarqueeCopy = {
 const GROUPS = [
   'save',
   'invest',
-  'goOut',
+  'tickets',
   'builtIn',
   'ikimina',
   'comingSoon',

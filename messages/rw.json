@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Lynk: bika, shora imari kandi usohoke, hamwe",
+    "title": "Lynk: bika, shora imari kandi ugabane amatike, hamwe",
     "description": "Lynk ikuhuza n'itsinda ryawe n'amafaranga yawe. Yakorewe i Kigali. Iyandikishe ku rutonde."
   },
   "nav": {
@@ -9,7 +9,7 @@
     "skip": "Simbukira ku bikubiyemo",
     "save": "Kuzigama",
     "invest": "Gushora",
-    "goOut": "Gusohoka",
+    "tickets": "Amatike",
     "circles": "Amatsinda",
     "security": "Umutekano",
     "close": "Funga menu",
@@ -56,8 +56,8 @@
       "invest": {
         "body": "Gira umugabane mu bigo binini by'u Rwanda, utangiye na duke."
       },
-      "goOut": {
-        "body": "Amatike y'ibitaramo ujyamo koko."
+      "tickets": {
+        "body": "Ku bitaramo ujyamo koko."
       },
       "circles": {
         "body": "Ikimina cyawe, kuri telefoni yawe."
@@ -108,7 +108,7 @@
       "caption": "Intego yawe, buhoro buhoro"
     }
   },
-  "goOut": {
+  "tickets": {
     "heading": "Kigali, itike mu ntoki.",
     "headingMuted": "Ibitaramo, imikino n'iserukiramuco, n'amatike mushobora kugabana.",
     "point": "Bika mbere y'uko amatike y'igitaramo gikomeye atangira kugurishwa.",
@@ -162,7 +162,7 @@
     "items": [
       {
         "q": "Lynk ni banki?",
-        "a": "Oya. Lynk ni ikigo cy'ikoranabuhanga, si banki. Ni porogaramu imwe yo kuzigama, gushora imari no gusohoka, wenyine cyangwa n'abantu wizeye.",
+        "a": "Oya. Lynk ni ikigo cy'ikoranabuhanga, si banki. Ni porogaramu imwe yo kuzigama, gushora imari no kubona amatike, wenyine cyangwa n'abantu wizeye.",
         "known": true
       },
       {
@@ -224,7 +224,7 @@
     "example": "Urugero",
     "save": "Bika hamwe",
     "invest": "Shora imari hamwe",
-    "goOut": "Sohoka",
+    "tickets": "Gabana amatike",
     "builtIn": "Yakorewe i Kigali",
     "ikimina": "Ikimina",
     "comingSoon": "Biraza vuba",

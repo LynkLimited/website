@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// R76: Save and Go out in the hero's grammar (photos, icons, the route line).
+// R76: Save and Tickets (Go out until R81) in the hero's grammar (photos, icons, the route line).
 
 test.describe('Save', () => {
   test("the plan's headline with Daniel's grey line, and no fund wording or return figures", async ({
@@ -44,10 +44,10 @@ test.describe('Save', () => {
   });
 });
 
-test.describe('Go out', () => {
+test.describe('Tickets (was Go out, R81)', () => {
   test("the plan's headline and its point", async ({ page }) => {
     await page.goto('/en/');
-    const s = page.locator('#go-out');
+    const s = page.locator('#tickets');
     await expect(s.getByRole('heading', { level: 2 })).toHaveAccessibleName(
       'Kigali, booked. Concerts, matches and festivals, with tickets you can split.',
     );
@@ -101,7 +101,7 @@ test.describe('Go out', () => {
     page,
   }) => {
     await page.goto('/en/');
-    const split = page.locator('#go-out [data-split]');
+    const split = page.locator('#tickets [data-split]');
     await expect(split.locator('[data-face]')).toHaveCount(4);
     await expect(split.locator('[data-split-ticket] svg')).toHaveCount(1);
     await expect(split).toContainText('Split the ticket with your friends.');
@@ -109,7 +109,7 @@ test.describe('Go out', () => {
 
   test('reads in French and Kinyarwanda', async ({ page }) => {
     await page.goto('/fr/');
-    await expect(page.locator('#go-out figcaption').nth(1)).toHaveText('Matchs');
+    await expect(page.locator('#tickets figcaption').nth(1)).toHaveText('Matchs');
     await page.goto('/rw/');
     await expect(page.locator('#save figure figcaption')).toHaveText('Intego yawe, buhoro buhoro');
   });

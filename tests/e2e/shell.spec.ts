@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const sectionIds = ['top', 'features', 'circles', 'invest', 'save', 'go-out', 'security', 'faq'];
+const sectionIds = ['top', 'features', 'circles', 'invest', 'save', 'tickets', 'security', 'faq'];
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/en/');
@@ -109,6 +109,9 @@ test('every section id exists exactly once', async ({ page }) => {
   // The final CTA is gone (R52), and How it works (R77).
   await expect(page.locator('#join')).toHaveCount(0);
   await expect(page.locator('#how-it-works')).toHaveCount(0);
+  // Go out is now Tickets (R81): the old anchor is gone too.
+  await expect(page.locator('#go-out')).toHaveCount(0);
+  await expect(page.locator('a[href*="#go-out"]')).toHaveCount(0);
   await expect(page.locator('h1')).toHaveCount(1);
 });
 
