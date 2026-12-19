@@ -46,16 +46,19 @@ it('never throws when plausible does', () => {
   expect(() => track('scroll_depth')).not.toThrow();
 });
 
-it.each(['0788 123 456', '+250 788-123-456', '(078) 812-3456', '788.123.456', '0788 123 456'])(
-  'drops phone numbers written with separators: %s',
-  (note) => {
-    const spy = vi.fn();
-    globalThis.plausible = spy;
-    track('waitlist_error', { source: 'hero', note });
-    expect(spy).toHaveBeenCalledWith('waitlist_error', { props: { source: 'hero' } });
-    expect(JSON.stringify(spy.mock.calls).replace(/[\s\-.()/+]/g, '')).not.toMatch(/\d{7,}/);
-  },
-);
+it.each([
+  '0788 123 456',
+  '+250 788-123-456',
+  '(078) 812-3456',
+  '788.123.456',
+  '0788\u00a0123\u00a0456',
+])('drops phone numbers written with separators: %s', (note) => {
+  const spy = vi.fn();
+  globalThis.plausible = spy;
+  track('waitlist_error', { source: 'hero', note });
+  expect(spy).toHaveBeenCalledWith('waitlist_error', { props: { source: 'hero' } });
+  expect(JSON.stringify(spy.mock.calls).replace(/[\s\-.()/+]/g, '')).not.toMatch(/\d{7,}/);
+});
 
 it('passes short legitimate props through unchanged', () => {
   const spy = vi.fn();
@@ -68,7 +71,7 @@ it('passes short legitimate props through unchanged', () => {
 
 it.each([
   ['en dash', '0788–123–456'],
-  ['zero-width space', '0788​123​456'],
+  ['zero-width space', '0788\u200b123\u200b456'],
   ['underscore', '0788_123_456'],
   ['Arabic-Indic digits', '٠٧٨٨١٢٣٤٥٦'],
   ['full-width digits', '０７８８１２３４５６'],
