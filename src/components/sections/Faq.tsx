@@ -30,11 +30,7 @@ export function Faq() {
             reveal
             className="section-head lg:mb-10"
           />
-          <figure
-            data-motion=""
-            data-m="photo"
-            className="relative mb-10 aspect-[16/10] overflow-hidden rounded-2xl bg-green-950 sm:mb-12 lg:mb-0 lg:aspect-square"
-          >
+          <figure className="relative mb-10 aspect-[16/10] overflow-hidden rounded-2xl bg-green-950 sm:mb-12 lg:mb-0 lg:aspect-square">
             <Picture
               name="faq-talk"
               alt={t('photo.alt')}

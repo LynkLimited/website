@@ -3,8 +3,8 @@
 import { useEffect } from 'react';
 
 /**
- * The page's scroll-in motion (R83, Daniel: "micro animations... fun, relatable and friendly",
- * and no hover effects). Each `[data-motion]` group gets `data-inview` once, as a sixth of the way
+ * The page's scroll-in motion (R83, Daniel: "micro animations... fun, relatable and friendly"),
+ * kept for the Tickets section alone since R85. Each `[data-motion]` group gets `data-inview` once, as a sixth of the way
  * into the window; globals.css plays its parts from that. `<html data-motion-ready>` is what lets
  * the groups below the fold wait in their opening pose, so:
  * - without scripts, or under reduced motion, it is never set and everything simply sits in place;

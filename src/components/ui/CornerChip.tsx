@@ -3,6 +3,10 @@ import { ArrowUpRight } from '@phosphor-icons/react/ssr';
 /**
  * 28px chip. Its ::after is the hit area: 44px around the chip, or, with `stretch`, the whole of
  * the nearest positioned ancestor (a bento card, R83: the entire card is the link).
+ *
+ * R85: the link itself never moves, because a transform on it would shrink that hit area to the
+ * chip. Its face is what grows under a mouse, and the face holds two arrows in one grid cell: the
+ * one you see, and a twin waiting below-left that slides in as the first flies out (globals.css).
  */
 export function CornerChip({
   href,
@@ -21,9 +25,15 @@ export function CornerChip({
       href={href}
       aria-label={label}
       data-corner-chip=""
-      className={`inline-flex size-7 items-center justify-center rounded-md bg-green-50 text-green-950 focus-ring ${hit}`}
+      className={`inline-flex size-7 shrink-0 rounded-md focus-ring ${hit}`}
     >
-      <ArrowUpRight aria-hidden="true" size={16} />
+      <span
+        data-chip-face=""
+        className="grid size-full place-items-center overflow-hidden rounded-md bg-green-50 text-green-950"
+      >
+        <ArrowUpRight data-arrow="out" aria-hidden="true" size={16} className="[grid-area:1/1]" />
+        <ArrowUpRight data-arrow="in" aria-hidden="true" size={16} className="[grid-area:1/1]" />
+      </span>
     </a>
   );
 }

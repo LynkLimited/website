@@ -730,15 +730,14 @@ html[data-menu-open] {
 }
 
 /*
- * Motion with the scroll (R83). Daniel: "micro animations... fun, relatable and friendly... it
- * doesn't need to be crazy", and no hover effects. MotionObserver.tsx marks each [data-motion]
- * group [data-inview] once, as it comes into view; [data-m] names what a part does. The resting
- * state is the finished one: the opening poses apply only under <html data-motion-ready> to a
- * group not yet in view, and never hide anything (a photo a touch close, an icon small). The
- * transitions are declared on the in-view state only, so a part never animates into its pose.
- *   photo  settles from 108% to 100%;              pop    grows in from 40%;
- *   lock   turns a quarter into place (Security);  slide  comes in 28px from the right;
- *   line   draws down from its top (Circles);      wiggle the split ticket, once the friends land.
+ * Motion with the scroll: Tickets only (R83, then R85). Daniel kept "the one on the dashes
+ * section, and then the images beside those dashes" and had the rest removed. MotionObserver.tsx
+ * marks each [data-motion] group [data-inview] once, as it comes into view; [data-m] names what a
+ * part does. The resting state is the finished one: the opening poses apply only under
+ * <html data-motion-ready> to a group not yet in view, and never hide anything. The transitions
+ * are declared on the in-view state only, so a part never animates into its pose.
+ *   photo  the tiles settle from 108% to 100%;   pop  the four friends grow in from 40%;
+ *   wiggle the split ticket, once the friends land.
  * --i staggers parts within a group, 90ms a step.
  */
 :root {
@@ -746,15 +745,10 @@ html[data-menu-open] {
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-motion-ready]
-    :is(
-      [data-motion]:not([data-inview]) [data-m='photo'],
-      [data-m='photo'][data-motion]:not([data-inview])
-    )
-    img {
+  html[data-motion-ready] [data-motion]:not([data-inview]) [data-m='photo'] img {
     scale: 1.08;
   }
-  :is([data-motion][data-inview] [data-m='photo'], [data-m='photo'][data-motion][data-inview]) img {
+  [data-motion][data-inview] [data-m='photo'] img {
     transition: scale 1400ms var(--ease-out-quint) calc(var(--i, 0) * 90ms);
   }
 
@@ -763,33 +757,6 @@ html[data-menu-open] {
   }
   [data-motion][data-inview] [data-m='pop'] {
     transition: scale 650ms var(--ease-out-expo) calc(var(--i, 0) * 90ms);
-  }
-
-  html[data-motion-ready] [data-motion]:not([data-inview]) [data-m='lock'] {
-    rotate: -90deg;
-    scale: 0.6;
-  }
-  [data-motion][data-inview] [data-m='lock'] {
-    transition:
-      rotate 800ms var(--ease-out-expo) calc(150ms + var(--i, 0) * 90ms),
-      scale 800ms var(--ease-out-expo) calc(150ms + var(--i, 0) * 90ms);
-  }
-
-  html[data-motion-ready] [data-motion]:not([data-inview]) [data-m='slide'] {
-    translate: 28px 0;
-  }
-  [data-motion][data-inview] [data-m='slide'] {
-    transition: translate 700ms var(--ease-out-quint) calc(var(--i, 0) * 90ms);
-  }
-
-  [data-m='line'] {
-    transform-origin: top;
-  }
-  html[data-motion-ready] [data-motion]:not([data-inview]) [data-m='line'] {
-    scale: 1 0;
-  }
-  [data-motion][data-inview] [data-m='line'] {
-    transition: scale 500ms var(--ease-out-quint) calc(var(--i, 0) * 90ms);
   }
 
   [data-motion][data-inview] [data-m='wiggle'] {
@@ -820,5 +787,61 @@ html[data-menu-open] {
 @keyframes route-flow {
   to {
     stroke-dashoffset: -12;
+  }
+}
+
+/*
+ * Bento link cards under a mouse (R85). Daniel: "when we hover on the card, we do the arrow stuff,
+ * and then also the card kind of like tilts to the right for a bit, and then... a shadowy different
+ * green card... kind of like it's stacked". The li stays still, so the mouse never loses it; its
+ * face tilts right (2deg; the wide Save card 1deg, so its corners travel about as far) while the
+ * deeper green card behind turns a little the other way and shows at the edges. The chip's face grows and turns brand green; its arrow flies out to the top right as a
+ * twin comes in from the bottom left. Transitions, so leaving halfway simply turns back. Only with
+ * a mouse; under reduced motion only the chip's colour changes.
+ */
+[data-card-back] {
+  opacity: 0;
+  transition:
+    opacity 200ms ease,
+    rotate 420ms var(--ease-out-quint);
+}
+[data-card-face] {
+  transition: rotate 420ms var(--ease-out-quint);
+}
+[data-chip-face] {
+  transition:
+    background-color 180ms ease,
+    scale 240ms var(--ease-out-quint);
+}
+[data-chip-face] [data-arrow] {
+  transition: translate 360ms var(--ease-out-quint);
+}
+[data-chip-face] [data-arrow='in'] {
+  translate: -22px 22px;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-card]:hover {
+    z-index: 1;
+  }
+  [data-card]:hover [data-chip-face] {
+    background-color: hsl(var(--green-500));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-card]:hover [data-card-face] {
+      rotate: var(--tilt, 2deg);
+    }
+    [data-card]:hover [data-card-back] {
+      opacity: 1;
+      rotate: calc(var(--tilt, 2deg) * -0.75);
+    }
+    [data-card]:hover [data-chip-face] {
+      scale: 1.12;
+    }
+    [data-card]:hover [data-arrow='out'] {
+      translate: 22px -22px;
+    }
+    [data-card]:hover [data-arrow='in'] {
+      translate: none;
+    }
   }
 }
