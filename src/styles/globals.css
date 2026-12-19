@@ -67,3 +67,78 @@
   font-size: clamp(13px, calc(13px + 1 * ((100vw - 360px) / 920)), 14px);
   line-height: 1.45;
 }
+
+/* Page rail: 1200px content column with 1px rules at both edges from 1024px up. */
+.rail {
+  --rail-pad: clamp(20px, 4vw, 48px);
+  position: relative;
+  margin-inline: auto;
+  max-width: calc(1200px + 2 * var(--rail-pad));
+  padding-inline: var(--rail-pad);
+}
+.rail::before,
+.rail::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: hsl(var(--line));
+  display: none;
+  pointer-events: none;
+}
+.rail::before {
+  left: 0;
+}
+.rail::after {
+  right: 0;
+}
+@media (min-width: 1024px) {
+  .rail::before,
+  .rail::after {
+    display: block;
+  }
+}
+
+/* Sections: full-bleed hairline on top that crosses the rail rules. */
+.section {
+  position: relative;
+  scroll-margin-top: 80px;
+}
+.section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: hsl(var(--line));
+  pointer-events: none;
+}
+.section-pad {
+  /* 80→128px between 360px and 1280px viewports */
+  padding-block: clamp(80px, calc(80px + 48 * ((100vw - 360px) / 920)), 128px);
+}
+
+.dot-grid {
+  background: radial-gradient(hsl(var(--line) / 0.6) 1px, transparent 1px) 0 0 / 24px 24px;
+  mask-image: radial-gradient(ellipse at center, #000 40%, transparent 75%);
+}
+
+/* Hero intro: the route line draws itself; reduced motion shows it fully drawn. */
+.route-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: route-draw 1.2s ease-in-out forwards;
+}
+@keyframes route-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
