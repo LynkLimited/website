@@ -49,8 +49,7 @@ export function NavBar({
   const menuId = useId();
 
   // One passive scroll listener, throttled with requestAnimationFrame: frosts the bar after 8px,
-  // and lets it give way once the footer reaches it (R65). The logo stays still (R68): the
-  // reading progress is the line on the right (ScrollProgress).
+  // and lets it give way once the footer reaches it (R65). The logo stays still (R68).
   useEffect(() => {
     const nav = bar.current;
     let frame = 0;
