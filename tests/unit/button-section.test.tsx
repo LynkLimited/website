@@ -85,9 +85,13 @@ it('gives the secondary button a hover in both tones, and every button disabled 
       'disabled:not-aria-busy:opacity-50',
       'aria-busy:cursor-progress',
       'active:scale-[.99]',
+      // Daniel: "update the button for the waitlist": a bold pill, like the chips around it.
+      'rounded-full',
+      'font-semibold',
     ]),
   );
   expect(base).not.toContain('active:scale-[.98]');
+  expect(base).not.toContain('rounded-lg');
 });
 
 it('gives dark and darker sections a light focus ring variable, default none', () => {

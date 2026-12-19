@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { FlagRW } from '@/components/brand/FlagRW';
+import { ArrowRight } from '@phosphor-icons/react';
 import { LogoLoader } from '@/components/brand/LogoLoader';
 import { Button } from '@/components/ui/Button';
 import type { Locale } from '@/i18n/routing';
@@ -331,10 +332,18 @@ export function WaitlistForm({
               <LogoLoader />
               {t('joining')}
             </span>
-          ) : phase === 'idle' ? (
-            t('submit')
           ) : (
-            t('retry')
+            <>
+              {phase === 'idle' ? t('submit') : t('retry')}
+              {/* Leans toward where the button takes you; decorative. */}
+              <ArrowRight
+                data-button-arrow=""
+                size={18}
+                weight="bold"
+                aria-hidden="true"
+                className="transition-transform duration-250 ease-out group-hover/button:translate-x-1 motion-reduce:transition-none"
+              />
+            </>
           )}
         </Button>
         <div

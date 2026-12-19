@@ -233,17 +233,54 @@ test('the hero is the brand green, edge to edge, running under the nav (R58, Dan
   expect(await paintedContrast(page, '#top h1 > span:last-child')).toBeGreaterThanOrEqual(4.5);
 });
 
-test('the Join button is green-500 with green-950 text and at least 48px tall', async ({
+test('the Join button is a green-500 pill: bold green-950 label, an arrow that leans in on hover (Daniel)', async ({
   page,
-}) => {
+}, info) => {
   await page.goto('/en/');
   const btn = page.locator('#waitlist-hero button[type="submit"]');
   const s = await btn.evaluate((el) => {
     const c = getComputedStyle(el);
-    return { bg: c.backgroundColor, color: c.color };
+    return {
+      bg: c.backgroundColor,
+      color: c.color,
+      weight: Number(c.fontWeight),
+      radius: parseFloat(c.borderTopLeftRadius),
+      height: el.getBoundingClientRect().height,
+    };
   });
-  expect(s).toEqual({ bg: 'rgb(20, 184, 118)', color: 'rgb(9, 37, 26)' });
-  expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+  expect({ bg: s.bg, color: s.color }).toEqual({
+    bg: 'rgb(20, 184, 118)',
+    color: 'rgb(9, 37, 26)',
+  });
+  expect(s.weight).toBeGreaterThanOrEqual(600);
+  expect(s.radius).toBeGreaterThanOrEqual(s.height / 2);
+  expect(s.height).toBeGreaterThanOrEqual(48);
+  await expect(btn).toHaveText('Join the waitlist');
+  const arrow = btn.locator('svg[data-button-arrow]');
+  await expect(arrow).toHaveAttribute('aria-hidden', 'true');
+  // Tailwind v4 moves it with the translate property, not transform: "none" or "4px 0px".
+  const shift = () =>
+    arrow.evaluate((el) => {
+      const v = getComputedStyle(el).translate;
+      return v === 'none' ? 0 : parseFloat(v);
+    });
+  expect(await shift()).toBe(0);
+  // Touch screens have no hover (Tailwind wraps hover: in @media (hover: hover)): no stuck lean.
+  if (info.project.name === 'mobile') return;
+  await btn.hover();
+  await expect.poll(shift).toBeGreaterThan(1);
+});
+
+test('the nav Join is the same pill, smaller', async ({ page }) => {
+  await page.goto('/en/');
+  const join = page.locator('#site-nav').getByRole('link', { name: /Join/ });
+  const s = await join.evaluate((el) => ({
+    radius: parseFloat(getComputedStyle(el).borderTopLeftRadius),
+    height: el.getBoundingClientRect().height,
+    weight: Number(getComputedStyle(el).fontWeight),
+  }));
+  expect(s.radius).toBeGreaterThanOrEqual(s.height / 2);
+  expect(s.weight).toBeGreaterThanOrEqual(600);
 });
 
 test('the pay line shows the real MTN MoMo and Airtel Money marks, loaded and same-origin', async ({
