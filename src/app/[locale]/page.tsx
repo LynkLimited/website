@@ -1,8 +1,10 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Gate } from '@/components/Gate';
 import { Bento } from '@/components/sections/Bento';
+import { Circles } from '@/components/sections/Circles';
 import { Faq } from '@/components/sections/Faq';
 import { Hero } from '@/components/sections/Hero';
+import { Invest } from '@/components/sections/Invest';
 import { Marquee } from '@/components/sections/Marquee';
 import { Section, type SectionTone } from '@/components/ui/Section';
 import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
@@ -39,8 +41,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <Hero mode={mode} />
       <Marquee locale={locale as Locale} />
       <Bento />
-      {placeholder('circles', 'mist', t('circles.heading'), t('circles.headingMuted'))}
-      {placeholder('invest', 'darker', t('invest.heading'))}
+      <Circles />
+      <Invest />
       {placeholder('save', 'default', t('save.heading'), t('save.headingMuted'))}
       {placeholder('go-out', 'tint', t('goOut.heading'))}
       {placeholder('how-it-works', 'mist', t('howItWorks.heading'))}

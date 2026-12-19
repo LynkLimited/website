@@ -71,10 +71,28 @@
   },
   "circles": {
     "heading": "Your ikimina, without the notebook.",
-    "headingMuted": "Save, invest or plan a trip with friends, family or colleagues."
+    "headingMuted": "Save, invest or plan a trip with friends, family or colleagues.",
+    "steps": [
+      "Start a circle and invite people.",
+      "Agree how much and how often.",
+      "Watch it grow together."
+    ],
+    "trust": "Everyone's money stays in their own name. No one holds the pot.",
+    "photo": {
+      "alt": "Friends laughing together around a restaurant table.",
+      "caption": "Saving together"
+    }
   },
   "invest": {
-    "heading": "Own a piece of Rwanda's biggest companies, starting small.",
+    "heading": "Own a piece of Rwanda.",
+    "headingMuted": "Shares in the companies you use every day, and government bonds.",
+    "points": {
+      "small": "Start with a small amount.",
+      "anytime": "Place an order any time; it fills when the market opens.",
+      "oneplace": "See everything you own in one place."
+    },
+    "board": "Listed on the Rwanda Stock Exchange",
+    "bonds": "Government bonds",
     "risk": "Investing involves risk. The value of investments can go down as well as up."
   },
   "save": {

@@ -71,10 +71,28 @@
   },
   "circles": {
     "heading": "Ikimina cyawe, nta gatabo.",
-    "headingMuted": "Bika, shora imari cyangwa utegure urugendo n'inshuti, umuryango cyangwa abakorana."
+    "headingMuted": "Bika, shora imari cyangwa utegure urugendo n'inshuti, umuryango cyangwa abakorana.",
+    "steps": [
+      "Tangiza itsinda, utumire abantu.",
+      "Mwemeranye ku mafaranga n'inshuro.",
+      "Murebe uko rikura muri kumwe."
+    ],
+    "trust": "Amafaranga ya buri wese aguma mu izina rye. Nta muntu ubika ikigega.",
+    "photo": {
+      "alt": "Inshuti ziseka hamwe zicaye ku meza ya resitora.",
+      "caption": "Kuzigama hamwe"
+    }
   },
   "invest": {
-    "heading": "Gira umugabane mu bigo binini by'u Rwanda, utangiye na duke.",
+    "heading": "Gira umugabane mu Rwanda.",
+    "headingMuted": "Imigabane mu bigo ukoresha buri munsi, n'impapuro mpeshamwenda za Leta.",
+    "points": {
+      "small": "Tangira n'amafaranga make.",
+      "anytime": "Tanga itegeko igihe icyo ari cyo cyose; rikorwa isoko rifunguye.",
+      "oneplace": "Reba ibyo utunze byose ahantu hamwe."
+    },
+    "board": "Byanditse ku Isoko ry'Imari n'Imigabane ry'u Rwanda",
+    "bonds": "Impapuro mpeshamwenda za Leta",
     "risk": "Gushora imari bigira ingaruka mbi. Agaciro k'imari gashobora kugabanuka cyangwa kwiyongera."
   },
   "save": {
