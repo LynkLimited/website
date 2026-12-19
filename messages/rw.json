@@ -21,7 +21,10 @@
   "hero": {
     "title": "Bika, shora imari kandi usohoke.",
     "titleMuted": "Hamwe, n'abantu wizeye.",
-    "lead": "Lynk ikuhuza n'itsinda ryawe n'amafaranga yawe. Yakorewe i Kigali."
+    "lead": "Lynk ikuhuza n'itsinda ryawe n'amafaranga yawe. Yakorewe i Kigali.",
+    "pill": "Biraza vuba mu Rwanda",
+    "pillLink": "Menya byinshi",
+    "pay": "Ishyura na MoMo na Airtel Money"
   },
   "bento": {
     "heading": "Porogaramu imwe y'amafaranga yawe n'ibyo uteganya."
@@ -103,6 +106,17 @@
     "stub": "Azaza mbere y'itangira"
   },
   "mockups": {
-    "example": "Urugero"
+    "example": "Urugero",
+    "home": {
+      "label": "Ecran y'ibanze ya Lynk, ifite imibare y'icyitegererezo",
+      "greeting": "Muraho, Aline",
+      "balanceLabel": "Amafaranga muri wallet",
+      "circleName": "Inshuti za weekend i Kigali",
+      "circleSaved": "yazigamwe kuri",
+      "initials": "AU MK JN IR EC",
+      "eventLabel": "Biri hafi",
+      "eventName": "Brunch ku wa gatandatu i Nyamirambo",
+      "eventDate": "Gatandatu, 10:30"
+    }
   }
 }

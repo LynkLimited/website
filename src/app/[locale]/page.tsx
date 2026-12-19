@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { WaitlistForm } from '@/components/waitlist/WaitlistForm';
+import { Hero } from '@/components/sections/Hero';
 import { waitlistMode } from '@/lib/waitlist/config';
 import { Gate } from '@/components/Gate';
 import { Section } from '@/components/ui/Section';
@@ -20,11 +21,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      <Section id="top" labelledBy="top-title" className="min-h-[80vh]">
-        <TwoToneHeading as="h1" id="top-title" lead={t('hero.title')} rest={t('hero.titleMuted')} />
-        {/* Temporary: the hero task replaces this section and keeps the form. */}
-        <WaitlistForm source="hero" mode={mode} />
-      </Section>
+      <Hero mode={mode} />
       {placeholder('features', t('bento.heading'))}
       {placeholder('circles', t('circles.heading'), t('circles.headingMuted'))}
       {placeholder('invest', t('invest.heading'))}

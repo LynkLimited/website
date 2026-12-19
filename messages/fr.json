@@ -21,7 +21,10 @@
   "hero": {
     "title": "Épargnez, investissez et sortez.",
     "titleMuted": "Ensemble, avec les personnes en qui vous avez confiance.",
-    "lead": "Lynk relie vous, votre cercle et votre argent. Conçu à Kigali."
+    "lead": "Lynk relie vous, votre cercle et votre argent. Conçu à Kigali.",
+    "pill": "Bientôt au Rwanda",
+    "pillLink": "En savoir plus",
+    "pay": "Payez avec MoMo et Airtel Money"
   },
   "bento": {
     "heading": "Une seule appli pour votre argent et vos projets."
@@ -103,6 +106,17 @@
     "stub": "Bientôt disponible avant le lancement"
   },
   "mockups": {
-    "example": "Exemple"
+    "example": "Exemple",
+    "home": {
+      "label": "Écran d'accueil de Lynk, avec des chiffres d'exemple",
+      "greeting": "Muraho, Aline",
+      "balanceLabel": "Solde du portefeuille",
+      "circleName": "La bande du week-end à Kigali",
+      "circleSaved": "épargnés sur",
+      "initials": "AU MK JN IR EC",
+      "eventLabel": "À venir",
+      "eventName": "Brunch du samedi à Nyamirambo",
+      "eventDate": "Sam., 10 h 30"
+    }
   }
 }

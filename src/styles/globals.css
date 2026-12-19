@@ -211,6 +211,22 @@
     stroke-dashoffset: 0;
   }
 }
+/* Pill, form and phone fade up 16px over 0.4s, 0.08s apart. The h1 and lead are never animated. */
+@keyframes fade-up-16 {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.hero-intro > [data-intro] {
+  animation: fade-up-16 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards;
+}
+.hero-intro > [data-intro='1'] {
+  animation-delay: 0.08s;
+}
+.hero-intro > [data-intro='2'] {
+  animation-delay: 0.16s;
+}
 /* Locks background scrolling while the mobile menu is open. */
 html[data-menu-open] {
   overflow: hidden;
@@ -223,5 +239,8 @@ html[data-menu-open] {
   .route-line {
     animation: none;
     stroke-dashoffset: 0;
+  }
+  .hero-intro > [data-intro] {
+    animation-name: none;
   }
 }
