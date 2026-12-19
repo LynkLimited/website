@@ -144,6 +144,8 @@ test.describe('footer', () => {
     expect(hrefs.filter((h) => h.startsWith('mailto:')).sort()).toEqual(
       [`mailto:${site.contactEmail}`, `mailto:${site.careersEmail}`].sort(),
     );
+    // The phone number calls Daniel's line (R78).
+    expect(hrefs.filter((h) => h.startsWith('tel:'))).toEqual(['tel:+250791949244']);
     // Legal pages exist.
     for (const path of ['/en/privacy/', '/en/terms/']) {
       expect(hrefs).toContain(path);
@@ -163,8 +165,8 @@ test.describe('footer', () => {
     expect(links).toContainEqual({ name: 'Get Lynk on Google Play', href: '#' });
     // Languages.
     for (const l of ['/en/', '/rw/', '/fr/']) expect(hrefs).toContain(l);
-    // Nothing else.
-    expect(links).toHaveLength(6 + 3 + 2 + 4 + 2 + 3);
+    // Nothing else: product, company, contact, legal, social, app, languages.
+    expect(links).toHaveLength(6 + 2 + 2 + 2 + 4 + 2 + 3);
   });
 
   test('the app links are named in every language', async ({ page }) => {
@@ -297,10 +299,63 @@ test.describe('footer', () => {
     const lefts = await footer(page)
       .locator('h2')
       .evaluateAll((hs) => hs.map((h) => Math.round(h.getBoundingClientRect().left)));
-    expect(lefts).toHaveLength(6);
+    expect(lefts).toHaveLength(7);
     expect(new Set(lefts).size).toBe(2);
     await context.close();
   });
+
+  // Contact (R78): the email and phone each on one line, the address on Daniel's two.
+  for (const [width, span] of [
+    [320, 'full'],
+    [390, 'full'],
+    [800, 'two of three'],
+    [1440, 'one of four'],
+  ] as const) {
+    test(`Contact reads cleanly at ${width}px (${span})`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      const page = await context.newPage();
+      await page.goto('http://localhost:4173/en/');
+      const contact = footer(page).locator('address');
+      for (const name of ['hello@lynkinvest.app', '+250 791 949 244']) {
+        const box = (await contact.getByRole('link', { name, exact: true }).boundingBox())!;
+        expect(box.height, name).toBe(44);
+      }
+      const lines = await contact.evaluate((el) => {
+        const li = el.querySelector('li:last-child')!;
+        return (
+          Math.round(
+            (li.getBoundingClientRect().height / parseFloat(getComputedStyle(li).lineHeight)) * 10,
+          ) / 10
+        );
+      });
+      // Two lines of text, plus the half-row of space above them.
+      expect(lines).toBeGreaterThanOrEqual(2);
+      expect(lines).toBeLessThan(3);
+      // Where the column sits: full width on phones, below Follow; first of row two on desktop.
+      const box = async (id: string) => (await footer(page).locator(`h2#${id}`).boundingBox())!;
+      const [k, f, p] = [
+        await box('footer-contact'),
+        await box('footer-follow'),
+        await box('footer-product'),
+      ];
+      const rail = (await footer(page).locator('.rail nav').boundingBox())!;
+      const colW = await footer(page)
+        .locator('address')
+        .evaluate((el) => el.getBoundingClientRect().width);
+      if (width < 768) {
+        expect(k.y).toBeGreaterThan(f.y);
+        expect(Math.round(k.x)).toBe(Math.round(rail.x));
+        expect(Math.round(colW)).toBe(Math.round(rail.width));
+      } else if (width < 1024) {
+        expect(Math.abs(k.y - f.y)).toBeLessThan(2);
+        expect(k.x).toBeGreaterThan(f.x);
+      } else {
+        expect(k.y).toBeGreaterThan(f.y);
+        expect(Math.round(k.x)).toBe(Math.round(p.x));
+      }
+      await context.close();
+    });
+  }
 });
 
 test.describe('the giant wordmark', () => {

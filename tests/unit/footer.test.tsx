@@ -68,14 +68,38 @@ describe('footer columns', () => {
     for (const id of FOOTER_ITEMS) expect(SECTION_IDS).toContain(id);
   });
 
-  it('Company sends Join to the hero form and mails the fixed addresses in site.ts', () => {
+  it('Company sends Join to the hero form and mails careers; contact has its own column (R78)', () => {
     const { heading, links } = column(render(), 'footer-company');
     expect(heading).toBe(en.footer.company);
     expect(links).toEqual([
       expect.objectContaining({ href: '/en/#waitlist-hero', text: en.nav.join }),
-      expect.objectContaining({ href: `mailto:${site.contactEmail}`, text: en.footer.contact }),
       expect.objectContaining({ href: `mailto:${site.careersEmail}`, text: en.footer.careers }),
     ]);
+  });
+
+  it("Contact shows Daniel's email, phone and address, each written out (R78)", () => {
+    // Daniel, 20 Dec: the details exactly as he gave them.
+    expect(site.contactEmail).toBe('hello@lynkinvest.app');
+    expect(site.contactPhone).toBe('+250 791 949 244');
+    expect(site.address).toEqual(['Zindiro, Kinyaga, Bumbogo,', 'Gasabo, Kigali, Rwanda']);
+    for (const locale of ['en', 'rw', 'fr'] as const) {
+      const out = render(locale);
+      const { heading, links } = column(out, 'footer-contact');
+      expect(heading).toBe(catalogues[locale].footer.contact);
+      expect(links.map((l) => [l.href, l.text])).toEqual([
+        ['mailto:hello@lynkinvest.app', 'hello@lynkinvest.app'],
+        ['tel:+250791949244', '+250 791 949 244'],
+      ]);
+      // One <address> holds all three, the street address on Daniel's two lines, kept from
+      // machine translation (place names).
+      const address = out.match(/<address([^>]*)>([\s\S]*?)<\/address>/);
+      expect(address).not.toBeNull();
+      expect(attr(address![1], 'translate')).toBe('no');
+      expect(address![2]).toContain('aria-labelledby="footer-contact"');
+      expect(address![2]).toMatch(/Zindiro, Kinyaga, Bumbogo,<br\/>Gasabo, Kigali, Rwanda/);
+      // The mailbox is linked once in the footer, not again under Company.
+      expect(out.match(/href="mailto:hello@lynkinvest\.app"/g)).toHaveLength(1);
+    }
   });
 
   it('Legal links the privacy notice and the terms in the page language', () => {
