@@ -251,22 +251,10 @@
   "langSuggest": {
     "dismiss": "Fermer"
   },
-  "privacy": {
-    "title": "Avis de confidentialité",
-    "draft": "Cet avis est un brouillon et sera finalisé avant le lancement.",
-    "collectedHeading": "Ce que nous collectons",
-    "collected": "Lorsque vous rejoignez la liste d'attente, nous collectons votre numéro de téléphone, votre consentement, la langue choisie et l'heure de votre inscription.",
-    "whyHeading": "Pourquoi nous le collectons",
-    "why": "Pour vous envoyer un SMS au lancement de Lynk.",
-    "whereHeading": "Où il est conservé",
-    "where": "Vos informations d'inscription seront conservées par notre service de liste d'attente au Rwanda.",
-    "keptHeading": "Combien de temps nous le gardons",
-    "kept": "Nous confirmerons la durée exacte avant le lancement.",
-    "removalHeading": "Comment être retiré",
-    "removal": "Vous pouvez nous demander de retirer votre numéro à tout moment. Écrivez-nous à <link>{email}</link>."
-  },
-  "terms": {
-    "title": "Conditions",
-    "stub": "Bientôt disponible avant le lancement"
+  "legal": {
+    "updated": "Dernière mise à jour : {date}",
+    "contents": "Sur cette page",
+    "privacy": "avis de confidentialité",
+    "terms": "conditions d’utilisation"
   }
 }

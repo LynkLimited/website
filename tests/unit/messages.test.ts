@@ -27,12 +27,14 @@ describe('message catalogues', () => {
     }
   });
 
-  it('the privacy notice says how to be removed: by email, linked (R79)', () => {
-    // Daniel: "yes update privacy page". The mailbox itself comes from site.ts as {email}.
+  it('the legal pages carry only their frame here; the documents live in content/legal (R84)', () => {
+    // How to be removed (R79) is now the privacy notice's rights section: see legal.test.ts.
     for (const cat of [en, rw, fr]) {
-      expect(cat.privacy.removal).toMatch(/<link>\{email\}<\/link>/);
-      expect(cat.privacy.removal).not.toMatch(/publish|publierons|Tuzatangaza/i);
+      expect(cat.legal.updated).toContain('{date}');
+      expect(Object.keys(cat.legal).sort()).toEqual(['contents', 'privacy', 'terms', 'updated']);
     }
+    expect(fr.legal.updated).toBe('Dernière mise à jour\u00a0: {date}');
+    expect([en.legal.privacy, en.legal.terms]).toEqual(['privacy notice', 'terms of use']);
   });
 
   it('Go out is now Tickets, in every language, with no trace of the old term (R81)', () => {
@@ -71,8 +73,7 @@ describe('message catalogues', () => {
         'footer',
         'waitlist',
         'langSuggest',
-        'privacy',
-        'terms',
+        'legal',
       ].sort(),
     );
   });
