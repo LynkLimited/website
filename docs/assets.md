@@ -51,6 +51,8 @@ Every photo is a **placeholder** until Lynk's own shoot (spec §5). Each was con
 | `goout-concert` | Go out, concerts: fans singing along at a Zambian musician's concert, black and white (place not stated); cropped right of a drinks can and its brand | Gift Kasweka | https://unsplash.com/photos/sdLor2IlhM4 | Unsplash License | placeholder |
 | `goout-match` | Go out, matches: three friends with painted faces watching a match (place not stated); the glass in front cropped off | Christian Agbede | https://unsplash.com/photos/KwNOm4j5TG4 | Unsplash License | placeholder |
 | `goout-festival` | Go out, festivals: drummers at sunset at Africa Haguruka 2023 in Kigali (the photographer's words); a banner on the left edge cropped off | kelly UMURINGA | https://unsplash.com/photos/4Ao1XfeaMWM | Unsplash License | placeholder |
+| `security-phone` | Security and trust (R77): a young man smiling down at his phone, earphones in, against a grey wall (Nigeria, the photographer's words; the caption names no place). Neither the phone's screen nor its back is in frame | Emmanuel Ikwuegbu | https://unsplash.com/photos/81fRHbVliQI | Unsplash License | placeholder |
+| `faq-talk` | FAQ (R77): a woman in a bright headwrap and a young man laughing as they talk on a sofa (place not stated). An abstract painting hangs behind them; no sign or brand in frame | Iwaria Inc. | https://unsplash.com/photos/U7zb_4mTVPQ | Unsplash License | placeholder |
 
 ## Drawn for this site
 

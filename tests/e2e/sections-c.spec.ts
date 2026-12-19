@@ -1,55 +1,37 @@
-import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
-// R76: How it works on one route line; Security gated by the claims (Task 12).
+// R76: Security gated by the claims (Task 12). R77 (Daniel): "Can security and trust and also
+// questions frequently asked, can they both have images? And then also remove how it works."
 
-test.describe('How it works', () => {
-  test('three numbered steps, in order, joined by the route line', async ({ page }) => {
-    await page.goto('/en/');
-    const s = page.locator('#how-it-works');
-    await expect(s.getByRole('heading', { level: 2 })).toHaveText('How it works');
-    const steps = s.locator('ol > li');
-    const texts = await steps.locator('p').allInnerTexts();
-    // The brand names never break across lines.
-    expect(texts[1]).toContain('MTN\u00a0MoMo');
-    expect(texts[1]).toContain('Airtel\u00a0Money');
-    expect(texts.map((t) => t.replace(/\u00a0/g, ' ').trim())).toEqual([
-      'Sign up with your phone number and ID.',
-      'Add money from MTN MoMo or Airtel Money.',
-      'Save, invest and go out.',
-    ]);
-    await expect(s.locator('ol [data-step-line]:visible')).toHaveCount(2);
-  });
+const load = (l: string) => JSON.parse(readFileSync(`messages/${l}.json`, 'utf8'));
+const en = load('en');
 
-  test('each step shows something real: the +250 chip, the two marks, the three things', async ({
-    page,
-  }) => {
-    await page.goto('/en/');
-    const s = page.locator('#how-it-works ol > li');
-    await expect(s.nth(0).locator('[data-flag="rw"]')).toHaveCount(1);
-    await expect(s.nth(0)).toContainText('+250');
-    const marks = await s
-      .nth(1)
-      .locator('img')
-      .evaluateAll((els) => els.map((el) => el.getAttribute('src')));
-    expect(marks).toEqual(['/brands/mtn-momo.png', '/brands/airtel-money.png']);
-    await expect(s.nth(2).locator('[data-step-visual] svg')).toHaveCount(3);
-  });
+const box = async (l: Locator) => {
+  const b = await l.boundingBox();
+  if (!b) throw new Error('not rendered');
+  return { top: b.y, bottom: b.y + b.height, left: b.x, right: b.x + b.width, width: b.width };
+};
 
-  test('from 1024px the steps stand in one row; on a phone, one under another', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto('/en/');
-    const tops = await page
-      .locator('#how-it-works ol > li')
-      .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
-    expect(new Set(tops).size).toBe(1);
-    await page.setViewportSize({ width: 390, height: 844 });
-    const tops2 = await page
-      .locator('#how-it-works ol > li')
-      .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
-    expect(new Set(tops2).size).toBe(3);
-  });
+/** The photo has loaded: lazy images are scrolled to first. */
+const loaded = async (page: Page, img: Locator) => {
+  await img.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+    .toBe(true);
+};
+
+test.describe('How it works is gone (R77)', () => {
+  // Its heading and footer link, as they read before the section went.
+  const label = { en: 'How it works', fr: 'Comment ça marche', rw: 'Uko bikora' };
+  for (const [locale, text] of Object.entries(label)) {
+    test(`/${locale}/ has no How it works section, link or copy`, async ({ page }) => {
+      await page.goto(`/${locale}/`);
+      await expect(page.locator('#how-it-works')).toHaveCount(0);
+      await expect(page.locator('a[href*="#how-it-works"]')).toHaveCount(0);
+      expect(await page.locator('body').innerText()).not.toContain(text);
+    });
+  }
 });
 
 test.describe('Security', () => {
@@ -75,14 +57,103 @@ test.describe('Security', () => {
     await expect(page.locator('#social-proof')).toHaveCount(0);
   });
 
+  test('a real photo, described and captioned (R77)', async ({ page }) => {
+    await page.goto('/en/');
+    const fig = page.locator('#security figure');
+    await expect(fig).toHaveCount(1);
+    const img = fig.locator('img');
+    await expect(img).toHaveAttribute('alt', en.security.photo.alt);
+    expect(en.security.photo.alt.length).toBeGreaterThan(20);
+    await expect(fig.locator('figcaption')).toHaveText(en.security.photo.caption);
+    await loaded(page, img);
+  });
+
+  test('from 1024px the photo stands beside the heading and cards; on a phone, between them', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/en/');
+    const head = page.locator('#security h2');
+    const fig = page.locator('#security figure');
+    const cards = page.locator('#security ul[role=list]');
+    let h = await box(head);
+    let f = await box(fig);
+    let c = await box(cards);
+    expect(f.left).toBeGreaterThanOrEqual(c.right);
+    expect(f.left).toBeGreaterThanOrEqual(h.right);
+    expect(Math.abs(f.top - h.top)).toBeLessThanOrEqual(2);
+    expect(Math.abs(f.bottom - c.bottom)).toBeLessThanOrEqual(2);
+    // Tall enough to read as a portrait beside the words.
+    expect(f.bottom - f.top).toBeGreaterThanOrEqual(f.width * 0.9);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    h = await box(head);
+    f = await box(fig);
+    c = await box(cards);
+    expect(f.top).toBeGreaterThan(h.bottom);
+    expect(c.top).toBeGreaterThan(f.bottom);
+    expect(Math.abs(f.width - c.width)).toBeLessThanOrEqual(1);
+  });
+
   test('reads in French and Kinyarwanda', async ({ page }) => {
     await page.goto('/fr/');
     await expect(page.locator('#security article h3').first()).toHaveText(
       'Votre argent, à votre nom',
     );
-    await page.goto('/rw/');
-    await expect(page.locator('#how-it-works ol > li p').last()).toHaveText(
-      'Zigama, shora imari kandi usohoke.',
+    await expect(page.locator('#security figcaption')).toHaveText(
+      load('fr').security.photo.caption,
     );
+    await page.goto('/rw/');
+    await expect(page.locator('#security figcaption')).toHaveText(
+      load('rw').security.photo.caption,
+    );
+  });
+});
+
+test.describe('FAQ photo (R77)', () => {
+  test('a real photo, described and captioned', async ({ page }) => {
+    await page.goto('/en/');
+    const fig = page.locator('#faq figure');
+    await expect(fig).toHaveCount(1);
+    const img = fig.locator('img');
+    await expect(img).toHaveAttribute('alt', en.faq.photo.alt);
+    expect(en.faq.photo.alt.length).toBeGreaterThan(20);
+    await expect(fig.locator('figcaption')).toHaveText(en.faq.photo.caption);
+    await loaded(page, img);
+  });
+
+  test('from 1024px it sits under the heading, left of the questions; on a phone, before them', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/en/');
+    const head = page.locator('#faq h2');
+    const fig = page.locator('#faq figure');
+    const first = page.locator('#faq details').first();
+    let h = await box(head);
+    let f = await box(fig);
+    let q = await box(first);
+    expect(f.top).toBeGreaterThan(h.bottom);
+    expect(f.right).toBeLessThanOrEqual(q.left);
+    expect(Math.abs(f.left - h.left)).toBeLessThanOrEqual(1);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    h = await box(head);
+    f = await box(fig);
+    q = await box(first);
+    expect(f.top).toBeGreaterThan(h.bottom);
+    expect(q.top).toBeGreaterThan(f.bottom);
+    expect(Math.abs(f.width - q.width)).toBeLessThanOrEqual(1);
+  });
+
+  test('reads in French and Kinyarwanda', async ({ page }) => {
+    for (const locale of ['fr', 'rw']) {
+      await page.goto(`/${locale}/`);
+      await expect(page.locator('#faq figcaption')).toHaveText(load(locale).faq.photo.caption);
+      await expect(page.locator('#faq figure img')).toHaveAttribute(
+        'alt',
+        load(locale).faq.photo.alt,
+      );
+    }
   });
 });

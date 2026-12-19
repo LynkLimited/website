@@ -119,6 +119,28 @@ export const images = {
     licence: 'Unsplash License',
     status: 'placeholder',
   },
+  // R77. Security: a young man smiling down at his phone, earphones in, against a grey wall
+  // (Nigeria, the photographer's words). No phone face or logo in frame.
+  'security-phone': {
+    width: 1600,
+    height: 2000,
+    widths: [480, 960, 1440],
+    source: 'https://unsplash.com/photos/81fRHbVliQI',
+    author: 'Emmanuel Ikwuegbu',
+    licence: 'Unsplash License',
+    status: 'placeholder',
+  },
+  // R77. FAQ: a woman in a bright headwrap and a young man laughing as they talk on a sofa
+  // (place not stated). An abstract painting hangs behind them; no sign or brand in frame.
+  'faq-talk': {
+    width: 1600,
+    height: 1067,
+    widths: [480, 960, 1440],
+    source: 'https://unsplash.com/photos/U7zb_4mTVPQ',
+    author: 'Iwaria Inc.',
+    licence: 'Unsplash License',
+    status: 'placeholder',
+  },
 } as const satisfies Record<string, ImageRecord>;
 
 export type ImageName = keyof typeof images;

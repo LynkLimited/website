@@ -17,7 +17,6 @@
     "navigation": "Main",
     "home": "Lynk home",
     "joinShort": "Join",
-    "howItWorks": "How it works",
     "faq": "FAQ"
   },
   "hero": {
@@ -130,14 +129,6 @@
       }
     }
   },
-  "howItWorks": {
-    "heading": "How it works",
-    "steps": [
-      "Sign up with your phone number and ID.",
-      "Add money from MTN MoMo or Airtel Money.",
-      "Save, invest and go out."
-    ]
-  },
   "security": {
     "heading": "Security and trust",
     "items": {
@@ -157,6 +148,10 @@
         "title": "Locked to you",
         "body": "Lynk is designed so your account stays locked to you, with a PIN, device binding and an alert on every transaction."
       }
+    },
+    "photo": {
+      "alt": "A young man smiling down at his phone, earphones in.",
+      "caption": "Your money, on your phone"
     }
   },
   "socialProof": {
@@ -200,7 +195,11 @@
         "a": "English, Kinyarwanda and French. Pick yours from the language menu at any time.",
         "known": true
       }
-    ]
+    ],
+    "photo": {
+      "alt": "A woman in a bright headwrap and a young man laughing as they talk on a sofa.",
+      "caption": "Talking it through"
+    }
   },
   "footer": {
     "label": "Footer",
