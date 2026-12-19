@@ -1,9 +1,19 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import { GiantWordmark } from '@/components/brand/GiantWordmark';
 import { Logo } from '@/components/brand/Logo';
 
-const ring = (out: string) => out.match(/<circle[^>]*r="84"[^>]*>/)?.[0] ?? '';
+const icon = readFileSync(join(process.cwd(), 'src/app/icon.svg'), 'utf8');
+// The favicon glyph (spec §19, R60): dot, L, dot. Daniel: "a smile if you tilt your head".
+const glyph = (svg: string) => ({
+  circles: [...svg.matchAll(/<circle[^>]*cx="([\d.]+)"[^>]*cy="([\d.]+)"[^>]*r="([\d.]+)"/g)].map(
+    (m) => m.slice(1, 4).join(','),
+  ),
+  path: svg.match(/<path[^>]*\sd="([^"]+)"/)?.[1],
+  stroke: svg.match(/<path[^>]*stroke-width="([\d.]+)"/)?.[1],
+});
 
 it('is one image named Lynk, the mark and wordmark hidden inside it', () => {
   const out = html(<Logo variant="onLight" />);
@@ -12,18 +22,24 @@ it('is one image named Lynk, the mark and wordmark hidden inside it', () => {
   expect(out).toMatch(/<span aria-hidden="true"[^>]*>lynk<\/span>/);
 });
 
-it('crops the mark to its artwork and draws the ring first, so the L ends inside it', () => {
+it('draws the favicon glyph, dot-L-dot with no ring, so the nav logo smiles like the favicon', () => {
   const out = html(<Logo variant="onLight" />);
-  expect(out).toContain('viewBox="37 29 323 313"');
-  expect(ring(out)).toContain('stroke-width="28"');
-  expect(out.indexOf('r="84"')).toBeLessThan(out.indexOf('<path'));
+  expect(glyph(out)).toEqual(glyph(icon));
+  expect(glyph(out).circles).toHaveLength(2);
+  // Cropped to the glyph itself: head dot top-left to node dot bottom-right.
+  expect(out).toContain('viewBox="13 12.5 38.5 38"');
 });
 
-it('draws the ring in a visible tint of the mark green on light and on dark', () => {
-  expect(ring(html(<Logo variant="onLight" />))).toContain('stroke-green-300');
-  expect(ring(html(<Logo variant="onDark" />))).toContain('stroke-green-700');
-  // The old ring was `stroke-line`, 1.24:1 on the page: the mark read as "i.".
-  expect(html(<Logo variant="onLight" />)).not.toMatch(/class="[^"]*\bstroke-line\b/);
+it('keeps the brand green: green-500 on light, green-400 on dark, and no ring colours left', () => {
+  const light = html(<Logo variant="onLight" />);
+  const dark = html(<Logo variant="onDark" />);
+  expect(light).toContain('fill-green-500');
+  expect(light).toContain('stroke-green-500');
+  expect(dark).toContain('fill-green-400');
+  expect(dark).toContain('stroke-green-400');
+  for (const out of [light, dark]) {
+    expect(out).not.toMatch(/stroke-green-(300|600|700)/);
+  }
 });
 
 it('draws the giant footer wordmark from the same mark, as decoration only', () => {
@@ -31,9 +47,8 @@ it('draws the giant footer wordmark from the same mark, as decoration only', () 
   const root = out.match(/^<div [^>]*>/)![0];
   expect(root).toContain('aria-hidden="true"');
   expect(root).toContain('data-giant-wordmark');
-  // The same artwork as the nav logo: crop, ring first, the L drawn over it.
-  expect(out).toContain('viewBox="37 29 323 313"');
-  expect(out.indexOf('r="84"')).toBeLessThan(out.indexOf('<path'));
+  // The same smile as the nav logo and the favicon.
+  expect(glyph(out)).toEqual(glyph(icon));
   expect(out).toMatch(/<span[^>]*>lynk<\/span>/);
   // Not a second "Lynk" image for screen readers: the nav logo is the one.
   expect(out).not.toContain('role="img"');

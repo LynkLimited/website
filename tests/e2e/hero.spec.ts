@@ -279,7 +279,8 @@ test('the Rwanda flag sits in the hero pill and in the +250 chip, hidden from as
     const box = (await flag.boundingBox())!;
     expect(box.width).toBeGreaterThanOrEqual(18);
     expect(box.width).toBeLessThanOrEqual(24);
-    expect(box.height).toBe(box.width);
+    // Round: during the hero intro a transform can leave sub-pixel noise (19.99998 against 20).
+    expect(box.height).toBeCloseTo(box.width, 1);
   }
   await expect(chip).toHaveText('+250');
 });
