@@ -131,10 +131,33 @@
     }
   },
   "howItWorks": {
-    "heading": "Uko bikora"
+    "heading": "Uko bikora",
+    "steps": [
+      "Iyandikishe ukoresheje nimero ya telefoni n'indangamuntu.",
+      "Shyiramo amafaranga uvuye kuri MTN MoMo cyangwa Airtel Money.",
+      "Zigama, shora imari kandi usohoke."
+    ]
   },
   "security": {
-    "heading": "Umutekano n'icyizere"
+    "heading": "Umutekano n'icyizere",
+    "items": {
+      "yourName": {
+        "title": "Amafaranga yawe, mu izina ryawe",
+        "body": "Lynk yakozwe ku buryo buri faranga, umugabane n'igice byandikwa mu izina ryawe."
+      },
+      "licensed": {
+        "title": "Abafatanyabikorwa bemewe",
+        "body": "Amafaranga yawe abikwa n'abafatanyabikorwa bemewe na BNR na CMA."
+      },
+      "dataInRwanda": {
+        "title": "Amakuru aguma mu Rwanda",
+        "body": "Amakuru yawe bwite abikwa mu Rwanda, nk'uko amategeko abiteganya."
+      },
+      "locked": {
+        "title": "Bifunze kuri wowe",
+        "body": "Lynk yakozwe ku buryo konti yawe iguma ifunze kuri wowe: PIN, guhuzwa na telefoni yawe n'ubutumwa kuri buri gikorwa."
+      }
+    }
   },
   "socialProof": {
     "heading": "Icyo abagerageje bwa mbere bavuga"
