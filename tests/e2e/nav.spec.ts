@@ -278,6 +278,11 @@ test.describe('legal pages', () => {
     );
     await page.keyboard.press('Escape');
     if (await isMobile(page)) await page.keyboard.press('Escape');
+    // Focus inside the header forces it visible, which would hide a regression: blur first.
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    expect(
+      await page.evaluate(() => document.querySelector('#site-nav')!.matches(':focus-within')),
+    ).toBe(false);
     await page.evaluate(() => {
       document.body.style.minHeight = '5000px'; // the legal page is short; make it scrollable
     });
