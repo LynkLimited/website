@@ -23,7 +23,19 @@ it('is disconnected without an endpoint and live for https only', () => {
     endpoint: 'https://x/join',
   });
 });
-it.each(['http://x/join', 'javascript:alert(1)', 'not a url', '', '//x/join'])(
-  'treats %s as disconnected',
-  (endpoint) => expect(resolveWaitlistMode({ endpoint })).toEqual({ mode: 'disconnected' }),
+it.each([
+  'http://x/join',
+  'javascript:alert(1)',
+  'not a url',
+  '',
+  '//x/join',
+  'https:x/join',
+  'https://u:p@x/join',
+])('treats %s as disconnected', (endpoint) =>
+  expect(resolveWaitlistMode({ endpoint })).toEqual({ mode: 'disconnected' }),
 );
+it.each(['https:x/join', 'https://u:p@x/join'])('throws in production for %s', (endpoint) => {
+  expect(() => assertWaitlistEnv({ nodeEnv: 'production', endpoint })).toThrow(
+    /NEXT_PUBLIC_WAITLIST_ENDPOINT/,
+  );
+});

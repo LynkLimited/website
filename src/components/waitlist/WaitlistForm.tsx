@@ -16,14 +16,19 @@ export const waitlistTones = {
     body: 'text-body',
     error: 'text-danger',
     errorBorder: 'border-danger',
+    inputBorder: 'border-muted',
   },
   dark: {
     text: 'text-green-50',
     body: 'text-green-50',
     error: 'text-[hsl(4_90%_80%)]',
     errorBorder: 'border-[hsl(4_90%_80%)]',
+    inputBorder: 'border-white',
   },
 } as const;
+
+/** Anchors land below the fixed nav, not under it. */
+const ANCHOR_OFFSET = 'scroll-mt-[calc(var(--nav-h)+16px)]';
 
 type Fields = { phone?: 'empty' | 'invalid'; consent?: boolean };
 type Phase = 'idle' | 'submitting' | 'retry' | 'rate_limited' | 'done' | 'already';
@@ -42,8 +47,6 @@ export function WaitlistForm({
   const c = waitlistTones[tone];
   const id = `waitlist-${source}`;
 
-  const [phone, setPhone] = useState('');
-  const [consent, setConsent] = useState(false);
   const [fields, setFields] = useState<Fields>({});
   const [phase, setPhase] = useState<Phase>('idle');
   const [summary, setSummary] = useState('');
@@ -61,6 +64,10 @@ export function WaitlistForm({
   useEffect(() => formRef.current?.setAttribute('data-ready', ''), []);
   useEffect(() => {
     if (phase === 'done' || phase === 'already') doneRef.current?.focus();
+    // The button was disabled while joining, which drops focus to <body>; give it back.
+    if (phase === 'retry' || phase === 'rate_limited') {
+      formRef.current?.querySelector<HTMLButtonElement>('button[type=submit]')?.focus();
+    }
   }, [phase]);
 
   const onFirstFocus = () => {
@@ -76,12 +83,15 @@ export function WaitlistForm({
       noticeRef.current?.focus();
       return;
     }
-    const parsed = normalizeRwandaPhone(phone);
+    // Read from the DOM, not state, so anything typed before hydration is kept.
+    const parsed = normalizeRwandaPhone(phoneRef.current?.value ?? '');
+    const consented = consentRef.current?.checked ?? false;
     const next: Fields = {};
     if (!parsed.ok) next.phone = parsed.error;
-    if (!consent) next.consent = true;
+    if (!consented) next.consent = true;
     setFields(next);
-    if (!parsed.ok || !consent) {
+    if (!parsed.ok || !consented) {
+      setPhase('idle');
       setSummary(t('errors.summary'));
       (next.phone ? phoneRef : consentRef).current?.focus();
       return;
@@ -123,7 +133,7 @@ export function WaitlistForm({
     <p
       id="joined"
       role="status"
-      className={`hidden target:block text-[18px] font-medium ${c.text}`}
+      className={`hidden target:block ${ANCHOR_OFFSET} text-[18px] font-medium ${c.text}`}
     >
       {t('success')}
     </p>
@@ -132,7 +142,12 @@ export function WaitlistForm({
   if (phase === 'done' || phase === 'already') {
     return (
       <div role="status" aria-live="polite">
-        <div ref={doneRef} tabIndex={-1} className={`text-[18px] font-medium ${c.text} focus-ring`}>
+        <div
+          id={`${id}-done`}
+          ref={doneRef}
+          tabIndex={-1}
+          className={`text-[18px] font-medium ${c.text} focus-ring`}
+        >
           {t(phase === 'done' ? 'success' : 'alreadyJoined')}
         </div>
       </div>
@@ -159,7 +174,7 @@ export function WaitlistForm({
         noValidate
         onSubmit={onSubmit}
         onFocusCapture={onFirstFocus}
-        className="flex w-full max-w-md flex-col gap-4"
+        className={`flex w-full max-w-md flex-col gap-4 ${ANCHOR_OFFSET}`}
       >
         {mode.mode === 'disconnected' && (
           <p
@@ -177,23 +192,22 @@ export function WaitlistForm({
           <div className="flex gap-2">
             <span
               id={prefixId}
-              className="flex h-12 items-center rounded-lg bg-white px-3 font-medium text-ink ring-1 ring-ink/30"
+              className={`flex h-12 items-center rounded-lg border bg-white px-3 font-medium text-ink ${c.inputBorder}`}
             >
               +250
             </span>
             <input
               ref={phoneRef}
               id={`${id}-phone`}
-              name="phone"
+              data-field="phone"
+              name={mode.mode === 'live' ? 'phone' : undefined}
               type="tel"
               inputMode="numeric"
               autoComplete="tel-national"
               maxLength={20}
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
               aria-invalid={fields.phone ? 'true' : undefined}
               aria-describedby={fields.phone ? `${prefixId} ${phoneErrId}` : prefixId}
-              className={`focus-ring h-12 min-w-0 flex-1 rounded-lg border bg-white px-3 text-[16px] text-ink ${fields.phone ? c.errorBorder : 'border-ink/30'}`}
+              className={`focus-ring h-12 min-w-0 flex-1 rounded-lg border bg-white px-3 text-[16px] text-ink ${fields.phone ? c.errorBorder : c.inputBorder}`}
             />
           </div>
           {fields.phone && (
@@ -231,8 +245,6 @@ export function WaitlistForm({
               type="checkbox"
               name="consent"
               required
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
               aria-invalid={fields.consent ? 'true' : undefined}
               aria-describedby={fields.consent ? consentErrId : undefined}
               className="focus-ring mt-0.5 h-5 w-5 shrink-0 accent-green-600"

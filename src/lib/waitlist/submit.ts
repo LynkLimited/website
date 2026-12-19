@@ -39,6 +39,7 @@ export async function submitWaitlist(
   try {
     const res = await fetchImpl(endpoint, {
       method: 'POST',
+      redirect: 'error',
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
       headers: { 'Content-Type': 'application/json' },

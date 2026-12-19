@@ -106,7 +106,8 @@ export function MobileMenu({
 
   // Where the form is on this page, close first and let the nav focus it once inert is released.
   const join = (e: React.MouseEvent) => {
-    if (!onHomeWithForm()) return onClose();
+    const modified = e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+    if (modified || !onHomeWithForm()) return onClose();
     e.preventDefault();
     onClose('waitlist-hero');
   };
