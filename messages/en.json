@@ -21,7 +21,10 @@
   "hero": {
     "title": "Save, invest and go out.",
     "titleMuted": "Together, with the people you trust.",
-    "lead": "Lynk links you, your circle and your money. Built in Kigali."
+    "lead": "Lynk links you, your circle and your money. Built in Kigali.",
+    "pill": "Coming soon in Rwanda",
+    "pillLink": "Learn more",
+    "pay": "Pay with MoMo and Airtel Money"
   },
   "bento": {
     "heading": "One app for your money and your plans."
@@ -103,6 +106,17 @@
     "stub": "Coming before launch"
   },
   "mockups": {
-    "example": "Example"
+    "example": "Example",
+    "home": {
+      "label": "Lynk home screen, with example figures",
+      "greeting": "Muraho, Aline",
+      "balanceLabel": "Wallet balance",
+      "circleName": "Kigali weekend crew",
+      "circleSaved": "saved of",
+      "initials": "AU MK JN IR EC",
+      "eventLabel": "Coming up",
+      "eventName": "Saturday brunch at Nyamirambo",
+      "eventDate": "Sat, 10:30"
+    }
   }
 }
