@@ -471,3 +471,10 @@ Daniel reviewed the running site (nav, hero and waitlist form) and decided the f
    - All of §8's accessibility and behaviour stays.
 5. **Logo.** Daniel likes the link mark ("two things linking together"), so it stays.
 
+### §19 addendum (19 Dec 2026, later the same morning)
+
+6. **Mock UI is allowed only if it is premium.** If a section uses a mock UI at all, it must be very clean and premium ("what would Apple do"), never a generic mockup. Photos stay the default.
+7. **The lines stay, quieter.** Daniel loves the idea behind the lines, but finds them a bit too prominent. The impeccable review decides how far to tone down the route line and the rail rules.
+8. **Impeccable design review.** Daniel asked that the impeccable skill review the whole UI: typography, spacing, buttons and the logo. It may change the logo, for example its size, while keeping the direction Daniel likes. Every feedback round is followed by an impeccable review, and its changes are then implemented.
+9. **Models.** From 19 Dec, implementers run on Opus (latest, most capable) and reviewers on Fable.
+
