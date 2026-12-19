@@ -134,3 +134,49 @@ test('the pill link has a hit area of at least 44x44 at 390px', async ({ browser
   expect(hit.h).toBeGreaterThanOrEqual(44);
   await context.close();
 });
+
+for (const width of [1024, 1100, 1200, 1440]) {
+  test(`no horizontal scroll at ${width}px`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width, height: 800 } });
+    const page = await context.newPage();
+    await page.goto('/en/');
+    await page.waitForTimeout(700);
+    const w = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      inner: window.innerWidth,
+    }));
+    expect(w.scroll).toBeLessThanOrEqual(w.inner);
+    await context.close();
+  });
+}
+
+for (const locale of ['en', 'fr', 'rw']) {
+  for (const width of [360, 390]) {
+    test(`mockup text stays inside its cards in ${locale} at ${width}px`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width, height: 844 } });
+      const page = await context.newPage();
+      await page.goto(`/${locale}/`);
+      await page.waitForTimeout(700);
+      const bad = await page.locator('#top [data-mockup]').evaluate((root) => {
+        const frame = root.getBoundingClientRect().right;
+        const out: string[] = [];
+        const cards = Array.from(root.firstElementChild!.children) as HTMLElement[];
+        for (const card of cards) {
+          const limit = Math.min(card.getBoundingClientRect().right, frame) + 1;
+          for (const el of Array.from(card.querySelectorAll('*'))) {
+            const r = el.getBoundingClientRect();
+            if (r.width > 0 && r.right > limit) out.push(`${el.textContent} ${r.right}>${limit}`);
+          }
+          const range = document.createRange();
+          range.selectNodeContents(card);
+          for (const r of Array.from(range.getClientRects())) {
+            if (r.width > 0 && r.right > limit) out.push(`text ${r.right}>${limit}`);
+          }
+        }
+        return out;
+      });
+      expect(bad).toEqual([]);
+      await context.close();
+    });
+  }
+}
