@@ -617,7 +617,8 @@ html[data-menu-open] {
 /*
  * The logo's three beats (R65, R68, Daniel): "let the first dot show, then the smile, and then the
  * last dot". One number, --logo-draw (0 to 1), draws the line; registered so it can tween.
- * - Footer: the giant mark plays once it comes into view (data-play, GiantWordmarkMotion.tsx).
+ * - Footer: the giant mark draws with the scroll, forward and back (R82, GiantWordmarkMotion.tsx
+ *   sets --logo-head, --logo-draw and --logo-node on its root).
  * - Loader (LogoLoader.tsx): the same draw on a loop, forward and back, while something waits.
  * The nav's logo stays whole and still (R68).
  */
@@ -630,14 +631,6 @@ html[data-menu-open] {
 [data-logo-part='node'] {
   transform-box: fill-box;
   transform-origin: center;
-}
-@keyframes logo-dot-in {
-  from {
-    scale: 0;
-  }
-  to {
-    scale: 1;
-  }
 }
 @keyframes logo-draw {
   from {
@@ -665,24 +658,18 @@ html[data-menu-open] {
   }
 }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  /* The same line as the loader's; only where the play can run, so no-JS shows it whole. */
+  /* The same line as the loader's, drawn by the scroll (R82); only where scripts run, so no-JS
+     shows it whole. The dots scale from their centres. */
   .giant-wordmark [data-logo-part='stroke'] {
     stroke-dasharray: 1 2;
     stroke-dashoffset: calc(1.002 - var(--logo-draw));
     stroke-width: calc(7.5px * min(1, var(--logo-draw) * 7));
   }
-  .giant-wordmark [data-logo-part='head'],
+  .giant-wordmark [data-logo-part='head'] {
+    scale: var(--logo-head, 0);
+  }
   .giant-wordmark [data-logo-part='node'] {
-    scale: 0;
-  }
-  .giant-wordmark[data-play] [data-logo-part='head'] {
-    animation: logo-dot-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  .giant-wordmark[data-play] [data-logo-part='stroke'] {
-    animation: logo-draw 900ms cubic-bezier(0.65, 0, 0.35, 1) 360ms both;
-  }
-  .giant-wordmark[data-play] [data-logo-part='node'] {
-    animation: logo-dot-in 560ms cubic-bezier(0.16, 1, 0.3, 1) 1180ms both;
+    scale: var(--logo-node, 0);
   }
 }
 

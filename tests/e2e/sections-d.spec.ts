@@ -377,44 +377,86 @@ test.describe('the giant wordmark', () => {
       return { drawn, head: scale(part('head')), node: scale(part('node')) };
     });
 
-  test('plays once in view (R65): the first dot, the line, then the last dot', async ({ page }) => {
+  /**
+   * Scrolls to a point in the wordmark's run (R82): 0 as its top edge enters the window, 1 at the
+   * very end of the page. The same run GiantWordmarkMotion.tsx reads.
+   */
+  const scrollToRun = (page: Page, f: number) =>
+    page.evaluate((f) => {
+      const giant = document.querySelector('[data-giant-wordmark]')!;
+      const start = giant.getBoundingClientRect().top + window.scrollY - window.innerHeight;
+      const end = document.documentElement.scrollHeight - window.innerHeight;
+      window.scrollTo({ top: start + f * (end - start), behavior: 'instant' });
+    }, f);
+  const drawn = async (page: Page) => (await giantState(page)).drawn;
+
+  test('follows the scroll (R82): dot, line, dot on the way down, and back on the way up', async ({
+    page,
+  }) => {
     await page.goto('/en/');
     await page.waitForLoadState('networkidle');
-    const giant = footer(page).locator('[data-giant-wordmark]');
-    await expect(giant).not.toHaveAttribute('data-play', /.*/);
     expect(await giantState(page)).toEqual({ drawn: 0, head: 0, node: 0 });
-    await giant.scrollIntoViewIfNeeded();
-    await expect(giant).toHaveAttribute('data-play', '');
-    await expect
-      .poll(() => giantState(page), { timeout: 4000 })
-      .toEqual({
-        drawn: 1,
-        head: 1,
-        node: 1,
-      });
+    // Halfway down the run: the first dot is in, the line part drawn, the last dot not yet.
+    await scrollToRun(page, 0.5);
+    await expect.poll(() => drawn(page)).toBeGreaterThan(0.3);
+    await expect.poll(() => drawn(page)).toBeLessThan(0.7);
+    expect(await giantState(page)).toMatchObject({ head: 1, node: 0 });
+    // At the end of the page, all of it.
+    await scrollToRun(page, 1);
+    await expect.poll(() => giantState(page)).toEqual({ drawn: 1, head: 1, node: 1 });
+    // Back up: it undraws (Daniel: "if you scroll back, it should also animate backwards").
+    await scrollToRun(page, 0.5);
+    await expect.poll(async () => (await giantState(page)).node).toBe(0);
+    await expect.poll(() => drawn(page)).toBeLessThan(0.7);
+    await scrollToRun(page, -0.5);
+    await expect.poll(() => giantState(page)).toEqual({ drawn: 0, head: 0, node: 0 });
+  });
+
+  test('eases after the scroll rather than jumping with it (R82: no jerkiness)', async ({
+    page,
+  }) => {
+    await page.goto('/en/');
+    await page.waitForLoadState('networkidle');
+    await scrollToRun(page, 1);
+    // Two frames after a jump to the end, it is still on its way.
+    const early = await page.evaluate(
+      () =>
+        new Promise<string>((done) =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() =>
+              done(
+                getComputedStyle(
+                  document.querySelector('[data-giant-wordmark] [data-logo-part="node"]')!,
+                ).scale,
+              ),
+            ),
+          ),
+        ),
+    );
+    expect(early === 'none' ? 1 : parseFloat(early)).toBeLessThan(1);
+    await expect.poll(() => giantState(page)).toEqual({ drawn: 1, head: 1, node: 1 });
   });
 
   test('its line is born thin, so no dot pops in as it starts (Daniel)', async ({ page }) => {
     await page.goto('/en/');
-    const giant = footer(page).locator('[data-giant-wordmark]');
-    await giant.scrollIntoViewIfNeeded();
-    await expect(giant).toHaveAttribute('data-play', '');
-    // Freeze the line's draw just after it begins, then at the middle.
-    const widthAt = (ms: number) =>
-      page.evaluate((ms) => {
-        const stroke = document.querySelector('[data-giant-wordmark] [data-logo-part="stroke"]')!;
-        for (const a of stroke.getAnimations()) {
-          a.pause();
-          a.currentTime = ms;
-        }
-        return parseFloat(getComputedStyle(stroke).strokeWidth);
-      }, ms);
-    // The draw waits 360ms, then runs 900ms: 400ms is about 4% in.
-    expect(await widthAt(400)).toBeLessThan(2.5);
-    expect(await widthAt(900)).toBeCloseTo(7.5, 1);
+    await page.waitForLoadState('networkidle');
+    const width = () =>
+      page.evaluate(() =>
+        parseFloat(
+          getComputedStyle(
+            document.querySelector('[data-giant-wordmark] [data-logo-part="stroke"]')!,
+          ).strokeWidth,
+        ),
+      );
+    // Just after the line starts, it is a hairline; by the middle, full weight.
+    await scrollToRun(page, 0.2);
+    await expect.poll(() => drawn(page)).toBeGreaterThan(0);
+    expect(await width()).toBeLessThan(2.5);
+    await scrollToRun(page, 0.5);
+    await expect.poll(width).toBeCloseTo(7.5, 1);
   });
 
-  test('is whole without the play under reduced motion', async ({ browser }) => {
+  test('is whole, and still, under reduced motion', async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await context.newPage();
     await page.goto('http://localhost:4173/en/');
