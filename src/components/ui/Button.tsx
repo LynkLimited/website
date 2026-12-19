@@ -9,9 +9,11 @@ type AsLink = Common & { href: string } & AnchorHTMLAttributes<HTMLAnchorElement
 type AsButton = Common & { href?: undefined } & ButtonHTMLAttributes<HTMLButtonElement>;
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-lg text-center font-medium transition-[background-color,opacity,transform] duration-250 ease-in-out active:scale-[.99] disabled:pointer-events-none disabled:not-aria-busy:opacity-50 aria-busy:cursor-progress focus-ring';
+  // A bold pill, like the +250 chip and the pay marks (Daniel: "update the button").
+  'group/button inline-flex items-center justify-center gap-2 rounded-full text-center font-semibold transition-[background-color,opacity,transform] duration-250 ease-in-out active:scale-[.99] disabled:pointer-events-none disabled:not-aria-busy:opacity-50 aria-busy:cursor-progress focus-ring';
 const variants = {
-  primary: 'bg-green-500 text-green-950 hover:bg-green-600',
+  primary:
+    'bg-green-500 text-green-950 shadow-[inset_0_1px_0_hsl(0_0%_100%/0.28)] hover:bg-green-600',
   secondary: {
     light: 'border border-ink text-ink hover:bg-ink/[.04]',
     dark: 'border border-white text-white hover:bg-white/10',
