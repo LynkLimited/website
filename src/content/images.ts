@@ -19,13 +19,36 @@ type ImageRecord = {
 };
 
 export const images = {
-  // Two friends on a warm evening at Park25, Kigali. Cropped to 4:5 at the lab's framing (R58).
-  'hero-park25': {
+  // The hero's three moments, in the lead's order (R74). None is in Kigali, so no caption names
+  // a place: each says what the moment is.
+  // Three friends laughing together outdoors (National Mall, Washington, DC). Trees cropped off.
+  'hero-circle': {
     width: 1600,
-    height: 2000,
+    height: 1487,
     widths: [480, 960, 1440],
-    source: 'https://unsplash.com/photos/NUP7bq8yMwk',
-    author: 'Gylain Omer',
+    source: 'https://unsplash.com/photos/KfoNVMCFb5M',
+    author: 'Andra C Taylor Jr',
+    licence: 'Unsplash License',
+    status: 'placeholder',
+  },
+  // A man on a bench, looking at his phone. Cropped above the knees.
+  'hero-invest': {
+    width: 1200,
+    height: 1650,
+    widths: [480, 960],
+    source: 'https://unsplash.com/photos/P4yr0fvEfsc',
+    author: 'Divaris Shirichena',
+    licence: 'Unsplash License',
+    status: 'placeholder',
+  },
+  // An outdoor concert at night. Cropped below the stage truss, which carries a Coca-Cola sign
+  // and a university's seal: no third-party mark is in the file.
+  'hero-events': {
+    width: 1400,
+    height: 880,
+    widths: [480, 960],
+    source: 'https://unsplash.com/photos/femx2oumQ1U',
+    author: 'Bemnet Mesfin',
     licence: 'Unsplash License',
     status: 'placeholder',
   },

@@ -38,11 +38,13 @@ The footer's "Get the app" pill (spec §19.12) shows the Apple and Google Play g
 
 ## Photographs
 
-Every photo is a **placeholder** until Lynk's own shoot (spec §5). Each was confirmed on its own page as "Free to use under the Unsplash License" (not Unsplash+). That licence allows commercial use and editing without attribution, but it does not promise model releases for the people shown, so none of them may front a paid campaign. The originals were checked as real JPEGs, then re-encoded with all metadata stripped (no camera, place or time). The manifest is `src/content/images.ts`; `node scripts/build-images.mjs` writes the AVIF (q55) and WebP (q72) files at 480, 960 and 1440 px into `public/images/`.
+Every photo is a **placeholder** until Lynk's own shoot (spec §5). Each was confirmed on its own page as "Free to use under the Unsplash License" (not Unsplash+). That licence allows commercial use and editing without attribution, but it does not promise model releases for the people shown, so none of them may front a paid campaign. The originals were checked as real JPEGs, then re-encoded with all metadata stripped (no camera, place or time). The manifest is `src/content/images.ts`; `node scripts/build-images.mjs` writes the AVIF (q55) and WebP (q72) files at 480, 960 and 1440 px, never wider than the original, into `public/images/`.
 
 | Name | What | Photographer | Page | Licence | Status |
 | --- | --- | --- | --- | --- | --- |
-| `hero-park25` | Two friends on a warm evening at Park25, Kigali; cropped to 4:5 | Gylain Omer | https://unsplash.com/photos/NUP7bq8yMwk | Unsplash License | placeholder |
+| `hero-circle` | The hero's circle: three friends laughing outdoors (National Mall, Washington, DC; not Kigali, so no caption names a place); trees cropped off | Andra C Taylor Jr | https://unsplash.com/photos/KfoNVMCFb5M | Unsplash License | placeholder |
+| `hero-invest` | The hero's shares and bonds: a man on a bench looking at his phone; cropped above the knees | Divaris Shirichena | https://unsplash.com/photos/P4yr0fvEfsc | Unsplash License | placeholder |
+| `hero-events` | The hero's concerts: an outdoor concert crowd at night (place not stated); cropped below the stage truss, which carries a Coca-Cola sign and a university seal, so no third-party mark ships | Bemnet Mesfin | https://unsplash.com/photos/femx2oumQ1U | Unsplash License | placeholder |
 
 ## Drawn for this site
 

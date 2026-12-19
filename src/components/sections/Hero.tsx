@@ -1,7 +1,8 @@
-import { MapPin } from '@phosphor-icons/react/ssr';
+import { Ticket, TrendUp, UsersThree } from '@phosphor-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import { FlagRW } from '@/components/brand/FlagRW';
 import { Picture } from '@/components/ui/Picture';
+import type { ImageName } from '@/content/images';
 import { Section } from '@/components/ui/Section';
 import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
 import { WaitlistForm } from '@/components/waitlist/WaitlistForm';
@@ -9,8 +10,9 @@ import type { WaitlistMode } from '@/lib/waitlist/config';
 
 /**
  * Version D with B's restraint (R58, Daniel): the brand's green-900, edge to edge and under the
- * nav, with a real Kigali evening instead of a phone mockup (R43). The white phone card is the
- * brightest thing on screen, so the eye lands on it. No pill: the kicker is plain text.
+ * nav, with photographs instead of a phone mockup (R43): three moments from the lead (R74). The
+ * white phone card is the brightest thing on screen, so the eye lands on it. No pill: the kicker
+ * is plain text.
  *
  * The h1 and the lead are the LCP text: never animated. The CSS intro (globals.css) fades up
  * only the children marked data-intro: kicker, form, photo.
@@ -54,7 +56,7 @@ export function Hero({ mode }: { mode: WaitlistMode }) {
           {/*
             The official marks, used pending written permission (spec §17, docs/assets.md).
             Plain same-origin files with fixed sizes; screen readers hear one sentence:
-            "Pay with" + "MTN MoMo" + "and" + "Airtel Money".
+            "Pay straight from" + "MTN MoMo" + "or" + "Airtel Money".
           */}
           <p className="pay-line text-small flex items-center gap-3 text-green-50/80">
             <span>{t('hero.payWith')}</span>
@@ -87,13 +89,16 @@ export function Hero({ mode }: { mode: WaitlistMode }) {
           data-intro="2"
           className="relative mt-12 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:mt-0 lg:self-center"
         >
-          {/* One 1px route, out of the photo toward the form (B's restraint). Desktop only. */}
+          {/*
+            One 1px route, out of the photos toward the form (B's restraint). Desktop only. 113% of
+            the column puts its end at about 90%: behind the photos, never past them (R74).
+          */}
           <svg
             viewBox="0 0 600 300"
             fill="none"
             aria-hidden="true"
             focusable="false"
-            className="pointer-events-none absolute -left-[22%] top-[58%] hidden w-[130%] overflow-visible lg:block"
+            className="pointer-events-none absolute -left-[22%] top-[58%] hidden w-[113%] overflow-visible lg:block"
           >
             <path
               d="M6 250C90 250 110 120 210 120S330 200 420 150 560 40 596 40"
@@ -105,39 +110,82 @@ export function Hero({ mode }: { mode: WaitlistMode }) {
             />
             <circle cx="6" cy="250" r="3.5" className="fill-green-400" />
           </svg>
-          {/* Inset: 4:5 beside the text from 1024px, a 16:10 band under the form below it. */}
+          {/*
+            Three moments, in the lead's order: savings with your ikimina, Rwandan shares and bonds,
+            the concerts you love (Daniel, R74). The circle is the wide group photo, so it runs
+            across the top; the two below sit side by side. A 4:5 frame beside the text from
+            1024px, a square under the form below it. minmax(0, …) keeps each photo's own height
+            from stretching its row.
+          */}
           <div
             data-hero-photo=""
-            className="relative mx-auto aspect-[16/10] w-full overflow-hidden rounded-2xl bg-green-950 lg:aspect-[4/5] lg:max-w-[30rem]"
+            className="relative mx-auto grid aspect-square w-full max-w-[34rem] grid-cols-[minmax(0,1fr)_minmax(0,1fr)] grid-rows-[minmax(0,1.15fr)_minmax(0,1fr)] gap-2 lg:aspect-[4/5] lg:max-w-[30rem] lg:gap-3"
           >
-            {/*
-              Phones are asked for 75vw so a 3x screen takes the 960px file, not the 1440px one,
-              for a band two-fifths as tall as the photo (R70).
-            */}
-            <Picture
-              name="hero-park25"
-              alt={t('hero.photoAlt')}
-              sizes="(min-width: 1024px) 480px, (min-width: 640px) 90vw, 75vw"
-              priority
-              className="h-full w-full object-cover object-[50%_45%]"
-            />
-            {/* A soft fall into the hero's own green, so the photo belongs to the page. */}
-            <div
-              data-photo-scrim=""
-              aria-hidden="true"
-              className="absolute inset-0 bg-[linear-gradient(to_top,hsl(var(--green-950)/0.72),hsl(var(--green-950)/0)_48%)]"
-            />
-            <p
-              data-photo-caption=""
-              aria-hidden="true"
-              className="text-small absolute bottom-3 left-4 inline-flex items-center gap-1.5 font-medium text-white/90"
-            >
-              <MapPin size={14} weight="fill" aria-hidden="true" />
-              {t('hero.photoPlace')}
-            </p>
+            {MOMENTS.map(({ key, image, Icon, sizes, position }, i) => (
+              <figure
+                key={key}
+                data-moment={key}
+                className={`relative overflow-hidden rounded-2xl bg-green-950 ${i === 0 ? 'col-span-2' : ''}`}
+              >
+                <Picture
+                  name={image}
+                  alt={t(`hero.photos.${key}.alt`)}
+                  sizes={sizes}
+                  priority={i === 0}
+                  className={`absolute inset-0 h-full w-full object-cover ${position}`}
+                />
+                {/* A soft fall into the hero's own green: the photo belongs to the page, and its words read. */}
+                <div
+                  data-photo-scrim=""
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-[linear-gradient(to_top,hsl(var(--green-950)/0.8),hsl(var(--green-950)/0)_58%)]"
+                />
+                <figcaption
+                  data-photo-caption=""
+                  className="absolute inset-x-3 bottom-2.5 flex items-center gap-1.5 text-[13px] leading-tight font-medium text-white lg:inset-x-4 lg:bottom-3 lg:text-[14px]"
+                >
+                  <Icon size={15} weight="bold" aria-hidden="true" className="shrink-0" />
+                  {t(`hero.photos.${key}.caption`)}
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </div>
       </div>
     </Section>
   );
 }
+
+/**
+ * `sizes` is the width the photo is drawn at, not the tile's: object-cover scales a wide photo
+ * to the tile's height, so the concert is drawn about twice as wide as its tile.
+ */
+const MOMENTS: readonly {
+  key: 'circle' | 'invest' | 'events';
+  image: ImageName;
+  Icon: typeof UsersThree;
+  sizes: string;
+  position: string;
+}[] = [
+  {
+    key: 'circle',
+    image: 'hero-circle',
+    Icon: UsersThree,
+    sizes: '(min-width: 1024px) 480px, (min-width: 640px) 544px, 92vw',
+    position: 'object-[50%_12%]',
+  },
+  {
+    key: 'invest',
+    image: 'hero-invest',
+    Icon: TrendUp,
+    sizes: '(min-width: 1024px) 240px, (min-width: 640px) 270px, 46vw',
+    position: 'object-[50%_25%]',
+  },
+  {
+    key: 'events',
+    image: 'hero-events',
+    Icon: Ticket,
+    sizes: '(min-width: 1024px) 440px, (min-width: 640px) 400px, 84vw',
+    position: 'object-[52%_50%]',
+  },
+];
