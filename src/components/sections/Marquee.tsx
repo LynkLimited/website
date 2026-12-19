@@ -10,7 +10,7 @@ import {
   UsersThree,
 } from '@phosphor-icons/react/ssr';
 import { getTranslations } from 'next-intl/server';
-import { routing, type Locale } from '@/i18n/routing';
+import type { Locale } from '@/i18n/routing';
 import { formatChange, formatRwf } from '@/lib/format';
 import {
   examplePositions,
@@ -156,8 +156,8 @@ function Positions({ locale, example }: { locale: Locale; example: string }) {
 }
 
 /**
- * One band of phrases about Lynk, in the three languages, moving left (spec §19.13, R61): each
- * group opens with an icon and closes with a pattern tile, and the example positions follow
+ * One band of phrases about Lynk, in the page's language, moving left (spec §19.13, R61, R80):
+ * each phrase opens with its icon and closes with a pattern tile, and the example positions follow
  * "Invest". Screen readers hear the list once: the copies that make the loop are aria-hidden.
  */
 export function MarqueeView({
@@ -173,24 +173,16 @@ export function MarqueeView({
 }) {
   const items = groups.flatMap((group, g) => {
     const pattern = <PatternTile pattern={PATTERNS[g % PATTERNS.length]} />;
-    const phrases = group.phrases.map((item, i) => {
-      const last = i === group.phrases.length - 1;
-      return (
-        <li
-          key={item.text}
-          lang={item.lang === locale ? undefined : item.lang}
-          className="marquee-item"
-        >
-          {i === 0 && <GroupIcon group={group.key} />}
-          {item.text}
-          {!last && <span aria-hidden="true" className="marquee-dot" />}
-          {last && group.key !== 'invest' && pattern}
-        </li>
-      );
-    });
-    if (group.key !== 'invest') return phrases;
+    const phrase = (
+      <li key={group.key} className="marquee-item">
+        <GroupIcon group={group.key} />
+        {group.text}
+        {group.key !== 'invest' && pattern}
+      </li>
+    );
+    if (group.key !== 'invest') return [phrase];
     return [
-      ...phrases,
+      phrase,
       <li key="positions" className="marquee-item">
         <Positions locale={locale} example={copy.example} />
         {pattern}
@@ -218,19 +210,15 @@ export function MarqueeView({
   );
 }
 
-/** Reads the `marquee` phrases from all three catalogues: the band mixes the languages. */
+/** Reads the `marquee` phrases from the page's own catalogue only (R80). */
 export async function Marquee({ locale }: { locale: Locale }) {
-  const copy = Object.fromEntries(
-    await Promise.all(
-      routing.locales.map(async (l) => [l, (await getTranslations({ locale: l })).raw('marquee')]),
-    ),
-  ) as Record<Locale, MarqueeCopy>;
+  const copy = (await getTranslations({ locale })).raw('marquee') as MarqueeCopy;
   return (
     <MarqueeView
       locale={locale}
-      groups={marqueeGroups(locale, copy)}
-      copy={copy[locale]}
-      labels={{ pause: copy[locale].pause, play: copy[locale].play }}
+      groups={marqueeGroups(copy)}
+      copy={copy}
+      labels={{ pause: copy.pause, play: copy.play }}
     />
   );
 }
