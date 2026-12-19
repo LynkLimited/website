@@ -94,3 +94,20 @@ for (const path of ['/en/privacy/', '/fr/privacy/', '/rw/privacy/']) {
     expect(p).toBeGreaterThanOrEqual(16);
   });
 }
+
+// R79: the removal section names the mailbox Daniel gave, as a link.
+for (const [path, heading] of [
+  ['/en/privacy/', 'How to be removed'],
+  ['/fr/privacy/', 'Comment être retiré'],
+  ['/rw/privacy/', 'Uko wakurwa ku rutonde'],
+] as const) {
+  test(`${path} tells you how to be removed: email hello@lynkinvest.app`, async ({ page }) => {
+    await page.goto(path);
+    const section = page.locator('main article section').filter({
+      has: page.getByRole('heading', { level: 2, name: heading }),
+    });
+    const mail = section.getByRole('link', { name: 'hello@lynkinvest.app', exact: true });
+    await expect(mail).toHaveAttribute('href', 'mailto:hello@lynkinvest.app');
+    await expect(section).not.toContainText(/publish|publierons|Tuzatangaza/i);
+  });
+}

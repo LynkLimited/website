@@ -27,6 +27,14 @@ describe('message catalogues', () => {
     }
   });
 
+  it('the privacy notice says how to be removed: by email, linked (R79)', () => {
+    // Daniel: "yes update privacy page". The mailbox itself comes from site.ts as {email}.
+    for (const cat of [en, rw, fr]) {
+      expect(cat.privacy.removal).toMatch(/<link>\{email\}<\/link>/);
+      expect(cat.privacy.removal).not.toMatch(/publish|publierons|Tuzatangaza/i);
+    }
+  });
+
   it('en defines every namespace', () => {
     expect(Object.keys(en).sort()).toEqual(
       [

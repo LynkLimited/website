@@ -69,6 +69,7 @@ describe('footer columns', () => {
   });
 
   it('Company sends Join to the hero form and mails careers; contact has its own column (R78)', () => {
+    expect(site.careersEmail).toBe('careers@lynkinvest.app'); // Daniel (R79)
     const { heading, links } = column(render(), 'footer-company');
     expect(heading).toBe(en.footer.company);
     expect(links).toEqual([
