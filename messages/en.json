@@ -119,6 +119,7 @@
   "marquee": {
     "pause": "Pause the moving text",
     "play": "Play the moving text",
+    "example": "Example",
     "save": "Save together",
     "invest": "Invest together",
     "goOut": "Go out",

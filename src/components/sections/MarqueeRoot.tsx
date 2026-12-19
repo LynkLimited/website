@@ -36,11 +36,13 @@ export function MarqueeRoot({
         onClick={() => setState(paused ? 'playing' : 'paused')}
         className="marquee-toggle focus-ring"
       >
-        {paused ? (
-          <Play size={18} weight="fill" aria-hidden="true" />
-        ) : (
-          <Pause size={18} weight="fill" aria-hidden="true" />
-        )}
+        <span className="marquee-toggle-disc">
+          {paused ? (
+            <Play size={16} weight="fill" aria-hidden="true" />
+          ) : (
+            <Pause size={16} weight="fill" aria-hidden="true" />
+          )}
+        </span>
       </button>
       {children}
     </div>

@@ -40,14 +40,14 @@ test.describe('the marquee', () => {
     await page.waitForLoadState('networkidle');
   });
 
-  test('sits right after the hero, as two full-bleed bands', async ({ page }) => {
+  test('sits right after the hero, as one full-bleed band', async ({ page }) => {
     const after = await page.evaluate(
       () =>
         document.getElementById('top')!.nextElementSibling?.hasAttribute('data-marquee') ?? false,
     );
     expect(after).toBe(true);
     const bands = marquee(page).locator('[data-marquee-band]');
-    await expect(bands).toHaveCount(2);
+    await expect(bands).toHaveCount(1);
     const width = page.viewportSize()!.width;
     for (const band of await bands.all()) {
       const box = (await band.boundingBox())!;
@@ -56,15 +56,51 @@ test.describe('the marquee', () => {
     }
   });
 
-  test('moves the two bands in opposite directions', async ({ page }) => {
-    const [a, b] = await Promise.all([motion(tracks(page).nth(0)), motion(tracks(page).nth(1))]);
+  test('moves the band to the left', async ({ page }) => {
+    await expect(tracks(page)).toHaveCount(1);
+    const a = await motion(tracks(page).first());
     expect(a?.state).toBe('running');
-    expect(b?.state).toBe('running');
-    // Left: the offset falls over time. Right: it rises.
+    // Left: the offset falls over time.
     expect(a!.at2).toBeLessThan(a!.at1);
-    expect(b!.at2).toBeGreaterThan(b!.at1);
-    await expect(tracks(page).nth(0)).toHaveCSS('animation-direction', 'normal');
-    await expect(tracks(page).nth(1)).toHaveCSS('animation-direction', 'reverse');
+    await expect(tracks(page).first()).toHaveCSS('animation-direction', 'normal');
+  });
+
+  test('sets its words small: 16px on a phone, up to 20px on a wide screen', async ({ page }) => {
+    const size = await marquee(page)
+      .locator('li')
+      .first()
+      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    const width = page.viewportSize()!.width;
+    expect(size).toBeGreaterThanOrEqual(16);
+    expect(size).toBeLessThanOrEqual(width >= 1280 ? 20 : 17);
+  });
+
+  test('carries icons, pattern tiles and the example positions', async ({ page }) => {
+    const first = marquee(page).locator('ul:not([aria-hidden="true"])');
+    await expect(first.locator('[data-marquee-icon]')).toHaveCount(7);
+    await expect(first.locator('[data-marquee-pattern]')).toHaveCount(7);
+    const stocks = first.locator('li', { hasText: en.marquee.example });
+    await expect(stocks).toHaveCount(1);
+    for (const name of ['BK Group', 'MTN Rwanda', 'Bralirwa']) {
+      await expect(stocks).toContainText(name);
+    }
+    await expect(stocks.locator('[data-trend="down"]')).toHaveCount(1);
+  });
+
+  test('fades the words out before they reach the pause button', async ({ page }) => {
+    const m = await page.evaluate(() => {
+      const band = document.querySelector('[data-marquee-band]')!;
+      const fade = getComputedStyle(band, '::after');
+      const disc = document.querySelector('.marquee-toggle-disc')!.getBoundingClientRect();
+      return {
+        content: fade.content,
+        solid: parseFloat(fade.width) * 0.66,
+        fromRight: band.getBoundingClientRect().right - disc.left,
+      };
+    });
+    expect(m.content).not.toBe('none');
+    // The fade is fully solid wherever the disc is.
+    expect(m.solid).toBeGreaterThanOrEqual(m.fromRight);
   });
 
   test('moves with transform only, in a clipped band, so nothing shifts or scrolls', async ({
@@ -143,8 +179,8 @@ test.describe('the marquee', () => {
     page,
   }) => {
     const exposed = marquee(page).locator('ul:not([aria-hidden="true"])');
-    await expect(exposed).toHaveCount(2);
-    await expect(marquee(page).locator('ul[aria-hidden="true"]')).toHaveCount(4);
+    await expect(exposed).toHaveCount(1);
+    await expect(marquee(page).locator('ul[aria-hidden="true"]')).toHaveCount(2);
     const snapshot = await marquee(page).ariaSnapshot();
     for (const key of ['save', 'invest', 'goOut', 'builtIn', 'comingSoon']) {
       for (const l of ['en', 'rw', 'fr']) {
@@ -154,6 +190,7 @@ test.describe('the marquee', () => {
     }
     expect(snapshot.split('+250').length - 1).toBe(1);
     expect(snapshot.split('Ikimina').length - 1).toBe(1);
+    expect(snapshot.split(en.marquee.example).length - 1).toBe(1);
     await expect(
       exposed.locator(`li[lang="rw"]`, { hasText: catalogues.rw.marquee.save }),
     ).toHaveCount(1);
@@ -171,7 +208,7 @@ test.describe('the marquee', () => {
   });
 });
 
-test('under reduced motion the bands stand still and every phrase is in view', async ({
+test('under reduced motion the band stands still and everything is in view', async ({
   browser,
 }) => {
   for (const width of [390, 1440]) {
@@ -189,7 +226,8 @@ test('under reduced motion the bands stand still and every phrase is in view', a
     // Nothing to pause, so no button.
     await expect(toggle(page)).toBeHidden();
     const items = marquee(page).locator('ul:not([aria-hidden="true"]) li');
-    expect(await items.count()).toBe(17);
+    // 17 phrases and the example positions.
+    expect(await items.count()).toBe(18);
     for (const item of await items.all()) {
       const box = (await item.boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(0);
@@ -199,13 +237,13 @@ test('under reduced motion the bands stand still and every phrase is in view', a
   }
 });
 
-test('without JavaScript the bands still move and the button is not offered', async ({
+test('without JavaScript the band still moves and the button is not offered', async ({
   browser,
 }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto('http://localhost:4173/en/');
-  await expect(marquee(page).locator('[data-marquee-band]')).toHaveCount(2);
+  await expect(marquee(page).locator('[data-marquee-band]')).toHaveCount(1);
   await expect(tracks(page).first()).toHaveCSS('animation-name', 'marquee');
   await expect(toggle(page)).toBeHidden();
   await context.close();
@@ -227,7 +265,7 @@ for (const width of [320, 390, 1440, 2560]) {
       ),
     }));
     expect(m.scroll).toBeLessThanOrEqual(m.inner);
-    expect(m.tracks).toHaveLength(2);
+    expect(m.tracks).toHaveLength(1);
     for (const copies of m.tracks) {
       // Identical copies, and the track moves by one of them: the rest must cover the window,
       // or the band shows a gap before the loop restarts.

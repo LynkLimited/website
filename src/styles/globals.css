@@ -4,13 +4,15 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 /*
- * Accents beyond the green scale, for the marquee only (spec §19.13, R53): bare HSL channels like
- * the tokens in tokens.css (which stays the plan's verbatim copy). Both carry green-950 text at
- * well over 4.5:1 (tests/unit/marquee.test.tsx).
+ * Accents beyond the green scale, for the marquee only (spec §19.13, R53, R61): bare HSL channels
+ * like the tokens in tokens.css (which stays the plan's verbatim copy). Sun and sky carry
+ * green-950 text at well over 4.5:1; coral marks a fall on green-950, and fills a pattern tile
+ * (tests/unit/marquee.test.tsx).
  */
 :root {
   --sun: 45 100% 60%;
   --sky: 199 89% 64%;
+  --coral: 6 92% 71%;
 }
 
 @theme inline {
@@ -38,6 +40,7 @@
   --color-primary-ink: hsl(var(--primary-ink));
   --color-sun: hsl(var(--sun));
   --color-sky: hsl(var(--sky));
+  --color-coral: hsl(var(--coral));
 
   --font-sans: var(--font-satoshi), system-ui, sans-serif;
 }
@@ -353,24 +356,35 @@
 }
 
 /*
- * Marquee (spec §19.13, R53): two full-bleed bands moving opposite ways. CSS only, transform only.
- * Each track holds three identical copies and moves by one copy, so the loop is seamless whatever
+ * Marquee (spec §19.13, R53, R61): one full-bleed band moving left. CSS only, transform only.
+ * The track holds three identical copies and moves by one copy, so the loop is seamless whatever
  * the window width; the band clips the rest, so the page never scrolls sideways.
  */
 .marquee {
   position: relative;
   --focus-ring: hsl(var(--green-950));
+  /* The pause button's inset; the fade under it is sized from the same value. */
+  --marquee-inset: clamp(20px, 4vw, 48px);
 }
 .marquee-band {
+  position: relative;
   overflow-x: clip;
+}
+/* Phrases fade out before they reach the pause button, so none slides underneath it. */
+.marquee-band::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: calc(var(--marquee-inset) + 88px);
+  background: linear-gradient(to left, hsl(var(--sun)) 66%, hsl(var(--sun) / 0));
+  pointer-events: none;
 }
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee var(--marquee-duration, 48s) linear infinite;
-}
-[data-marquee-band='b'] .marquee-track {
-  --marquee-duration: 42s;
+  /* About 56px a second at 1440px; the copy is narrower on phones, so a little slower there. */
+  animation: marquee var(--marquee-duration, 72s) linear infinite;
 }
 .marquee-track[data-direction='right'] {
   animation-direction: reverse;
@@ -387,33 +401,115 @@
 .marquee-item {
   display: flex;
   align-items: center;
-  gap: 0.55em;
-  padding-inline-end: 0.55em;
-  padding-block: 0.5em;
+  gap: 0.6em;
+  padding-inline-end: 0.6em;
+  padding-block: 0.55em;
   white-space: nowrap;
-  font-size: clamp(1.375rem, calc(1.375rem + 14 * ((100vw - 360px) / 920)), 2.25rem);
-  font-weight: 500;
+  /* Smaller than before (Daniel, R61): 16px on phones to 20px from 1280px. */
+  font-size: clamp(1rem, calc(1rem + 4 * ((100vw - 360px) / 920)), 1.25rem);
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
-.marquee-link {
-  width: 0.5em;
-  height: 0.5em;
+/* Between one phrase and its translations. */
+.marquee-dot {
+  width: 0.3em;
+  height: 0.3em;
   flex-shrink: 0;
+  border-radius: 9999px;
+  background: currentColor;
 }
-/* Paused by the button; while a band is hovered; while keyboard focus is inside, unless the
-   visitor pressed play. The button sits over the bands but outside them, so pointing at it never
+.marquee-icon {
+  display: inline-flex;
+  width: 1.6em;
+  height: 1.6em;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: hsl(var(--green-950));
+  color: hsl(var(--sun));
+}
+.marquee-icon svg {
+  width: 0.95em;
+  height: 0.95em;
+}
+.marquee-pattern {
+  display: inline-flex;
+  width: 2.75em;
+  height: 1.4em;
+  flex-shrink: 0;
+  margin-inline-start: 0.4em;
+  border-radius: 9999px;
+  color: hsl(var(--green-950));
+}
+.marquee-pattern svg {
+  width: 100%;
+  height: 100%;
+}
+.marquee-pattern[data-marquee-pattern='dots'] {
+  background: hsl(var(--sky));
+}
+.marquee-pattern[data-marquee-pattern='zigzag'] {
+  background: hsl(var(--coral));
+}
+.marquee-pattern[data-marquee-pattern='smile'] {
+  background: hsl(var(--green-500));
+}
+.marquee-pattern[data-marquee-pattern='waves'] {
+  background: white;
+}
+/* The example positions: a green-950 pill, its "Example" tag in sun. */
+.marquee-stocks {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9em;
+  padding: 0.3em 0.85em 0.3em 0.3em;
+  border-radius: 9999px;
+  font-variant-numeric: tabular-nums;
+}
+.marquee-tag {
+  padding: 0.35em 0.65em;
+  border-radius: 9999px;
+  font-size: 0.75em;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.marquee-stock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-weight: 500;
+}
+.marquee-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  font-weight: 600;
+}
+.marquee-spark {
+  width: 1.4em;
+  height: 0.7em;
+  margin-inline-end: 0.15em;
+}
+.marquee-arrow {
+  width: 0.65em;
+  height: 0.65em;
+}
+/* Paused by the button; while the band is hovered; while keyboard focus is inside, unless the
+   visitor pressed play. The button sits over the band but outside it, so pointing at it never
    pauses the motion it controls. */
 .marquee[data-state='paused'] .marquee-track,
 .marquee[data-state='auto']:has(:focus-visible) .marquee-track,
 .marquee:has(.marquee-band:hover) .marquee-track {
   animation-play-state: paused;
 }
+/* A 44px target around a 34px disc: the band is slimmer now (R61). */
 .marquee-toggle {
   position: absolute;
   z-index: 1;
   top: 50%;
-  right: clamp(20px, 4vw, 48px);
+  right: calc(var(--marquee-inset) - 5px);
   translate: 0 -50%;
   display: inline-flex;
   width: 44px;
@@ -421,15 +517,23 @@
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
+  background: transparent;
+}
+.marquee-toggle-disc {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
   background: hsl(var(--green-950));
   color: white;
-  box-shadow: 0 0 0 3px hsl(var(--bg));
   transition: background-color 250ms ease-in-out;
 }
-.marquee-toggle:hover {
+.marquee-toggle:hover .marquee-toggle-disc {
   background: hsl(var(--green-800));
 }
-/* Reduced motion: still, and every phrase in view (the band wraps); nothing to pause. */
+/* Reduced motion: still, and everything in view (the band wraps); nothing to pause. */
 @media (prefers-reduced-motion: reduce) {
   .marquee-track {
     display: block;
@@ -440,15 +544,21 @@
     flex-wrap: wrap;
     justify-content: center;
     padding-block: 0.5rem;
-    padding-inline: clamp(20px, 4vw, 48px);
+    padding-inline: var(--marquee-inset);
   }
   .marquee-list[aria-hidden='true'],
-  .marquee-toggle {
+  .marquee-toggle,
+  .marquee-band::after {
     display: none;
   }
   .marquee-item {
     padding-block: 0.3em;
-    font-size: clamp(1.125rem, calc(1.125rem + 6 * ((100vw - 360px) / 920)), 1.5rem);
+  }
+  /* The positions pill wraps rather than run off a phone. */
+  .marquee-stocks {
+    flex-wrap: wrap;
+    row-gap: 0.4em;
+    border-radius: 1.1em;
   }
 }
 
