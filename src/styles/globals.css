@@ -237,12 +237,6 @@
     font-weight: 500;
     opacity: 1;
   }
-
-  /* Desktop only (Hero.tsx), and behind the right column, never behind the text. */
-  .dot-grid {
-    background: radial-gradient(hsl(var(--line) / 0.5) 1px, transparent 1px) 0 0 / 24px 24px;
-    mask-image: radial-gradient(ellipse 45% 60% at 76% 46%, #000 30%, transparent 75%);
-  }
 }
 
 /*
@@ -271,7 +265,7 @@
     stroke-dashoffset: 0;
   }
 }
-/* Pill, form and phone fade up 16px over 0.4s, 0.08s apart. The h1 and lead are never animated. */
+/* Kicker, form and photo fade up 16px over 0.4s, 0.08s apart. The h1 and lead are never animated. */
 @keyframes fade-up-16 {
   from {
     opacity: 0;
@@ -667,5 +661,61 @@ html[data-menu-open] {
   }
   .giant-wordmark[data-play] [data-logo-part='node'] {
     animation: logo-dot-in 560ms cubic-bezier(0.16, 1, 0.3, 1) 1180ms both;
+  }
+}
+
+/*
+ * The hero's surface (Daniel: "an image... and then a gradient"): green-900, lit from behind
+ * the photo by a soft green-700 glow, settling to green-950 at its foot. Background images only:
+ * the colour underneath stays green-900, so contrast is measured against the darkest light.
+ */
+.hero-surface {
+  background-image:
+    radial-gradient(55% 45% at 50% 88%, hsl(var(--green-700) / 0.5), transparent 70%),
+    linear-gradient(to bottom, transparent 55%, hsl(var(--green-950) / 0.55));
+}
+@media (min-width: 1024px) {
+  .hero-surface {
+    background-image:
+      radial-gradient(42% 62% at 80% 46%, hsl(var(--green-700) / 0.55), transparent 72%),
+      linear-gradient(to bottom, transparent 55%, hsl(var(--green-950) / 0.55));
+  }
+}
+
+/*
+ * The nav over a dark surface (B3): light ink on the green, a green-300 focus ring, and a green
+ * frost once the page moves. NavBar.tsx sets data-tone from the section under the bar. Outside
+ * the layers on purpose: unlayered rules beat the utilities (text-muted) they recolour.
+ */
+.site-nav[data-tone='dark'] {
+  --focus-ring: hsl(var(--green-300));
+}
+.site-nav[data-tone='dark'][data-scrolled='true'] {
+  background-color: hsl(var(--green-900) / 0.86);
+}
+.site-nav[data-tone='dark'] .nav-ink {
+  color: hsl(var(--green-50) / 0.8);
+}
+.site-nav[data-tone='dark'] .nav-ink:hover,
+.site-nav[data-tone='dark'] .nav-ink[aria-current='true'] {
+  color: hsl(0 0% 100%);
+}
+.site-nav[data-tone='dark'] .nav-ink:hover {
+  background-color: hsl(0 0% 100% / 0.08);
+}
+.site-nav[data-tone='dark'] .menu-icon > span {
+  background: hsl(var(--green-50));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-nav [data-logo-part] {
+    transition:
+      fill 300ms,
+      stroke 300ms;
+  }
+}
+/* Without JavaScript the bar never learns it has left the hero: give it the hero's own green. */
+@media (scripting: none) {
+  .site-nav[data-tone='dark'] {
+    background-color: hsl(var(--green-900));
   }
 }

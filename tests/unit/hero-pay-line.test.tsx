@@ -51,10 +51,12 @@ describe('the hero pay line', () => {
     expect(line).not.toContain('<svg');
   });
 
-  it('puts the Rwanda flag in the pill, before "Coming soon in Rwanda"', () => {
+  it('puts the Rwanda flag in the kicker, before "Coming soon in Rwanda", with no pill', () => {
     const out = render('en');
-    const pill = out.match(/<p[^>]*rounded-full[^>]*>[\s\S]*?<\/p>/)![0];
-    expect(pill).toContain('data-flag="rw"');
-    expect(pill.indexOf('data-flag="rw"')).toBeLessThan(pill.indexOf(en.hero.pill));
+    const kicker = out.match(/<p[^>]*data-intro="0"[^>]*>[\s\S]*?<\/p>/)![0];
+    expect(kicker).toContain('data-flag="rw"');
+    expect(kicker.indexOf('data-flag="rw"')).toBeLessThan(kicker.indexOf(en.hero.pill));
+    expect(kicker).not.toMatch(/rounded-full|border/);
+    expect(kicker).not.toContain('<a ');
   });
 });

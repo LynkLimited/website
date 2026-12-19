@@ -559,9 +559,9 @@ test.describe('the phone card', () => {
         border: s.borderTopColor,
       };
     });
-  // --green-700 (156 82% 27%) rings light sections. The dark tone's green-300 ring is covered by
-  // the footer tests (sections-d) and the WaitlistForm unit tests: no dark form is on the page.
-  const green700 = 'rgb(12, 125, 80)';
+  // The hero is dark (B3), so its form rings in --green-300 (156 60% 68%), 7.4:1 on green-900.
+  // Light sections' --green-700 ring is covered by the WaitlistForm unit tests.
+  const green300 = 'rgb(124, 222, 183)';
   // --danger: 4 74% 46%.
   const red = 'rgb(204, 42, 30)';
 
@@ -575,12 +575,12 @@ test.describe('the phone card', () => {
     // The border eases over 250ms, so wait for it to settle. It joins the ring.
     await expect
       .poll(ring)
-      .toEqual({ style: 'solid', width: '2px', color: green700, border: green700 });
+      .toEqual({ style: 'solid', width: '2px', color: green300, border: green300 });
     await phone(page).fill('688');
     await submit(page).click();
     await expect(phone(page)).toBeFocused();
-    // The ring keeps the brand focus colour (4.97:1 on bg); only the border says "invalid".
-    await expect.poll(ring).toEqual({ style: 'solid', width: '2px', color: green700, border: red });
+    // The ring keeps the focus colour; only the border says "invalid".
+    await expect.poll(ring).toEqual({ style: 'solid', width: '2px', color: green300, border: red });
   });
 
   test('a long number inserted in one event is never cut down to a valid one', async ({ page }) => {

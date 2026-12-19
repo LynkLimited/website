@@ -83,7 +83,7 @@ export function LanguageSwitch({ locale, label, suffix = '' }: Props) {
           setHash(safeHash(location.hash));
           setOpen((o) => !o);
         }}
-        className="focus-ring inline-flex h-11 items-center gap-1.5 rounded-lg px-3 text-ui font-medium text-muted transition-colors duration-250 ease-in-out hover:bg-ink/[.04] hover:text-ink"
+        className="nav-ink focus-ring inline-flex h-11 items-center gap-1.5 rounded-lg px-3 text-ui font-medium text-muted transition-colors duration-250 ease-in-out hover:bg-ink/[.04] hover:text-ink"
       >
         <Globe size={18} aria-hidden="true" />
         <span aria-hidden="true">{current.code}</span>

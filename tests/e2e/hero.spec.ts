@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const H1 = 'Save, invest and go out. Together, with the people you trust.';
 
@@ -16,7 +16,7 @@ test('the h1 is visible at domcontentloaded, never animated or split', async ({ 
   expect(await lead.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
 });
 
-test('hero intro animates only the pill, form and phone', async ({ page }) => {
+test('hero intro animates only the kicker, form and photo', async ({ page }) => {
   await page.goto('/en/');
   const kids = page.locator('#top .hero-intro > :not(h1):not(.hero-lead)');
   await expect(kids).toHaveCount(3);
@@ -171,7 +171,30 @@ test('each tone of the h1 sits on its own balanced line', async ({ page }) => {
   ]);
 });
 
-test('the lead is on the type scale, in body colour: 20px from 1280px, 18px at 360px', async ({
+/** The colour as painted over the hero's green: canvas resolves any CSS colour and its alpha. */
+const paintedContrast = (page: Page, selector: string) =>
+  page.evaluate((selector) => {
+    const el = document.querySelector(selector)!;
+    const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    const paint = (color: string) => {
+      c.fillStyle = color;
+      c.fillRect(0, 0, 1, 1);
+      return Array.from(c.getImageData(0, 0, 1, 1).data.slice(0, 3));
+    };
+    const bg = paint(getComputedStyle(document.getElementById('top')!).backgroundColor);
+    const fg = paint(getComputedStyle(el).color);
+    const lum = ([r, g, b]: number[]) => {
+      const f = (v: number) => {
+        const x = v / 255;
+        return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    const [hi, lo] = [lum(fg), lum(bg)].sort((a, b) => b - a);
+    return (hi + 0.05) / (lo + 0.05);
+  }, selector);
+
+test('the lead is on the type scale, soft white on the green: 20px from 1280px, 18px at 360px', async ({
   browser,
 }) => {
   for (const [width, size] of [
@@ -180,23 +203,34 @@ test('the lead is on the type scale, in body colour: 20px from 1280px, 18px at 3
   ] as const) {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await context.newPage();
-    await page.goto('/en/');
+    await page.goto('http://localhost:4173/en/');
     const lead = page.locator('#top .hero-lead');
     await expect(lead).toHaveCSS('font-size', size);
-    // --body (160 14% 22%), 10.5:1 on bg; the muted grey is the h1's second tone.
-    await expect(lead).toHaveCSS('color', 'rgb(48, 64, 59)');
+    expect(await paintedContrast(page, '#top .hero-lead')).toBeGreaterThanOrEqual(7);
     await context.close();
   }
 });
 
-test('the dot grid sits behind the right column on desktop and is off on phones', async ({
+test('the hero is the brand green, edge to edge, running under the nav (R58, Daniel)', async ({
   page,
-}, info) => {
+}) => {
   await page.goto('/en/');
-  const display = await page
-    .locator('#top .dot-grid')
-    .evaluate((el) => getComputedStyle(el).display);
-  expect(display).toBe(info.project.name === 'desktop' ? 'block' : 'none');
+  const box = await page.evaluate(() => {
+    const top = document.getElementById('top')!;
+    const r = top.getBoundingClientRect();
+    return {
+      bg: getComputedStyle(top).backgroundColor,
+      left: r.left,
+      width: r.width,
+      top: r.top,
+      vw: document.documentElement.clientWidth,
+    };
+  });
+  // green-900: hsl(156 64% 15%)
+  expect(box.bg).toBe('rgb(14, 63, 43)');
+  expect(box).toMatchObject({ left: 0, top: 0, width: box.vw });
+  expect(await paintedContrast(page, '#top h1 > span:first-child')).toBeGreaterThanOrEqual(7);
+  expect(await paintedContrast(page, '#top h1 > span:last-child')).toBeGreaterThanOrEqual(4.5);
 });
 
 test('the Join button is green-500 with green-950 text and at least 48px tall', async ({
@@ -264,7 +298,7 @@ test('the pay line shows the real MTN MoMo and Airtel Money marks, loaded and sa
   expect(await page.locator('#top svg:not([aria-hidden="true"])').count()).toBe(0);
 });
 
-test('the Rwanda flag sits in the hero pill and in the +250 chip, hidden from assistive tech', async ({
+test('the Rwanda flag sits in the kicker and in the +250 chip, hidden from assistive tech', async ({
   page,
 }) => {
   await page.goto('/en/');
@@ -285,45 +319,61 @@ test('the Rwanda flag sits in the hero pill and in the +250 chip, hidden from as
   await expect(chip).toHaveText('+250');
 });
 
-test('the phone mockup holds nothing focusable', async ({ page }) => {
+test("the kicker is plain text: no pill, no link (B's restraint)", async ({ page }) => {
   await page.goto('/en/');
-  const n = await page
-    .locator('#top [data-mockup]')
-    .evaluate((el) => el.querySelectorAll('a,button,input,[tabindex]:not([tabindex="-1"])').length);
-  expect(n).toBe(0);
-  await expect(page.locator('#top [data-mockup]')).toHaveCount(1);
+  const kicker = page.locator('#top p', { hasText: 'Coming soon in Rwanda' });
+  await expect(kicker).toHaveCount(1);
+  await expect(kicker.locator('a')).toHaveCount(0);
+  const look = await kicker.evaluate((el) => {
+    const c = getComputedStyle(el);
+    return { bg: c.backgroundColor, border: c.borderTopWidth };
+  });
+  expect(look).toEqual({ bg: 'rgba(0, 0, 0, 0)', border: '0px' });
+  expect(await paintedContrast(page, '#top [data-intro="0"]')).toBeGreaterThanOrEqual(4.5);
 });
 
-test('the pill link has a hit area of at least 44x44 at 390px', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  const page = await context.newPage();
+test('there is no phone mockup anywhere on the page (Daniel, R43)', async ({ page }) => {
   await page.goto('/en/');
-  await page.waitForTimeout(700);
-  const link = page.locator('#top a[href="#how-it-works"]');
-  await expect(link).toHaveText(/Learn more/);
-  const hit = await link.evaluate((el) => {
+  await expect(page.locator('[data-mockup], [data-phone-frame]')).toHaveCount(0);
+  await expect(page.getByText('Wallet balance')).toHaveCount(0);
+});
+
+test('the hero photo is a real picture: AVIF and WebP, sized so nothing shifts, loaded first', async ({
+  page,
+}, info) => {
+  await page.goto('/en/');
+  const picture = page.locator('#top picture');
+  await expect(picture).toHaveCount(1);
+  await expect(picture.locator('source[type="image/avif"]')).toHaveCount(1);
+  await expect(picture.locator('source[type="image/webp"]')).toHaveCount(1);
+  const img = picture.locator('img');
+  await expect(img).toHaveAttribute('width', /^\d+$/);
+  await expect(img).toHaveAttribute('height', /^\d+$/);
+  await expect(img).toHaveAttribute('loading', 'eager');
+  await expect(img).toHaveAttribute('fetchpriority', 'high');
+  await expect(img).toHaveAttribute('alt', /Kigali/);
+  await expect
+    .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
+    .toBeGreaterThan(0);
+  // Inset: 4:5 with a 16px radius from 640px, a 16:10 band on phones.
+  const frame = await page.locator('#top [data-hero-photo]').evaluate((el) => {
     const r = el.getBoundingClientRect();
-    const cx = r.x + r.width / 2;
-    const cy = r.y + r.height / 2;
-    const reaches = (x: number, y: number) => {
-      const t = document.elementFromPoint(x, y);
-      return !!t && (t === el || el.contains(t));
-    };
-    // Largest box around the centre that still lands on the link.
-    let left = 0;
-    let right = 0;
-    let up = 0;
-    let down = 0;
-    while (reaches(cx - left - 1, cy)) left++;
-    while (reaches(cx + right + 1, cy)) right++;
-    while (reaches(cx, cy - up - 1)) up++;
-    while (reaches(cx, cy + down + 1)) down++;
-    return { w: left + right + 1, h: up + down + 1 };
+    return { ratio: r.width / r.height, radius: getComputedStyle(el).borderTopLeftRadius };
   });
-  console.log(`pill hit area: ${hit.w}x${hit.h}`);
-  expect(hit.w).toBeGreaterThanOrEqual(44);
-  expect(hit.h).toBeGreaterThanOrEqual(44);
-  await context.close();
+  expect(frame.ratio).toBeCloseTo(info.project.name === 'desktop' ? 0.8 : 1.6, 1);
+  expect(frame.radius).toBe('16px');
+});
+
+test('a soft gradient lies over the photo, with its place named on it', async ({ page }) => {
+  await page.goto('/en/');
+  const photo = page.locator('#top [data-hero-photo]');
+  const scrim = await photo
+    .locator('[data-photo-scrim]')
+    .evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(scrim).toContain('linear-gradient');
+  const caption = photo.locator('[data-photo-caption]');
+  await expect(caption).toHaveText('Park25, Kigali');
+  await expect(caption).toHaveAttribute('aria-hidden', 'true');
 });
 
 for (const width of [1024, 1100, 1200, 1440]) {
@@ -342,31 +392,20 @@ for (const width of [1024, 1100, 1200, 1440]) {
 }
 
 for (const locale of ['en', 'fr', 'rw']) {
-  for (const width of [360, 390]) {
-    test(`mockup text stays inside its cards in ${locale} at ${width}px`, async ({ browser }) => {
+  for (const width of [320, 360, 390, 768]) {
+    test(`the hero fits, photo included, without sideways scroll in ${locale} at ${width}px`, async ({
+      browser,
+    }) => {
       const context = await browser.newContext({ viewport: { width, height: 844 } });
       const page = await context.newPage();
       await page.goto(`/${locale}/`);
-      await page.waitForTimeout(700);
-      const bad = await page.locator('#top [data-mockup]').evaluate((root) => {
-        const frame = root.getBoundingClientRect().right;
-        const out: string[] = [];
-        const cards = Array.from(root.firstElementChild!.children) as HTMLElement[];
-        for (const card of cards) {
-          const limit = Math.min(card.getBoundingClientRect().right, frame) + 1;
-          for (const el of Array.from(card.querySelectorAll('*'))) {
-            const r = el.getBoundingClientRect();
-            if (r.width > 0 && r.right > limit) out.push(`${el.textContent} ${r.right}>${limit}`);
-          }
-          const range = document.createRange();
-          range.selectNodeContents(card);
-          for (const r of Array.from(range.getClientRects())) {
-            if (r.width > 0 && r.right > limit) out.push(`text ${r.right}>${limit}`);
-          }
-        }
-        return out;
+      const out = await page.evaluate(() => {
+        const vw = document.documentElement.clientWidth;
+        return Array.from(document.querySelectorAll('#top *'))
+          .filter((el) => el.getBoundingClientRect().right > vw + 0.5)
+          .map((el) => el.tagName);
       });
-      expect(bad).toEqual([]);
+      expect(out).toEqual([]);
       await context.close();
     });
   }

@@ -25,11 +25,12 @@
     "titleMuted": "Ensemble, avec les personnes en qui vous avez confiance.",
     "lead": "Lynk relie vous, votre cercle et votre argent. Conçu à Kigali.",
     "pill": "Bientôt au Rwanda",
-    "pillLink": "En savoir plus",
     "payWith": "Payez avec",
     "payAnd": "et",
     "payMomo": "MTN MoMo",
-    "payAirtel": "Airtel Money"
+    "payAirtel": "Airtel Money",
+    "photoAlt": "Deux amis partagent un verre par une douce soirée au Park25, à Kigali.",
+    "photoPlace": "Park25, Kigali"
   },
   "bento": {
     "heading": "Une seule appli pour votre argent et vos projets."
@@ -165,19 +166,5 @@
   "terms": {
     "title": "Conditions",
     "stub": "Bientôt disponible avant le lancement"
-  },
-  "mockups": {
-    "example": "Exemple",
-    "home": {
-      "label": "Écran d'accueil de Lynk, avec des chiffres d'exemple",
-      "greeting": "Muraho, Aline",
-      "balanceLabel": "Solde du portefeuille",
-      "circleName": "La bande du week-end à Kigali",
-      "circleSaved": "épargnés sur",
-      "initials": "AU MK JN IR EC",
-      "eventLabel": "À venir",
-      "eventName": "Brunch du samedi à Nyamirambo",
-      "eventDate": "Sam., 10 h 30"
-    }
   }
 }

@@ -36,6 +36,14 @@ The footer's "Get the app" pill (spec §19.12) shows the Apple and Google Play g
 - Switch `appStores` off if the site launches before the app does.
 - Before swapping in the stores' official badges, follow Apple's and Google's badge guidelines.
 
+## Photographs
+
+Every photo is a **placeholder** until Lynk's own shoot (spec §5). Each was confirmed on its own page as "Free to use under the Unsplash License" (not Unsplash+). That licence allows commercial use and editing without attribution, but it does not promise model releases for the people shown, so none of them may front a paid campaign. The originals were checked as real JPEGs, then re-encoded with all metadata stripped (no camera, place or time). The manifest is `src/content/images.ts`; `node scripts/build-images.mjs` writes the AVIF (q55) and WebP (q72) files at 480, 960 and 1440 px into `public/images/`.
+
+| Name | What | Photographer | Page | Licence | Status |
+| --- | --- | --- | --- | --- | --- |
+| `hero-park25` | Two friends on a warm evening at Park25, Kigali; cropped to 4:5 | Gylain Omer | https://unsplash.com/photos/NUP7bq8yMwk | Unsplash License | placeholder |
+
 ## Drawn for this site
 
 - **Favicon and Apple touch icon** (`src/app/icon.svg`, `src/app/apple-icon.png`). The logo's dot-L-dot glyph in green-950 `#09251A` on a green-500 `#14B876` tile, without the ring, which can't survive 16 px (impeccable pass 1, P1-3). The 180 × 180 PNG is rendered from `icon.svg` by `node scripts/build-apple-icon.mjs`, with square corners because iOS rounds them itself. Re-run it after changing the favicon.

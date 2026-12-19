@@ -98,8 +98,9 @@ test.describe('desktop nav', () => {
     await page.evaluate(() => window.scrollTo(0, 20));
     await expect(header(page)).toHaveAttribute('data-scrolled', 'true');
     await expect(header(page)).toHaveCSS('backdrop-filter', 'blur(16px) saturate(1.4)');
-    // bg at 86%, and no line under it (R62: the page draws no horizontal lines).
-    await expect(header(page)).toHaveCSS('background-color', 'rgba(249, 251, 250, 0.86)');
+    // Still over the dark hero, so the frost is its green at 86% (the light frost past it is
+    // tested under B3), and no line under it (R62: the page draws no horizontal lines).
+    await expect(header(page)).toHaveCSS('background-color', 'rgba(14, 63, 43, 0.86)');
     await expect(header(page)).toHaveCSS('border-bottom-width', '0px');
   });
 
@@ -606,3 +607,106 @@ for (const [name, options] of [
     await context.close();
   });
 }
+
+/** A token's colour as the browser computes it, for comparing against painted styles. */
+const tokenColor = (page: Page, token: string, alpha = 1) =>
+  page.evaluate(
+    ([token, alpha]) => {
+      const probe = document.createElement('i');
+      probe.style.color = `hsl(var(${token}) / ${alpha})`;
+      document.body.append(probe);
+      const c = getComputedStyle(probe).color;
+      probe.remove();
+      return c;
+    },
+    [token, alpha] as const,
+  );
+
+/** The logo's word, which carries the bar's ink. */
+const word = (page: Page) => header(page).getByText('lynk', { exact: true });
+
+test.describe('over the dark hero the nav is light on green (B3)', () => {
+  test('light on the green at the top, frosted green inside the hero, the light bar past it', async ({
+    page,
+  }) => {
+    await page.goto('/en/');
+    await expect(header(page)).toHaveAttribute('data-tone', 'dark');
+    await expect(word(page)).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await page.evaluate(() => window.scrollTo(0, 200));
+    await expect(header(page)).toHaveAttribute('data-scrolled', 'true');
+    await expect(header(page)).toHaveAttribute('data-tone', 'dark');
+    await expect(header(page)).toHaveCSS(
+      'background-color',
+      await tokenColor(page, '--green-900', 0.86),
+    );
+    await page.evaluate(() =>
+      window.scrollTo(0, document.getElementById('top')!.offsetHeight + 40),
+    );
+    await expect(header(page)).toHaveAttribute('data-tone', 'light');
+    await expect(word(page)).toHaveCSS('color', await tokenColor(page, '--ink'));
+    await expect(header(page)).toHaveCSS('background-color', await tokenColor(page, '--bg', 0.86));
+  });
+
+  test('its focus ring is green-300 on the green, the usual ring past it', async ({ page }) => {
+    await page.goto('/en/');
+    const join = header(page).getByRole('link', { name: /Join/ });
+    await join.focus();
+    await expect(join).toHaveCSS('outline-color', await tokenColor(page, '--green-300'));
+  });
+
+  test('links read at 4.5:1 or more on the green (desktop)', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the links show from 1024px');
+    await page.goto('/en/');
+    const ratios = await header(page)
+      .locator('nav a')
+      .evaluateAll((links) => {
+        const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+        const paint = (color: string) => {
+          c.fillStyle = color;
+          c.fillRect(0, 0, 1, 1);
+          return Array.from(c.getImageData(0, 0, 1, 1).data.slice(0, 3));
+        };
+        const lum = ([r, g, b]: number[]) => {
+          const f = (v: number) => {
+            const x = v / 255;
+            return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+          };
+          return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+        };
+        const bg = lum(paint(getComputedStyle(document.getElementById('top')!).backgroundColor));
+        return links.map((a) => {
+          const fg = lum(paint(getComputedStyle(a).color));
+          return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+        });
+      });
+    expect(ratios.length).toBeGreaterThan(0);
+    for (const r of ratios) expect(r).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test('opening the menu from the top turns the bar light over the sheet (phone)', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'mobile', 'the menu button shows below 1024px');
+    await page.goto('/en/');
+    await expect(header(page)).toHaveAttribute('data-tone', 'dark');
+    await header(page).getByRole('button', { name: 'Menu' }).click();
+    await expect(header(page)).toHaveAttribute('data-tone', 'light');
+    await expect(word(page)).toHaveCSS('color', await tokenColor(page, '--ink'));
+  });
+
+  test('legal pages have no dark hero, so the bar is light there', async ({ page }) => {
+    await page.goto('/en/privacy/');
+    await expect(header(page)).toHaveAttribute('data-tone', 'light');
+  });
+});
+
+test('without JavaScript the bar over the hero is solid green, so it reads wherever it sits', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('http://localhost:4173/en/');
+  await expect(header(page)).toHaveAttribute('data-tone', 'dark');
+  await expect(header(page)).toHaveCSS('background-color', await tokenColor(page, '--green-900'));
+  await context.close();
+});
