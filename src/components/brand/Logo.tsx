@@ -21,16 +21,19 @@ export function LogoMark({
   return (
     // Same geometry as src/app/icon.svg (64-unit grid), cropped to the glyph.
     <svg viewBox="13 12.5 38.5 38" className={className} aria-hidden="true" focusable="false">
-      <circle cx="18" cy="17.5" r="5" className={p.dot} />
+      {/* Named parts for the motion (R65, globals.css): the line measures 1 (pathLength). */}
+      <circle data-logo-part="head" cx="18" cy="17.5" r="5" className={p.dot} />
       <path
+        data-logo-part="stroke"
         d="M18 31v8a6.5 6.5 0 0 0 6.5 6.5H33"
+        pathLength={1}
         fill="none"
         strokeWidth="7.5"
         strokeLinecap="round"
         strokeLinejoin="round"
         className={p.stroke}
       />
-      <circle cx="46.5" cy="45.5" r="5" className={p.dot} />
+      <circle data-logo-part="node" cx="46.5" cy="45.5" r="5" className={p.dot} />
     </svg>
   );
 }

@@ -266,12 +266,14 @@ test.describe('footer', () => {
     }
   });
 
-  for (const width of [390, 1440]) {
+  for (const width of [320, 390, 1440]) {
     test(`socials and languages each sit in one row at ${width}px`, async ({ browser }) => {
       const context = await browser.newContext({ viewport: { width, height: 900 } });
       const page = await context.newPage();
       await page.goto('http://localhost:4173/en/');
-      for (const id of ['footer-follow', 'footer-language']) {
+      // At 320px three flags and names wrap, by design; the four icons never do.
+      const rows = width < 360 ? ['footer-follow'] : ['footer-follow', 'footer-language'];
+      for (const id of rows) {
         const tops = await footer(page)
           .locator(`ul[aria-labelledby="${id}"] a`)
           .evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().top)));
@@ -302,6 +304,49 @@ test.describe('footer', () => {
 });
 
 test.describe('the giant wordmark', () => {
+  const giantState = (page: Page) =>
+    page.evaluate(() => {
+      const part = (name: string) =>
+        document.querySelector(`[data-giant-wordmark] [data-logo-part="${name}"]`)!;
+      const scale = (el: Element) => {
+        const v = getComputedStyle(el).scale;
+        return v === 'none' ? 1 : parseFloat(v);
+      };
+      const stroke = getComputedStyle(part('stroke'));
+      // Computed as "calc(1.002px)" while a var() feeds it: read the number, clamp to 0..1.
+      const offset = Number(stroke.strokeDashoffset.match(/-?[\d.]+/)![0]);
+      const drawn =
+        stroke.strokeDasharray === 'none'
+          ? 1
+          : Math.round(Math.min(1, Math.max(0, 1 - offset)) * 100) / 100;
+      return { drawn, head: scale(part('head')), node: scale(part('node')) };
+    });
+
+  test('plays once in view (R65): the first dot, the line, then the last dot', async ({ page }) => {
+    await page.goto('/en/');
+    await page.waitForLoadState('networkidle');
+    const giant = footer(page).locator('[data-giant-wordmark]');
+    await expect(giant).not.toHaveAttribute('data-play', /.*/);
+    expect(await giantState(page)).toEqual({ drawn: 0, head: 0, node: 0 });
+    await giant.scrollIntoViewIfNeeded();
+    await expect(giant).toHaveAttribute('data-play', '');
+    await expect
+      .poll(() => giantState(page), { timeout: 4000 })
+      .toEqual({
+        drawn: 1,
+        head: 1,
+        node: 1,
+      });
+  });
+
+  test('is whole without the play under reduced motion', async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await page.goto('http://localhost:4173/en/');
+    expect(await giantState(page)).toEqual({ drawn: 1, head: 1, node: 1 });
+    await context.close();
+  });
+
   for (const width of [390, 1440]) {
     test(`shows the whole mark, never clipped by its fade, at ${width}px`, async ({ browser }) => {
       const context = await browser.newContext({ viewport: { width, height: 900 } });
@@ -314,9 +359,20 @@ test.describe('the giant wordmark', () => {
         const parts = Array.from(lockup.querySelectorAll('svg circle, svg path, span')).map((el) =>
           el.getBoundingClientRect(),
         );
+        // The "y" hangs below its line box: measure its ink from the baseline (R65, Daniel).
+        const word = lockup.querySelector('span')!;
+        const probe = document.createElement('span');
+        probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+        word.appendChild(probe);
+        const baseline = probe.getBoundingClientRect().top;
+        probe.remove();
+        const ctx = document.createElement('canvas').getContext('2d')!;
+        const style = getComputedStyle(word);
+        ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        const ink = baseline + ctx.measureText('y').actualBoundingBoxDescent;
         return {
           top: Math.min(...parts.map((r) => r.top)) - box.top,
-          bottom: box.bottom - Math.max(...parts.map((r) => r.bottom)),
+          bottom: box.bottom - Math.max(ink, ...parts.map((r) => r.bottom)),
         };
       });
       // The mask covers the lockup's box: every part of the mark must sit inside it.
