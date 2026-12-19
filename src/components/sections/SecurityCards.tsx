@@ -28,12 +28,10 @@ export function SecurityCards({ items, flags }: { items: SecurityItem[]; flags: 
       {shown.map(({ key, title, body }) => {
         const Icon = ICONS[key];
         return (
-          // Each card's icon turns into place as the card comes into view, like a lock (R83).
-          <li key={key} data-motion="">
+          <li key={key}>
             <article className="flex h-full flex-col rounded-2xl bg-green-950 p-6 sm:p-8">
               <span
                 aria-hidden="true"
-                data-m="lock"
                 className="grid size-14 place-items-center rounded-full bg-green-500 text-green-950 lg:order-last lg:mt-auto"
               >
                 <Icon size={28} weight="bold" />
