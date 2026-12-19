@@ -19,13 +19,22 @@ export function Hero({ mode }: { mode: WaitlistMode }) {
     <Section
       id="top"
       labelledBy="top-title"
-      className="relative !pt-[calc(var(--nav-h)+16px)] !pb-12 lg:!pt-[calc(var(--nav-h)+48px)] lg:!pb-24"
+      className="relative !pt-[calc(var(--nav-h)+16px)] !pb-12 lg:!pt-[calc(var(--nav-h)+48px)] lg:!pb-24 lg:[@media(max-height:800px)]:!pt-[calc(var(--nav-h)+24px)]"
     >
+      {/*
+        Short desktop screens (1024x768, 1280x800) give up 24px above the pill rather than the gaps
+        between the promise and the form, so the French sign-up button stays in the first screen.
+      */}
+      {/* Desktop only: on phones the dots would sit behind the headline and the lead. */}
       <div
         aria-hidden="true"
-        className="dot-grid pointer-events-none absolute inset-0 -z-10 opacity-70"
+        className="dot-grid pointer-events-none absolute inset-0 -z-10 hidden lg:block"
       />
-      <div className="hero-intro grid gap-x-12 gap-y-4 lg:grid-cols-2 lg:grid-rows-[auto_auto_auto_1fr] lg:items-start">
+      {/*
+        Two groups, not four equal items: the promise (pill, h1, lead) sits tight, with more air
+        before the action (the form).
+      */}
+      <div className="hero-intro grid gap-x-12 gap-y-0 lg:grid-cols-2 lg:grid-rows-[auto_auto_auto_1fr] lg:items-start">
         <div data-intro="0" className="lg:col-start-1">
           <Pill href="#how-it-works" linkLabel={t('hero.pillLink')} icon={<FlagRW size={20} />}>
             {t('hero.pill')}
@@ -36,12 +45,12 @@ export function Hero({ mode }: { mode: WaitlistMode }) {
           id="top-title"
           lead={t('hero.title')}
           rest={t('hero.titleMuted')}
-          className="lg:col-start-1"
+          className="mt-6 lg:col-start-1"
         />
-        <p className="hero-lead text-body max-w-[34rem] text-muted lg:col-start-1">
+        <p className="hero-lead text-lead mt-5 max-w-[34rem] text-body lg:col-start-1">
           {t('hero.lead')}
         </p>
-        <div data-intro="1" className="flex flex-col gap-3 lg:col-start-1">
+        <div data-intro="1" className="mt-8 flex flex-col gap-3 lg:col-start-1 lg:mt-10">
           <WaitlistForm source="hero" mode={mode} />
           {/*
             The official marks, used pending written permission (spec §17, docs/assets.md).
@@ -77,7 +86,7 @@ export function Hero({ mode }: { mode: WaitlistMode }) {
         </div>
         <div
           data-intro="2"
-          className="relative mt-6 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:mt-0 lg:self-center"
+          className="relative mt-10 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:mt-0 lg:self-center"
         >
           <RouteLine className="absolute inset-x-0 top-1/3 -z-10 h-auto w-full" />
           <div className="mx-auto w-[70%] max-w-[340px]">

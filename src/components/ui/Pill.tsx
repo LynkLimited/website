@@ -24,12 +24,20 @@ export function Pill({
       {href && linkLabel ? (
         <>
           <span aria-hidden="true" className="h-4 w-px bg-line" />
+          {/*
+            A capsule inside the pill: the focus ring follows its rounding, the negative margins keep
+            the layout, and the ::after makes the hit area 48px tall.
+          */}
           <a
             href={href}
-            className="relative inline-flex items-center gap-1 font-medium text-ink after:absolute after:-inset-x-3 after:-inset-y-3.5 after:content-[''] focus-ring"
+            className="group relative -mx-2 -my-1 inline-flex items-center gap-1 rounded-full px-2 py-1 font-medium text-ink transition-colors duration-250 ease-in-out hover:text-green-700 after:absolute after:-inset-x-1 after:-inset-y-2.5 after:content-[''] focus-ring"
           >
             {linkLabel}
-            <ArrowRight aria-hidden="true" size={14} />
+            <ArrowRight
+              aria-hidden="true"
+              size={14}
+              className="transition-transform duration-250 ease-in-out group-hover:translate-x-0.5 motion-reduce:transition-none"
+            />
           </a>
         </>
       ) : null}

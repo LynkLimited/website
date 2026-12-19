@@ -115,6 +115,90 @@ for (const locale of ['en', 'fr', 'rw']) {
   });
 }
 
+// French runs about 46% longer than English; its sign-up button must still be in the first screen.
+for (const { width, height } of [
+  { width: 1024, height: 768 },
+  { width: 1280, height: 800 },
+  { width: 360, height: 740 },
+]) {
+  test(`the French submit button sits above the fold at ${width}x${height}`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ viewport: { width, height } });
+    const page = await context.newPage();
+    await page.goto('/fr/');
+    await page.waitForTimeout(700); // let the fade-up settle so the box is final
+    const box = (await page.locator('#waitlist-hero button[type="submit"]').boundingBox())!;
+    console.log(`fr submit bottom at ${width}x${height}: ${box.y + box.height}`);
+    expect(box.y + box.height).toBeLessThanOrEqual(height);
+    await context.close();
+  });
+}
+
+// Only short desktop screens trade the air above the pill for the fold; tall ones keep 48px.
+for (const { width, height, extra } of [
+  { width: 1024, height: 768, extra: 24 },
+  { width: 1280, height: 800, extra: 24 },
+  { width: 1440, height: 900, extra: 48 },
+  { width: 1920, height: 1080, extra: 48 },
+]) {
+  test(`the hero's top padding is the nav plus ${extra}px at ${width}x${height}`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ viewport: { width, height } });
+    const page = await context.newPage();
+    await page.goto('/en/');
+    // Section puts its className on the rail inside the <section>.
+    const rail = page.locator('#top > .rail');
+    const pad = await rail.evaluate((el) => parseFloat(getComputedStyle(el).paddingTop));
+    expect(pad).toBe(64 + extra);
+    await context.close();
+  });
+}
+
+test('each tone of the h1 sits on its own balanced line', async ({ page }) => {
+  await page.goto('/en/');
+  const h1 = page.getByRole('heading', { level: 1 });
+  const tones = await h1.evaluate((el) =>
+    Array.from(el.children).map((c) => ({
+      display: getComputedStyle(c).display,
+      wrap: getComputedStyle(c).getPropertyValue('text-wrap-style'),
+    })),
+  );
+  expect(tones).toEqual([
+    { display: 'block', wrap: 'balance' },
+    { display: 'block', wrap: 'balance' },
+  ]);
+});
+
+test('the lead is on the type scale, in body colour: 20px from 1280px, 18px at 360px', async ({
+  browser,
+}) => {
+  for (const [width, size] of [
+    [1440, '20px'],
+    [360, '18px'],
+  ] as const) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    await page.goto('/en/');
+    const lead = page.locator('#top .hero-lead');
+    await expect(lead).toHaveCSS('font-size', size);
+    // --body (160 14% 22%), 10.5:1 on bg; the muted grey is the h1's second tone.
+    await expect(lead).toHaveCSS('color', 'rgb(48, 64, 59)');
+    await context.close();
+  }
+});
+
+test('the dot grid sits behind the right column on desktop and is off on phones', async ({
+  page,
+}, info) => {
+  await page.goto('/en/');
+  const display = await page
+    .locator('#top .dot-grid')
+    .evaluate((el) => getComputedStyle(el).display);
+  expect(display).toBe(info.project.name === 'desktop' ? 'block' : 'none');
+});
+
 test('the Join button is green-500 with green-950 text and at least 48px tall', async ({
   page,
 }) => {

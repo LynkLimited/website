@@ -1,19 +1,31 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react';
 
-type Common = { variant?: 'primary' | 'secondary'; size?: 'lg' | 'md'; tone?: 'light' | 'dark' };
+type Common = {
+  variant?: 'primary' | 'secondary';
+  size?: 'lg' | 'md' | 'sm';
+  tone?: 'light' | 'dark';
+};
 type AsLink = Common & { href: string } & AnchorHTMLAttributes<HTMLAnchorElement>;
 type AsButton = Common & { href?: undefined } & ButtonHTMLAttributes<HTMLButtonElement>;
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-lg px-5 font-medium transition-[background-color,transform] duration-250 ease-in-out active:scale-[.98] focus-ring';
+  'inline-flex items-center justify-center gap-2 rounded-lg text-center font-medium transition-[background-color,opacity,transform] duration-250 ease-in-out active:scale-[.99] disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress focus-ring';
 const variants = {
   primary: 'bg-green-500 text-green-950 hover:bg-green-600',
   secondary: {
-    light: 'border border-ink text-ink',
-    dark: 'border border-white text-white',
+    light: 'border border-ink text-ink hover:bg-ink/[.04]',
+    dark: 'border border-white text-white hover:bg-white/10',
   },
 };
-const sizes = { lg: 'h-12', md: 'h-11 lg:h-10' };
+/**
+ * Each size owns its padding. Heights are minimums, so a long label (French) can wrap.
+ * `sm` is 36px to look at and 44px to hit: its ::after reaches 4px above and below.
+ */
+const sizes = {
+  lg: 'min-h-12 px-5 py-3',
+  md: 'min-h-11 px-5 py-2.5',
+  sm: "relative h-9 px-4 text-ui after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']",
+};
 
 export function Button(props: AsLink | AsButton) {
   const { variant = 'primary', size = 'lg', tone = 'light', className = '' } = props;
