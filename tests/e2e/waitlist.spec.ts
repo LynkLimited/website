@@ -161,6 +161,63 @@ test('a network timeout gives the same retry state', async ({ page }) => {
   await expect(phone(page)).toHaveValue('788 123 456');
 });
 
+test('while joining, the button shows the Lynk loader drawing forward and back (R68)', async ({
+  page,
+}) => {
+  let release = () => {};
+  const held = new Promise<void>((r) => (release = r));
+  await mockEndpoint(page, async (route) => {
+    await held;
+    await route.fulfill({ status: 201, headers: cors, json: { status: 'joined' } });
+  });
+  await open(page);
+  await fillValid(page);
+  await submit(page).click();
+  const loader = submit(page).locator('[data-logo-loader]');
+  await expect(loader).toBeVisible();
+  await expect(loader).toHaveAttribute('aria-hidden', 'true');
+  // The animation runs on the mark itself, so the line and the last dot share one number.
+  const motion = await loader.evaluate((el) => {
+    const c = getComputedStyle(el);
+    return {
+      name: c.animationName,
+      count: c.animationIterationCount,
+      direction: c.animationDirection,
+    };
+  });
+  expect(motion).toEqual({ name: 'logo-draw', count: 'infinite', direction: 'alternate' });
+  // Busy, not unavailable: the button stays solid while it can't be pressed twice.
+  await expect(submit(page)).toHaveAttribute('aria-busy', 'true');
+  await expect(submit(page)).toBeDisabled();
+  await expect.poll(() => submit(page).evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  release();
+  await expect(loader).toHaveCount(0);
+});
+
+test('under reduced motion the loader is the whole mark, still', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  let release = () => {};
+  const held = new Promise<void>((r) => (release = r));
+  await page.route(ENDPOINT, async (route) => {
+    if (route.request().method() === 'OPTIONS') {
+      return route.fulfill({ status: 204, headers: cors });
+    }
+    await held;
+    await route.fulfill({ status: 201, headers: cors, json: { status: 'joined' } });
+  });
+  await page.goto('http://localhost:4173/en/');
+  await expect(page.locator('#waitlist-hero[data-ready]')).toBeAttached();
+  await fillValid(page);
+  await submit(page).click();
+  const stroke = submit(page).locator('[data-logo-loader] [data-logo-part="stroke"]');
+  await expect(stroke).toBeVisible();
+  expect(await stroke.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+  expect(await stroke.evaluate((el) => getComputedStyle(el).strokeDasharray)).toBe('none');
+  release();
+  await context.close();
+});
+
 test('double-clicking submit sends one request and disables the button while joining', async ({
   page,
 }) => {

@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { FlagRW } from '@/components/brand/FlagRW';
+import { LogoLoader } from '@/components/brand/LogoLoader';
 import { Button } from '@/components/ui/Button';
 import type { Locale } from '@/i18n/routing';
 import { track } from '@/lib/analytics';
@@ -317,8 +318,23 @@ export function WaitlistForm({
             </p>
           )}
         </div>
-        <Button type="submit" tone={tone} disabled={phase === 'submitting'} className="w-full">
-          {phase === 'submitting' ? t('joining') : phase === 'idle' ? t('submit') : t('retry')}
+        <Button
+          type="submit"
+          tone={tone}
+          disabled={phase === 'submitting'}
+          aria-busy={phase === 'submitting' || undefined}
+          className="w-full"
+        >
+          {phase === 'submitting' ? (
+            <span className="inline-flex items-center gap-2.5">
+              <LogoLoader />
+              {t('joining')}
+            </span>
+          ) : phase === 'idle' ? (
+            t('submit')
+          ) : (
+            t('retry')
+          )}
         </Button>
         <div
           role="status"

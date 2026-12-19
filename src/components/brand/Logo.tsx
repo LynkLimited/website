@@ -5,6 +5,8 @@ const palette = {
   onDark: { dot: 'fill-green-400', stroke: 'stroke-green-400', word: 'text-white' },
   // The footer's giant lockup, set into green-950 under a fade.
   onDarkDisplay: { dot: 'fill-green-400', stroke: 'stroke-green-400', word: 'text-white' },
+  // The loader, inside a button or a line of text: it takes that text's colour.
+  current: { dot: 'fill-current', stroke: 'stroke-current', word: '' },
 };
 
 export type LogoVariant = keyof typeof palette;

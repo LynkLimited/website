@@ -9,7 +9,7 @@ type AsLink = Common & { href: string } & AnchorHTMLAttributes<HTMLAnchorElement
 type AsButton = Common & { href?: undefined } & ButtonHTMLAttributes<HTMLButtonElement>;
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-lg text-center font-medium transition-[background-color,opacity,transform] duration-250 ease-in-out active:scale-[.99] disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress focus-ring';
+  'inline-flex items-center justify-center gap-2 rounded-lg text-center font-medium transition-[background-color,opacity,transform] duration-250 ease-in-out active:scale-[.99] disabled:pointer-events-none disabled:not-aria-busy:opacity-50 aria-busy:cursor-progress focus-ring';
 const variants = {
   primary: 'bg-green-500 text-green-950 hover:bg-green-600',
   secondary: {

@@ -82,7 +82,7 @@ it('gives the secondary button a hover in both tones, and every button disabled 
   expect(base).toEqual(
     expect.arrayContaining([
       'disabled:pointer-events-none',
-      'disabled:opacity-50',
+      'disabled:not-aria-busy:opacity-50',
       'aria-busy:cursor-progress',
       'active:scale-[.99]',
     ]),
