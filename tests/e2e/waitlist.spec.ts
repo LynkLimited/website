@@ -393,6 +393,26 @@ test.describe('the phone card', () => {
     expect(requests[0].phone).toBe('+250788123456');
   });
 
+  test('pasting a number wrapped in invisible format characters, as iPhone Contacts copies it, still joins', async ({
+    page,
+    context,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'clipboard permissions are Chromium-only');
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const requests = await mockEndpoint(page);
+    await open(page);
+    await page.evaluate(() => navigator.clipboard.writeText('\u202D+250788123456\u202C'));
+    await phone(page).click();
+    await page.keyboard.press('ControlOrMeta+V');
+    // Exactly the grouped digits: no U+202D or U+202C left in the field.
+    await expect(phone(page)).toHaveValue('788 123 456');
+    await consent(page).check();
+    await submit(page).click();
+    await expect(page.getByText(en.waitlist.success)).toBeVisible();
+    expect(requests[0].phone).toBe('+250788123456');
+  });
+
   test('typing 07881234567 stays exactly as typed and submits as invalid', async ({ page }) => {
     await open(page);
     await phone(page).fill('07881234567');
