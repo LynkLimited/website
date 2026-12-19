@@ -42,7 +42,7 @@
   --color-sky: hsl(var(--sky));
   --color-coral: hsl(var(--coral));
 
-  --font-sans: var(--font-satoshi), system-ui, sans-serif;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
 }
 
 /*
@@ -52,21 +52,33 @@
  * Values from impeccable pass 1 (spec §19 addendum 10), which replace §5's table.
  */
 @utility text-hero {
-  /* 40→64px, line height 1.06, tracking -0.025em */
-  font-size: clamp(2.5rem, calc(2.5rem + 24 * ((100vw - 360px) / 920)), 4rem);
-  line-height: 1.06;
-  letter-spacing: -0.025em;
-  /* French runs about 46% longer (89 characters against 61): 36→56px */
+  /*
+   * The lab's version D (R58, B3): Archivo 700 at 82% width, a sign-painter's condensed
+   * grotesque. 44→80px, line height 1.0, tracking -0.015em.
+   */
+  font-size: clamp(2.75rem, calc(2.75rem + 36 * ((100vw - 360px) / 920)), 5rem);
+  font-weight: 700;
+  font-stretch: 82%;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  /*
+   * French runs about 46% longer: 36→62px (the lab had 38→64). "Épargnez, investissez" is 8.53em,
+   * so it stays on one line in the hero's column at every width: four lines, and the Join
+   * button in the first screen at 360x740 and 1024x768 (R75).
+   */
   &:lang(fr) {
-    font-size: clamp(2.25rem, calc(2.25rem + 20 * ((100vw - 360px) / 920)), 3.5rem);
+    font-size: clamp(2.25rem, calc(2.25rem + 26 * ((100vw - 360px) / 920)), 3.875rem);
+    line-height: 1.04;
   }
 }
 
 @utility text-section {
-  /* 32→48px, line height 1.12, tracking -0.02em */
+  /* 32→48px, Archivo 700 at 82% like the h1; line height 1.08, tracking -0.01em */
   font-size: clamp(2rem, calc(2rem + 16 * ((100vw - 360px) / 920)), 3rem);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  font-stretch: 82%;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
 }
 
 @utility text-card {
@@ -77,9 +89,10 @@
 }
 
 @utility text-lead {
-  /* 18→20px: the hero's one sentence about what Lynk is */
+  /* 18→20px: the hero's sentences about what Lynk is. Archivo's wide body wants air: 1.55. */
   font-size: clamp(1.125rem, calc(1.125rem + 2 * ((100vw - 360px) / 920)), 1.25rem);
-  line-height: 1.5;
+  line-height: 1.55;
+  letter-spacing: 0.005em;
 }
 
 @utility text-body-fluid {
@@ -114,6 +127,11 @@
   p,
   li {
     text-wrap: pretty;
+  }
+  /* Tailwind v4 leaves buttons on the arrow cursor; ours point, as links do (Daniel). */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
   }
 }
 
@@ -228,14 +246,25 @@
       0 12px 28px -16px hsl(var(--ink) / 0.18);
     transition: border-color 250ms ease-in-out;
   }
+  /*
+   * Accrue-style numerals (Daniel): Archivo 800 at 70% width, tabular, 34→46px. Narrow enough
+   * that the whole example number fits at 320px in every language.
+   */
   .phone-input {
-    font-size: clamp(28px, 7vw, 40px);
-    letter-spacing: -0.02em;
+    font-size: clamp(34px, 9.5vw, 46px);
+    font-weight: 800;
+    font-stretch: 70%;
+    letter-spacing: 0.005em;
   }
-  /* Lighter weight than a typed number, so the example never reads as filled in. */
+  /* Lighter than a typed number, so the example never reads as filled in. */
   .phone-input::placeholder {
-    font-weight: 500;
+    font-weight: 650;
     opacity: 1;
+  }
+  .phone-prefix {
+    font-weight: 800;
+    font-stretch: 70%;
+    font-size: 18px;
   }
 }
 
@@ -545,8 +574,8 @@
   width: max-content;
   align-items: center;
   gap: 0.16em;
-  /* The lockup is 3.0em wide (smile mark, R60): 33cqi fills 99% of the rail. */
-  font-size: 33cqi;
+  /* The lockup is 3.08em wide in Archivo (smile mark, R60; B3): 32cqi fills 98.4% of the rail. */
+  font-size: 32cqi;
   white-space: nowrap;
   /* The mask covers this box only, so the whole mark must sit inside it: room above for the
      lifted head dot (R63), and below for the ink of the "y", which hangs about 0.064em under

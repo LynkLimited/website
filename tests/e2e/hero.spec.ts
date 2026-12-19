@@ -554,3 +554,16 @@ for (const width of [1024, 1280, 1440]) {
     await context.close();
   });
 }
+
+test('every button shows the pointer cursor, as a link does (Daniel)', async ({ page }) => {
+  await page.goto('/en/');
+  const join = page.locator('#waitlist-hero button[type="submit"]');
+  await expect(join).toHaveCSS('cursor', 'pointer');
+  // Tailwind v4 leaves buttons on the arrow; none of ours may be.
+  const arrows = await page.evaluate(() =>
+    [...document.querySelectorAll('button:not(:disabled)')]
+      .filter((b) => getComputedStyle(b).cursor !== 'pointer')
+      .map((b) => b.outerHTML.slice(0, 80)),
+  );
+  expect(arrows).toEqual([]);
+});

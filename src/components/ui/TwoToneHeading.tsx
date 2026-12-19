@@ -26,7 +26,7 @@ export function TwoToneHeading({
   const restTone = tone === 'dark' ? 'text-green-50/65' : 'text-muted';
   // Section headings stop at 17em (816px at 48px) rather than running the full rail.
   const measure = Tag === 'h2' ? 'max-w-[17em]' : '';
-  const classes = [size, leadTone, measure, 'font-medium', className].filter(Boolean).join(' ');
+  const classes = [size, leadTone, measure, className].filter(Boolean).join(' ');
   return (
     <Tag id={id} data-reveal={reveal ? 'words' : undefined} className={classes}>
       <span className="block">{lead}</span>

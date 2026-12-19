@@ -238,7 +238,7 @@ export function WaitlistForm({
             <div className="mt-1 flex items-center gap-3">
               <span
                 id={prefixId}
-                className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full pl-1.5 pr-3 text-[16px] font-bold tabular-nums ${phoneCard.chipFill} ${phoneCard.chipText}`}
+                className={`phone-prefix inline-flex h-9 shrink-0 items-center gap-2 rounded-full pl-1.5 pr-3 tabular-nums ${phoneCard.chipFill} ${phoneCard.chipText}`}
               >
                 <FlagRW size={22} />
                 +250
@@ -255,7 +255,7 @@ export function WaitlistForm({
                 onInput={onPhoneInput}
                 aria-invalid={fields.phone ? 'true' : undefined}
                 aria-describedby={fields.phone ? `${prefixId} ${phoneErrId}` : prefixId}
-                className={`phone-input h-12 w-full min-w-0 flex-1 bg-transparent font-bold tabular-nums outline-none ${phoneCard.value} ${phoneCard.placeholder}`}
+                className={`phone-input h-12 w-full min-w-0 flex-1 bg-transparent tabular-nums outline-none ${phoneCard.value} ${phoneCard.placeholder}`}
               />
             </div>
           </div>

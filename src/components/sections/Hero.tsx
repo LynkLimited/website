@@ -32,7 +32,7 @@ export function Hero({ mode }: { mode: WaitlistMode }) {
         gaps between the promise and the form, so the French sign-up button stays in the first
         screen. Two groups: the promise (kicker, h1, lead) sits tight, with more air before the form.
       */}
-      <div className="hero-intro grid gap-x-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:grid-rows-[auto_auto_auto_1fr] lg:items-start">
+      <div className="hero-intro grid gap-x-16 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:grid-rows-[auto_auto_auto_1fr] lg:items-start">
         <p
           data-intro="0"
           className="text-small inline-flex items-center gap-2 font-medium text-green-200 lg:col-start-1"
@@ -51,7 +51,10 @@ export function Hero({ mode }: { mode: WaitlistMode }) {
         <p className="hero-lead text-lead mt-5 max-w-[34rem] text-green-50/85 lg:col-start-1">
           {t('hero.lead')}
         </p>
-        <div data-intro="1" className="mt-8 flex flex-col gap-4 lg:col-start-1 lg:mt-10">
+        <div
+          data-intro="1"
+          className="mt-8 flex flex-col gap-4 lg:col-start-1 lg:mt-10 lg:[@media(max-height:800px)]:mt-7"
+        >
           <WaitlistForm source="hero" mode={mode} tone="dark" />
           {/*
             The official marks, used pending written permission (spec §17, docs/assets.md).
