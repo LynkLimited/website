@@ -6,7 +6,7 @@ import { AnalyticsScript } from '@/components/AnalyticsScript';
 import { SiteNav } from '@/components/nav/SiteNav';
 import { Footer } from '@/components/sections/Footer';
 import { routing } from '@/i18n/routing';
-import { satoshi } from '../fonts';
+import { archivo } from '../fonts';
 import '@/styles/globals.css';
 
 export function generateStaticParams() {
@@ -27,7 +27,7 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale}>
-      <body className={`${satoshi.variable} font-sans bg-bg text-body`}>
+      <body className={`${archivo.variable} font-sans bg-bg text-body`}>
         <AnalyticsScript />
         <a
           href="#main"

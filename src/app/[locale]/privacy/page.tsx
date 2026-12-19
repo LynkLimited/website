@@ -10,7 +10,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
   return (
     <article className="rail section-pad min-h-dvh !pt-[calc(var(--nav-h)+clamp(40px,8vw,96px))]">
       <div className="mx-auto max-w-[36rem]">
-        <h1 className="text-section font-medium text-ink">{t('title')}</h1>
+        <h1 className="text-section text-ink">{t('title')}</h1>
         <p className="text-small mt-5 inline-block rounded-lg border border-line bg-white px-3.5 py-2.5 text-muted">
           {t('draft')}
         </p>
