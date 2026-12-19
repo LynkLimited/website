@@ -91,11 +91,6 @@ export function Footer({ locale, flags = claims }: { locale: Locale; flags?: Cla
                   </JoinLink>
                 </li>
                 <li>
-                  <a href={`mailto:${site.contactEmail}`} className={linkClass}>
-                    {t('footer.contact')}
-                  </a>
-                </li>
-                <li>
                   <a href={`mailto:${site.careersEmail}`} className={linkClass}>
                     {t('footer.careers')}
                   </a>
@@ -137,6 +132,37 @@ export function Footer({ locale, flags = claims }: { locale: Locale; flags?: Cla
                   </li>
                 ))}
               </ul>
+            </Column>
+            {/*
+              Contact (R78): the details written out, not behind a "Contact" link. Two columns'
+              width until desktop, so the address keeps Daniel's two lines on a phone; on desktop
+              it opens the second row. translate="no": place names and numbers stay as written.
+            */}
+            <Column
+              id="footer-contact"
+              title={t('footer.contact')}
+              className="col-span-2 lg:col-span-1"
+            >
+              <address translate="no" className="not-italic">
+                <ul aria-labelledby="footer-contact" className="flex flex-col">
+                  <li>
+                    <a href={`mailto:${site.contactEmail}`} className={linkClass}>
+                      {site.contactEmail}
+                    </a>
+                  </li>
+                  <li>
+                    <a href={`tel:${site.contactPhone.replace(/\s/g, '')}`} className={linkClass}>
+                      {site.contactPhone}
+                    </a>
+                  </li>
+                  {/* 12px above, as each link row has: the text keeps the column's 24px beat. */}
+                  <li className="pt-3 text-[0.9375rem] leading-6 font-medium text-green-50/72">
+                    {site.address[0]}
+                    <br />
+                    {site.address[1]}
+                  </li>
+                </ul>
+              </address>
             </Column>
             {/* Three flags and names side by side (R63) take two columns' width. */}
             <Column id="footer-language" title={t('nav.language')} className="col-span-2">
