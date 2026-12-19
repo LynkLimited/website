@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const H1 = 'Save, invest and go out. Together, with the people you trust.';
+const H1 = 'Save, invest and much more. All in one app.';
 
 test('the h1 is visible at domcontentloaded, never animated or split', async ({ page }) => {
   await page.goto('/en/', { waitUntil: 'domcontentloaded' });
@@ -278,7 +278,7 @@ test('the pay line shows the real MTN MoMo and Airtel Money marks, loaded and sa
     expect(mark.height).toBeGreaterThanOrEqual(20);
     expect(mark.height).toBeLessThanOrEqual(28);
   }
-  // Screen readers get the whole sentence; the visible words are only "Pay with".
+  // Screen readers get the whole sentence (Daniel's, R72); the visible words are "Pay straight from".
   const spoken = await line.evaluate((el) => {
     const parts: string[] = [];
     const walk = (node: Node) => {
@@ -292,7 +292,7 @@ test('the pay line shows the real MTN MoMo and Airtel Money marks, loaded and sa
     walk(el);
     return parts.join('').replace(/\s+/g, ' ').trim();
   });
-  expect(spoken).toBe('Pay with MTN MoMo and Airtel Money');
+  expect(spoken).toBe('Pay straight from MTN MoMo or Airtel Money');
   // The marks are files, never inline third-party SVG; every SVG left in the hero is decorative.
   expect(await line.locator('svg').count()).toBe(0);
   expect(await page.locator('#top svg:not([aria-hidden="true"])').count()).toBe(0);
@@ -406,6 +406,38 @@ for (const locale of ['en', 'fr', 'rw']) {
           .map((el) => el.tagName);
       });
       expect(out).toEqual([]);
+      await context.close();
+    });
+  }
+}
+
+for (const locale of ['en', 'fr', 'rw']) {
+  for (const width of [390, 1440]) {
+    test(`the consent box sits centred on its text's first line, in ${locale} at ${width}px (Daniel)`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      const page = await context.newPage();
+      await page.goto(`http://localhost:4173/${locale}/`);
+      await page.evaluate(() => document.fonts.ready);
+      const m = await page.evaluate(() => {
+        const box = document.querySelector('#waitlist-hero input[name=consent]')!;
+        const text = box.nextElementSibling!;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const line = range.getClientRects()[0];
+        const b = box.getBoundingClientRect();
+        const card = document.querySelector('#waitlist-hero [data-phone-card]')!;
+        return {
+          box: b.top + b.height / 2,
+          line: line.top + line.height / 2,
+          left: b.left,
+          cardLeft: card.getBoundingClientRect().left,
+        };
+      });
+      expect(Math.abs(m.box - m.line)).toBeLessThanOrEqual(0.5);
+      // Its left edge lines up with the phone card and the button above and below it.
+      expect(Math.abs(m.left - m.cardLeft)).toBeLessThanOrEqual(0.5);
       await context.close();
     });
   }
