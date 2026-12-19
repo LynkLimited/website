@@ -48,7 +48,6 @@ describe('message catalogues', () => {
         'langSuggest',
         'privacy',
         'terms',
-        'mockups',
       ].sort(),
     );
   });

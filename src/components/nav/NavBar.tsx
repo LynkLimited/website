@@ -41,7 +41,10 @@ export function NavBar({
   const [focusWithin, setFocusWithin] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
-  const { suffix, isHome } = pageInfo(usePathname(), locale);
+  const pathname = usePathname();
+  const { suffix, isHome } = pageInfo(pathname, locale);
+  // Over a dark section the bar turns light on dark. The home page opens on the dark hero.
+  const [overDark, setOverDark] = useState(isHome);
   const base = isHome ? '' : `/${locale}/`;
   const toggle = useRef<HTMLButtonElement>(null);
   const bar = useRef<HTMLElement>(null);
@@ -49,15 +52,27 @@ export function NavBar({
   const menuId = useId();
 
   // One passive scroll listener, throttled with requestAnimationFrame: frosts the bar after 8px,
-  // and lets it give way once the footer reaches it (R65). The logo stays still (R68).
+  // and lets it give way once the footer reaches it (R65). The logo stays still (R68). It also
+  // reads which surface sits under the bar's middle: a dark one (data-surface) inks it light.
   useEffect(() => {
     const nav = bar.current;
     let frame = 0;
     const paint = () => {
       frame = 0;
       setScrolled(window.scrollY > 8);
+      if (!nav) return;
       const footer = document.getElementById('site-footer');
-      if (footer && nav) setAtFooter(footer.getBoundingClientRect().top <= nav.offsetHeight);
+      if (footer) setAtFooter(footer.getBoundingClientRect().top <= nav.offsetHeight);
+      const mid = nav.offsetHeight / 2;
+      let dark = false;
+      for (const surface of document.querySelectorAll('[data-surface="dark"]')) {
+        const r = surface.getBoundingClientRect();
+        if (r.top <= mid && r.bottom > mid) {
+          dark = true;
+          break;
+        }
+      }
+      setOverDark(dark);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(paint);
@@ -70,7 +85,7 @@ export function NavBar({
       window.removeEventListener('resize', onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [pathname]);
 
   // One observer over every section: current link and first-time scroll_depth. It also watches the
   // footer, which clears the current link: no section is current once the page has ended.
@@ -127,6 +142,8 @@ export function NavBar({
   }, [menuOpen]);
 
   const hidden = atFooter && !focusWithin && !menuOpen;
+  // The open sheet is light, so the bar above it is too.
+  const tone = overDark && !menuOpen ? 'dark' : 'light';
 
   return (
     <>
@@ -136,6 +153,7 @@ export function NavBar({
         className="site-nav"
         data-scrolled={scrolled}
         data-hidden={hidden}
+        data-tone={tone}
         onFocus={() => setFocusWithin(true)}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusWithin(false);
@@ -148,7 +166,7 @@ export function NavBar({
             aria-label={labels.home}
             className="focus-ring inline-flex min-h-11 items-center rounded-lg lg:justify-self-start"
           >
-            <Logo variant="onLight" />
+            <Logo variant={tone === 'dark' ? 'onDark' : 'onLight'} />
           </a>
           <nav aria-label={labels.navigation} className="hidden lg:block">
             <ul className="flex items-center gap-1">
@@ -157,7 +175,7 @@ export function NavBar({
                   <a
                     href={`${base}#${item.id}`}
                     aria-current={current === item.id ? 'true' : undefined}
-                    className="focus-ring inline-flex h-11 items-center rounded-lg px-3 text-ui font-medium text-muted transition-colors duration-250 ease-in-out hover:bg-ink/[.04] hover:text-ink aria-[current=true]:text-ink"
+                    className="nav-ink focus-ring inline-flex h-11 items-center rounded-lg px-3 text-ui font-medium text-muted transition-colors duration-250 ease-in-out hover:bg-ink/[.04] hover:text-ink aria-[current=true]:text-ink"
                   >
                     {item.label}
                   </a>
