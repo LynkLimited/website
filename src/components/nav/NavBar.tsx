@@ -1,0 +1,176 @@
+'use client';
+
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { Logo } from '@/components/brand/Logo';
+import { Button } from '@/components/ui/Button';
+import type { Locale } from '@/i18n/routing';
+import { track } from '@/lib/analytics';
+import { LanguageSwitch } from './LanguageSwitch';
+import { MenuIcon } from './MenuIcon';
+import { MobileMenu } from './MobileMenu';
+import { NAV_ITEMS } from './items';
+
+type Labels = {
+  join: string;
+  menu: string;
+  close: string;
+  language: string;
+  navigation: string;
+  home: string;
+};
+
+const isNavItem = (id: string) => (NAV_ITEMS as readonly string[]).includes(id);
+
+export function NavBar({
+  locale,
+  items,
+  labels,
+}: {
+  locale: Locale;
+  items: { id: string; label: string }[];
+  labels: Labels;
+}) {
+  const [scrolled, setScrolled] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
+  const [focusWithin, setFocusWithin] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [current, setCurrent] = useState<string | null>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const pendingTarget = useRef<string | null>(null);
+  const menuId = useId();
+
+  // One passive scroll listener, throttled with requestAnimationFrame.
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      setScrolled(y > 8);
+      if (y > lastY) {
+        const heroBottom = document.getElementById('top')?.getBoundingClientRect().bottom ?? 0;
+        if (heroBottom <= 0) setPastHero(true);
+      } else if (y < lastY) {
+        setPastHero(false);
+      }
+      lastY = y;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  // One observer over every section: current link and first-time scroll_depth.
+  useEffect(() => {
+    const seen = new Set<string>();
+    let initial = true;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const id = entry.target.id;
+          setCurrent(isNavItem(id) ? id : null);
+          // The first batch only reports where the page already is; that is not scrolling.
+          if (!initial && !seen.has(id)) {
+            seen.add(id);
+            track('scroll_depth', { section: id });
+          }
+        }
+        initial = false;
+      },
+      { rootMargin: '-40% 0px -59% 0px' },
+    );
+    document.querySelectorAll('main section[id]').forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
+  }, []);
+
+  const closeMenu = useCallback((target?: string) => {
+    pendingTarget.current = target ?? null;
+    setMenuOpen(false);
+  }, []);
+
+  // After the sheet unmounts (inert and scroll lock released): restore focus or go to the section.
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (menuOpen) {
+      wasOpen.current = true;
+      return;
+    }
+    if (!wasOpen.current) return;
+    wasOpen.current = false;
+    const target = pendingTarget.current;
+    pendingTarget.current = null;
+    if (target) location.hash = target;
+    else toggle.current?.focus();
+  }, [menuOpen]);
+
+  const hidden = pastHero && !focusWithin && !menuOpen;
+
+  return (
+    <>
+      <header
+        id="site-nav"
+        className="site-nav"
+        data-scrolled={scrolled}
+        data-hidden={hidden}
+        onFocus={() => setFocusWithin(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusWithin(false);
+        }}
+      >
+        <div className="rail flex h-full items-center justify-between gap-4">
+          <a
+            href="#top"
+            aria-label={labels.home}
+            className="focus-ring inline-flex min-h-11 items-center rounded-lg"
+          >
+            <Logo variant="onLight" />
+          </a>
+          <nav aria-label={labels.navigation} className="hidden lg:block">
+            <ul className="flex items-center gap-1">
+              {items.map((item) => (
+                <li key={item.id}>
+                  <a
+                    href={`#${item.id}`}
+                    aria-current={current === item.id ? 'true' : undefined}
+                    className="focus-ring inline-flex h-11 items-center rounded-lg px-3 text-[14px] font-medium text-body transition-colors duration-250 ease-in-out hover:bg-ink/[.04] hover:text-ink aria-[current=true]:text-ink lg:h-10"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="flex items-center gap-2">
+            <div className="hidden lg:block">
+              <LanguageSwitch locale={locale} label={labels.language} />
+            </div>
+            <Button href="#waitlist-hero" size="md" className="px-4 lg:px-5">
+              {labels.join}
+            </Button>
+            <button
+              ref={toggle}
+              type="button"
+              aria-expanded={menuOpen}
+              aria-controls={menuId}
+              onClick={() => setMenuOpen(true)}
+              className="focus-ring -mr-2 inline-flex h-11 w-11 items-center justify-center rounded-lg lg:hidden"
+            >
+              <span className="sr-only">{labels.menu}</span>
+              <MenuIcon open={menuOpen} />
+            </button>
+          </div>
+        </div>
+      </header>
+      {menuOpen && (
+        <MobileMenu id={menuId} locale={locale} items={items} labels={labels} onClose={closeMenu} />
+      )}
+    </>
+  );
+}

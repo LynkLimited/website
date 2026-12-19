@@ -6,7 +6,16 @@
   "nav": {
     "join": "Rejoindre la liste d'attente",
     "menu": "Menu",
-    "skip": "Aller au contenu"
+    "skip": "Aller au contenu",
+    "save": "Épargner",
+    "invest": "Investir",
+    "goOut": "Sortir",
+    "circles": "Cercles",
+    "security": "Sécurité",
+    "close": "Fermer le menu",
+    "language": "Langue",
+    "navigation": "Principale",
+    "home": "Accueil Lynk"
   },
   "hero": {
     "title": "Épargnez, investissez et sortez.",

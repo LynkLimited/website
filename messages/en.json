@@ -6,7 +6,16 @@
   "nav": {
     "join": "Join the waitlist",
     "menu": "Menu",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "save": "Save",
+    "invest": "Invest",
+    "goOut": "Go out",
+    "circles": "Circles",
+    "security": "Security",
+    "close": "Close menu",
+    "language": "Language",
+    "navigation": "Main",
+    "home": "Lynk home"
   },
   "hero": {
     "title": "Save, invest and go out.",

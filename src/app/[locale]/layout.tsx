@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AnalyticsScript } from '@/components/AnalyticsScript';
-import { Logo } from '@/components/brand/Logo';
+import { SiteNav } from '@/components/nav/SiteNav';
 import { routing } from '@/i18n/routing';
 import { satoshi } from '../fonts';
 import '@/styles/globals.css';
@@ -34,10 +34,7 @@ export default async function LocaleLayout({
         >
           {nav('skip')}
         </a>
-        {/* Temporary header until the real nav (Task 5) replaces it. */}
-        <header className="border-b border-line px-5 py-4">
-          <Logo variant="onLight" />
-        </header>
+        <SiteNav locale={locale} />
         <NextIntlClientProvider>
           <main id="main" tabIndex={-1}>
             {children}

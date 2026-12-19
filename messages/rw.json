@@ -6,7 +6,16 @@
   "nav": {
     "join": "Iyandikishe ku rutonde",
     "menu": "Menu",
-    "skip": "Simbukira ku bikubiyemo"
+    "skip": "Simbukira ku bikubiyemo",
+    "save": "Kuzigama",
+    "invest": "Gushora",
+    "goOut": "Gusohoka",
+    "circles": "Amatsinda",
+    "security": "Umutekano",
+    "close": "Funga menu",
+    "language": "Ururimi",
+    "navigation": "Ibikuru",
+    "home": "Ahabanza ha Lynk"
   },
   "hero": {
     "title": "Bika, shora imari kandi usohoke.",
