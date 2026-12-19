@@ -46,12 +46,14 @@ export function Hero({ mode }: { mode: WaitlistMode }) {
         </div>
         <div
           data-intro="2"
-          className="relative mx-auto mt-6 w-[70%] max-w-[340px] lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:mt-0 lg:self-center"
+          className="relative mt-6 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:mt-0 lg:self-center"
         >
-          <RouteLine className="absolute -left-[15%] top-1/3 -z-10 h-auto w-[130%] max-w-none lg:-left-[40%] lg:w-[180%]" />
-          <PhoneFrame label={t('mockups.home.label')}>
-            <HomeScreen />
-          </PhoneFrame>
+          <RouteLine className="absolute inset-x-0 top-1/3 -z-10 h-auto w-full" />
+          <div className="mx-auto w-[70%] max-w-[340px]">
+            <PhoneFrame label={t('mockups.home.label')}>
+              <HomeScreen />
+            </PhoneFrame>
+          </div>
         </div>
       </div>
     </Section>

@@ -15,11 +15,13 @@ export function HomeScreen() {
   const pct = Math.round((SAVED / GOAL) * 100);
 
   return (
-    <div className="flex flex-col gap-3 bg-bg p-4 text-ink">
+    <div className="flex flex-col gap-3 bg-bg p-4 text-ink [container-type:inline-size]">
       <p className="text-small text-muted">{t('greeting')}</p>
       <div className="rounded-xl bg-green-900 p-4 text-green-50">
         <p className="text-small text-green-200">{t('balanceLabel')}</p>
-        <p className="mt-1 text-[26px] font-medium tabular-nums">{formatRwf(BALANCE, locale)}</p>
+        <p className="mt-1 text-[clamp(16px,7.5cqw,26px)] font-medium tabular-nums">
+          {formatRwf(BALANCE, locale)}
+        </p>
       </div>
       <div className="rounded-xl border border-line bg-white p-4">
         <p className="font-medium">{t('circleName')}</p>
@@ -40,12 +42,12 @@ export function HomeScreen() {
           {formatRwf(SAVED, locale)} {t('circleSaved')} {formatRwf(GOAL, locale)}
         </p>
       </div>
-      <div className="flex items-center justify-between rounded-xl border border-line bg-white p-4">
-        <div>
-          <p className="text-small text-muted">{t('eventLabel')}</p>
-          <p className="font-medium">{t('eventName')}</p>
+      <div className="rounded-xl border border-line bg-white p-4">
+        <div className="text-small flex flex-wrap justify-between gap-x-3 text-muted">
+          <p>{t('eventLabel')}</p>
+          <p className="tabular-nums">{t('eventDate')}</p>
         </div>
-        <p className="text-small whitespace-nowrap tabular-nums text-muted">{t('eventDate')}</p>
+        <p className="mt-1 font-medium">{t('eventName')}</p>
       </div>
     </div>
   );
