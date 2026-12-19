@@ -119,6 +119,7 @@
   "marquee": {
     "pause": "Mettre en pause le texte défilant",
     "play": "Relancer le texte défilant",
+    "example": "Exemple",
     "save": "Épargnez ensemble",
     "invest": "Investissez ensemble",
     "goOut": "Sortez",

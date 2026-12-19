@@ -11,3 +11,18 @@ export function formatRwf(amount: number, locale: Locale): string {
     maximumFractionDigits: 0,
   }).format(amount);
 }
+
+/**
+ * An illustrative share-price move (the marquee's example positions): signed, one decimal, with a
+ * true minus sign, in the page language's percent style.
+ */
+export function formatChange(change: number, locale: Locale): string {
+  return new Intl.NumberFormat(tags[locale], {
+    style: 'percent',
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+    signDisplay: 'exceptZero',
+  })
+    .format(change)
+    .replace('-', '−');
+}
