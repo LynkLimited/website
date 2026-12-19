@@ -478,3 +478,24 @@ Daniel reviewed the running site (nav, hero and waitlist form) and decided the f
 8. **Impeccable design review.** Daniel asked that the impeccable skill review the whole UI: typography, spacing, buttons and the logo. It may change the logo, for example its size, while keeping the direction Daniel likes. Every feedback round is followed by an impeccable review, and its changes are then implemented.
 9. **Models.** From 19 Dec, implementers run on Opus (latest, most capable) and reviewers on Fable.
 
+### §19 addendum (19 Dec 2026, afternoon)
+
+10. **Impeccable pass 1 is adopted.** Daniel delegated the design calls to the impeccable review ("let it decide"). These values replace §5 and §6:
+    - **Hero type:** 40→64 px (French 36→56 px), tracking −0.025em, line height 1.06.
+    - **Section headings:** tracking −0.02em.
+    - **Two-tone headings:** each tone sits on its own line, with `text-wrap: balance`. The second tone on dark is green-50 at 65%.
+    - **Lines:** one `--rule` token for every line, with a dark override. The rails show only from 1344 px.
+    - **Hero lead:** 18→20 px in `body` colour.
+    - **Logo:** the ring is made visible (r84, stroke 28, green-300), the mark is 32 px, and the favicon is a green tile.
+    - **Nav:** a small Join button, and the languages shown as a row in the menu sheet.
+    - **Legal pages:** styled in the rail.
+    - **Source:** `.superpowers/sdd/2026-12-18-lynk-marketing-page/impeccable/pass1-critique.md`.
+11. **Hero versions.** Daniel asked to see alternative hero versions, including typography and font, without deleting the current one. A lab on a separate branch builds four versions and a type specimen. The current hero stays as version A until he picks.
+12. **No waitlist in the footer (Daniel).** The final CTA section and its second form are removed; the hero form is the only form.
+    - The nav's Join button and the footer's "Join the waitlist" link lead to the hero form.
+    - The footer (§7 item 13) becomes a full link footer in the style of Daniel's reference (useaccrue.com): link columns, the disclaimer and credits, and at the very end a very large, bold Lynk wordmark set into the background.
+13. **Marquee (Daniel).** Add a marquee that moves left and right: two bands moving in opposite directions, colourful, with relevant, true phrases about Lynk.
+    - **Colour:** it may use accent hues beyond the green scale, as long as contrast holds.
+    - **Accessibility:** it needs a visible pause control (WCAG 2.2.2), pauses on hover and focus, and stops under reduced motion.
+    - **Placement:** an impeccable design call.
+
