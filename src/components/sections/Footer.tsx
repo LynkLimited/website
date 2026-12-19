@@ -1,15 +1,8 @@
-import {
-  AppleLogo,
-  GooglePlayLogo,
-  Heart,
-  InstagramLogo,
-  LinkedinLogo,
-  TiktokLogo,
-  XLogo,
-} from '@phosphor-icons/react/ssr';
+import { Heart, InstagramLogo, LinkedinLogo, TiktokLogo, XLogo } from '@phosphor-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { GiantWordmark } from '@/components/brand/GiantWordmark';
+import { AppleMark, GooglePlayMark } from '@/components/brand/StoreMarks';
 import { Gate } from '@/components/Gate';
 import { FOOTER_ITEMS, SECTION_LABEL_KEY } from '@/components/nav/items';
 import { FooterLanguages } from '@/components/nav/LanguageSwitch';
@@ -124,18 +117,24 @@ export function Footer({ locale, flags = claims }: { locale: Locale; flags?: Cla
               </ul>
             </Column>
             <Column id="footer-follow" title={t('footer.follow')}>
-              <ul aria-labelledby="footer-follow" className="flex flex-col">
+              {/* Icons side by side (R63): each a 44px target, named for its network. The row
+                  starts 12px early so the first glyph sits on the column edge. */}
+              <ul aria-labelledby="footer-follow" className="-mx-3 flex flex-row flex-wrap">
                 {SOCIAL.map(({ name, href, Icon }) => (
                   <li key={name}>
-                    <a href={href} className={linkClass}>
-                      <Icon size={20} aria-hidden="true" className="shrink-0" />
-                      {name}
+                    <a
+                      href={href}
+                      aria-label={name}
+                      className={`focus-ring inline-flex size-11 items-center justify-center rounded-full transition-[color,background-color] duration-250 ease-in-out hover:bg-green-50/8 ${tone.link}`}
+                    >
+                      <Icon size={20} aria-hidden="true" />
                     </a>
                   </li>
                 ))}
               </ul>
             </Column>
-            <Column id="footer-language" title={t('nav.language')}>
+            {/* Three flags and names side by side (R63) take two columns' width. */}
+            <Column id="footer-language" title={t('nav.language')} className="col-span-2">
               <FooterLanguages
                 locale={locale}
                 labelledBy="footer-language"
@@ -158,7 +157,7 @@ export function Footer({ locale, flags = claims }: { locale: Locale; flags?: Cla
                       aria-label={t('footer.appStore')}
                       className="focus-ring inline-flex h-11 w-13 items-center justify-center rounded-full text-green-950 transition-[background-color] duration-250 ease-in-out hover:bg-green-50 focus-visible:outline-offset-[-4px]"
                     >
-                      <AppleLogo size={22} weight="fill" aria-hidden="true" />
+                      <AppleMark size={22} />
                     </a>
                   </li>
                   <li aria-hidden="true" className="h-5 w-px bg-green-950/15" />
@@ -168,7 +167,7 @@ export function Footer({ locale, flags = claims }: { locale: Locale; flags?: Cla
                       aria-label={t('footer.playStore')}
                       className="focus-ring inline-flex h-11 w-13 items-center justify-center rounded-full text-green-950 transition-[background-color] duration-250 ease-in-out hover:bg-green-50 focus-visible:outline-offset-[-4px]"
                     >
-                      <GooglePlayLogo size={22} weight="fill" aria-hidden="true" />
+                      <GooglePlayMark size={20} />
                     </a>
                   </li>
                 </ul>
@@ -182,7 +181,6 @@ export function Footer({ locale, flags = claims }: { locale: Locale; flags?: Cla
           className={`text-small mt-16 border-t border-[color:var(--rule)] pt-8 lg:mt-24 ${tone.small}`}
         >
           <p className="max-w-[72ch]">{t('footer.disclaimer')}</p>
-          <p className="mt-2 max-w-[72ch]">{t('footer.credits')}</p>
         </div>
         <div
           className={`text-small mt-6 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6 ${tone.small}`}

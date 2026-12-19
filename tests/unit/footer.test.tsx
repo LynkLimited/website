@@ -44,6 +44,7 @@ function column(out: string, id: string) {
       lang: attr(attrs, 'lang'),
       current: attr(attrs, 'aria-current'),
       text: text(inner),
+      inner,
     }),
   );
   return { heading: heading ? text(heading[1]) : undefined, links };
@@ -88,15 +89,22 @@ describe('footer columns', () => {
     }
   });
 
-  it('Follow links the four profiles in site.ts, TikTok included', () => {
+  it('Follow is a row of icons for the four profiles in site.ts, each named, no names shown', () => {
     const { heading, links } = column(render(), 'footer-follow');
     expect(heading).toBe(en.footer.follow);
-    expect(links.map((l) => [l.text, l.href])).toEqual([
+    expect(links.map((l) => [l.label, l.href])).toEqual([
       ['Instagram', site.social.instagram],
       ['X', site.social.x],
       ['LinkedIn', site.social.linkedin],
       ['TikTok', site.social.tiktok],
     ]);
+    // Daniel (R63): "instead of adding the name, just put them ... side by side in a row".
+    for (const l of links) {
+      expect(l.text).toBe('');
+      expect(l.inner).toMatch(/<svg[^>]*aria-hidden="true"/);
+    }
+    const list = render().match(/<ul aria-labelledby="footer-follow"[^>]*>/)![0];
+    expect(list).toMatch(/class="[^"]*\bflex-row\b/);
   });
 
   it('Language links the same page in each language, each named in its own language', () => {
@@ -108,6 +116,13 @@ describe('footer columns', () => {
       ['Français', '/fr/', 'fr'],
     ]);
     expect(links.filter((l) => l.current === 'true').map((l) => l.text)).toEqual(['Français']);
+  });
+
+  it('Language sets the three side by side, each with its flag (R63)', () => {
+    const { links } = column(render('en'), 'footer-language');
+    expect(links.map((l) => l.inner.match(/data-flag="(\w+)"/)?.[1])).toEqual(['gb', 'rw', 'fr']);
+    const list = render().match(/<ul aria-labelledby="footer-language"[^>]*>/)![0];
+    expect(list).toMatch(/class="[^"]*\bflex-row\b/);
   });
 });
 
@@ -127,6 +142,13 @@ describe('get the app', () => {
     expect(en.footer.playStore).toBe('Get Lynk on Google Play');
   });
 
+  it("draws the stores' own marks, not an icon set's drawing of them (R63)", () => {
+    const { links } = column(render(), 'footer-app');
+    // Simple Icons 16.41.0 (CC0): Apple's apple, Google Play's play mark.
+    expect(links[0].inner).toContain('d="M12.152 6.896c');
+    expect(links[1].inner).toContain('d="M22.018 13.298l');
+  });
+
   it('is gone entirely when the appStores claim is off', () => {
     const out = render('en', { ...claims, appStores: false });
     expect(out).not.toContain('footer-app');
@@ -142,14 +164,14 @@ describe('get the app', () => {
 });
 
 describe('footer copy', () => {
-  it('carries the fixed disclaimer, never the licensed-partners sentence, and the font credit', () => {
+  it('carries the fixed disclaimer, never the licensed-partners sentence, and no type credit', () => {
     const out = text(render());
     expect(out).toContain(
       'Lynk is a technology company, not a bank. Investments can go down as well as up.',
     );
     expect(out).not.toMatch(/provided by licensed partners/i);
-    expect(out).toContain('Satoshi © Indian Type Foundry');
-    expect(out).toContain('ITF Free Font License');
+    // Daniel (R63): a professional site doesn't name its typefaces.
+    expect(out).not.toMatch(/Typeface|Satoshi|Indian Type Foundry|Font License/i);
   });
 
   it('closes with the copyright and a made-in line whose heart has a text equivalent', () => {
