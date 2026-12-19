@@ -114,6 +114,19 @@ it('keeps every text on the card at 4.5:1: label, country, numerals, placeholder
     contrast(colourOf(phoneCard.chipText, tokens), colourOf(phoneCard.chipFill, tokens)),
   ).toBeGreaterThanOrEqual(4.5);
 });
+it('labels the field plainly; Rwanda is said once, on the right (Daniel)', () => {
+  const labels = {
+    en: en.waitlist.phoneLabel,
+    rw: rw.waitlist.phoneLabel,
+    fr: fr.waitlist.phoneLabel,
+  };
+  expect(labels).toEqual({
+    en: 'Phone number',
+    rw: 'Nimero ya telefone',
+    fr: 'Numéro de téléphone',
+  });
+  for (const label of Object.values(labels)) expect(label).not.toMatch(/rwand/i);
+});
 it('builds the phone field as a card in both tones, with light-tone contents', () => {
   for (const tone of [undefined, 'dark'] as const) {
     const out = render(live, 'hero', tone);
@@ -125,7 +138,7 @@ it('builds the phone field as a card in both tones, with light-tone contents', (
     expect(label?.[1]).toBe(en.waitlist.phoneLabel);
     expect(label?.[0]).toContain(phoneCard.label);
     expect(label?.[0]).not.toContain('text-green-50');
-    // The country name is decoration: the label already says Rwanda.
+    // The country name is decoration: the +250 chip, the field's description, already says it.
     expect(card).toMatch(new RegExp(`<span aria-hidden="true"[^>]*>${en.waitlist.country}</span>`));
     // A static chip: flag and +250, no button, no chevron.
     const chip = card.match(/<span id="waitlist-hero-prefix"[^>]*>([\s\S]*?)<\/span>/)?.[1] ?? '';
