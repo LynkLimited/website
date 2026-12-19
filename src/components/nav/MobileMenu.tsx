@@ -148,7 +148,7 @@ export function MobileMenu({
                 <a
                   href={`${base}#${item.id}`}
                   onClick={choose(item.id)}
-                  className="focus-ring flex min-h-14 items-center border-b border-[color:var(--rule)] py-2 text-[clamp(1.5rem,6vw,2rem)] leading-tight font-medium text-ink"
+                  className="focus-ring flex min-h-14 items-center py-2 text-[clamp(1.5rem,6vw,2rem)] leading-tight font-medium text-ink"
                 >
                   {item.label}
                 </a>

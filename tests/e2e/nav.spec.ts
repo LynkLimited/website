@@ -98,9 +98,9 @@ test.describe('desktop nav', () => {
     await page.evaluate(() => window.scrollTo(0, 20));
     await expect(header(page)).toHaveAttribute('data-scrolled', 'true');
     await expect(header(page)).toHaveCSS('backdrop-filter', 'blur(16px) saturate(1.4)');
-    // bg at 86%, and a bottom border in the one rule token (--line at 60%).
+    // bg at 86%, and no line under it (R62: the page draws no horizontal lines).
     await expect(header(page)).toHaveCSS('background-color', 'rgba(249, 251, 250, 0.86)');
-    await expect(header(page)).toHaveCSS('border-bottom-color', 'rgba(221, 228, 224, 0.6)');
+    await expect(header(page)).toHaveCSS('border-bottom-width', '0px');
   });
 
   test('hides on scroll down past the hero and returns on scroll up', async ({ page }) => {

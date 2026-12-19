@@ -128,8 +128,8 @@
 @layer components {
   :root {
     --nav-h: 56px;
-    /* One token for every line: rail rules, section hairlines, the nav border, sheet dividers.
-       Dark sections override it (Section.tsx), so a line weighs the same on every background. */
+    /* The one line the page keeps is the footer's (R62: no rail rules, section hairlines, nav
+       border or dividers). Dark surfaces override the token (Section.tsx, Footer.tsx). */
     --rule: hsl(var(--line) / 0.6);
     /* Named stacking layers. */
     --z-dropdown: 10;
@@ -149,17 +149,14 @@
     inset: 0 0 auto 0;
     z-index: var(--z-nav);
     height: var(--nav-h);
-    border-bottom: 1px solid transparent;
     transition:
       transform 250ms cubic-bezier(0.455, 0.03, 0.515, 0.955),
       background-color 300ms,
-      border-color 300ms,
       backdrop-filter 300ms;
   }
   /* 86% keeps dark type passing underneath to a pale smudge; saturate(1.4) keeps colour from smearing. */
   .site-nav[data-scrolled='true'] {
     background-color: hsl(var(--bg) / 0.86);
-    border-bottom-color: var(--rule);
     -webkit-backdrop-filter: blur(16px) saturate(1.4);
     backdrop-filter: blur(16px) saturate(1.4);
   }
@@ -200,7 +197,7 @@
     transform: rotate(-45deg);
   }
 
-  /* Page rail: 1200px content column with 1px rules at both edges from 1344px up. */
+  /* Page rail: the 1200px content column. No rules at its edges (R62). */
   .rail {
     --rail-pad: clamp(20px, 4vw, 48px);
     position: relative;
@@ -208,54 +205,11 @@
     max-width: calc(1200px + 2 * var(--rail-pad));
     padding-inline: var(--rail-pad);
   }
-  .rail::before,
-  .rail::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    /* Quiet structure, not decoration (spec §19 addenda 7 and 10). */
-    background: var(--rule);
-    display: none;
-    pointer-events: none;
-  }
-  .rail::before {
-    left: 0;
-  }
-  .rail::after {
-    right: 0;
-  }
-  /* 1344px is the rail's outer width (1200 + 2 × 48) plus 24px of air each side: below it the
-     rules would sit on the window edge. */
-  @media (min-width: 1344px) {
-    .rail::before,
-    .rail::after {
-      display: block;
-    }
-  }
-  /* The bar and the sheet never draw rules of their own over the page's. */
-  .site-nav .rail::before,
-  .site-nav .rail::after,
-  .menu-sheet .rail::before,
-  .menu-sheet .rail::after {
-    display: none;
-  }
 
-  /* Sections: full-bleed hairline on top that crosses the rail rules. */
+  /* Sections: no hairline between them (R62); colour and space do the separating. */
   .section {
     position: relative;
     scroll-margin-top: calc(var(--nav-h) + 16px);
-  }
-  .section::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: var(--rule);
-    pointer-events: none;
   }
   .section-pad {
     /* 80→128px between 360px and 1280px viewports */
