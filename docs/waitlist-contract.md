@@ -25,7 +25,7 @@ without a backend, use `LYNK_PREVIEW=1 npm run build`; the form then shows "not 
 | `phone`     | E.164, `+2507XXXXXXXX`. The site already checked it; validate again.             |
 | `consent`   | Always `true`. Reject anything else.                                             |
 | `locale`    | `en`, `rw` or `fr`. Validate against that list.                                  |
-| `source`    | `hero` or `final`.                                                               |
+| `source`    | `hero` or `final`. Since R52 the page has one form and sends only `hero`; accept both. |
 | `hp`        | Honeypot. Hidden from people; a non-empty value means a bot.                     |
 | `elapsedMs` | Milliseconds from the visitor's first focus in the form to submit, or from navigation start when the form was filled before the page's script loaded (0 if never focused). |
 
@@ -58,7 +58,7 @@ appears in a URL, history or log line. Without JavaScript the browser sends
 | `dialCode` | `+250`                                                                     |
 | `consent`  | `on` when ticked, absent otherwise                                         |
 | `locale`   | `en`, `rw` or `fr`                                                         |
-| `source`   | `hero` or `final`                                                          |
+| `source`   | `hero` (or `final`, which the site no longer sends; R52)                   |
 | `hp`       | Honeypot, as above                                                         |
 
 There is no `elapsedMs` in this form (no JavaScript to measure it).

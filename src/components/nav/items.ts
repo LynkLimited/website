@@ -1,7 +1,10 @@
 export const NAV_ITEMS = ['save', 'invest', 'go-out', 'circles', 'security'] as const;
 export type NavItem = (typeof NAV_ITEMS)[number];
 
-/** Every section id the page renders. The only fragments the language switch may carry over. */
+/**
+ * Every section id the page renders. The only fragments the language switch may carry over.
+ * There is no `join` (final CTA) any more: the hero form is the only form (R52).
+ */
 export const SECTION_IDS = [
   'top',
   'features',
@@ -12,8 +15,30 @@ export const SECTION_IDS = [
   'how-it-works',
   'security',
   'faq',
-  'join',
 ] as const;
+export type SectionId = (typeof SECTION_IDS)[number];
+
+/**
+ * The footer's Product column: the nav's sections, then the rest of the page. A later section
+ * joins the footer by being added here (and to SECTION_LABEL_KEY).
+ */
+export const FOOTER_ITEMS = [
+  ...NAV_ITEMS,
+  'how-it-works',
+  'faq',
+] as const satisfies readonly SectionId[];
+export type FooterItem = (typeof FOOTER_ITEMS)[number];
+
+/** The `nav` catalogue key that names each linked section. */
+export const SECTION_LABEL_KEY = {
+  save: 'save',
+  invest: 'invest',
+  'go-out': 'goOut',
+  circles: 'circles',
+  security: 'security',
+  'how-it-works': 'howItWorks',
+  faq: 'faq',
+} as const satisfies Record<FooterItem, string>;
 
 /** `location.hash` is user-controlled: keep it only if it is exactly `#` plus a known section id. */
 export function safeHash(hash: string): string {

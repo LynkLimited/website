@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SECTION_IDS, pageInfo, safeHash } from '@/components/nav/items';
+import { FOOTER_ITEMS, NAV_ITEMS, SECTION_IDS, pageInfo, safeHash } from '@/components/nav/items';
 
 describe('safeHash', () => {
   it.each(SECTION_IDS)('keeps #%s', (id) => {
@@ -17,6 +17,8 @@ describe('safeHash', () => {
     '#javascript:alert(1)',
     'save',
     '##save',
+    // The final CTA section is gone (R52): its fragment is no longer a section of the page.
+    '#join',
   ])('drops %j', (hash) => {
     expect(safeHash(hash)).toBe('');
   });
@@ -35,5 +37,16 @@ describe('pageInfo', () => {
     [null, 'en', '', false],
   ])('%j in %s -> suffix %j, home %s', (path, locale, suffix, isHome) => {
     expect(pageInfo(path, locale)).toEqual({ suffix, isHome });
+  });
+});
+
+describe('section lists', () => {
+  it('no longer lists the removed final CTA', () => {
+    expect(SECTION_IDS).not.toContain('join');
+  });
+  it("gives the footer the nav's sections first, then the rest of the page, all real ids", () => {
+    expect(FOOTER_ITEMS.slice(0, NAV_ITEMS.length)).toEqual([...NAV_ITEMS]);
+    expect(FOOTER_ITEMS).toEqual([...NAV_ITEMS, 'how-it-works', 'faq']);
+    for (const id of FOOTER_ITEMS) expect(SECTION_IDS).toContain(id);
   });
 });

@@ -3,8 +3,13 @@ import { renderToStaticMarkup as html } from 'react-dom/server';
 import { claims, type ClaimFlags } from '@/content/claims';
 import { Gate } from '@/components/Gate';
 
-it('ships every claim switched off', () => {
-  expect(Object.values(claims).every((v) => v === false)).toBe(true);
+it('ships every claim switched off, with one named exception: appStores', () => {
+  // R56: Daniel turned appStores on on 19 Dec 2026 ("assume that the app is already built"), with
+  // store links that are "#" for now. It is the only flag allowed to ship true.
+  const { appStores, ...rest } = claims;
+  expect(appStores).toBe(true);
+  expect(Object.keys(rest).length).toBeGreaterThan(0);
+  expect(Object.values(rest).every((v) => v === false)).toBe(true);
 });
 
 it('hides gated content when the flag is false and shows it when true', () => {

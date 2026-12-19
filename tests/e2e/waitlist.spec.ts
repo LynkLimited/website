@@ -34,7 +34,6 @@ async function mockEndpoint(
 async function open(page: Page, locale = 'en') {
   await page.goto(`/${locale}/`);
   await expect(page.locator('#waitlist-hero[data-ready]')).toBeAttached();
-  await expect(page.locator('#waitlist-final[data-ready]')).toBeAttached();
 }
 
 const hero = (page: Page) => page.locator('#waitlist-hero');
@@ -279,15 +278,29 @@ test('the joined confirmation clears the nav with JavaScript on', async ({ page 
 test.describe('the Join button', () => {
   const join = (page: Page) => page.locator('#site-nav').getByRole('link', { name: /^Join/ });
 
-  test('focuses the hero field, then the final one once the hero has a number', async ({
+  test('focuses the hero field, and still does once it holds a number (the only form, R52)', async ({
     page,
   }) => {
     await open(page);
     await join(page).click();
     await expect(phone(page)).toBeFocused();
     await phone(page).fill('788123456');
+    await phone(page).evaluate((el: HTMLInputElement) => el.blur());
     await join(page).click();
-    await expect(page.locator('#waitlist-final input[data-field=phone]')).toBeFocused();
+    await expect(phone(page)).toBeFocused();
+    await expect(phone(page)).toHaveValue('788 123 456');
+  });
+
+  test('a modified click is left to the browser', async ({ page, context }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await open(page);
+    const [tab] = await Promise.all([
+      context.waitForEvent('page'),
+      join(page).click({ modifiers: ['ControlOrMeta'] }),
+    ]);
+    await tab.waitForLoadState();
+    expect(tab.url()).toMatch(/\/en\/#waitlist-hero$/);
+    await expect(phone(page)).not.toBeFocused();
   });
 
   test('after a hero success it focuses the confirmation', async ({ page }) => {
@@ -489,9 +502,9 @@ test.describe('the phone card', () => {
         border: s.borderTopColor,
       };
     });
-  // --green-700 (156 82% 27%) rings light sections; --green-300 (156 60% 68%) dark ones.
+  // --green-700 (156 82% 27%) rings light sections. The dark tone's green-300 ring is covered by
+  // the footer tests (sections-d) and the WaitlistForm unit tests: no dark form is on the page.
   const green700 = 'rgb(12, 125, 80)';
-  const green300 = 'rgb(124, 222, 183)';
   // --danger: 4 74% 46%.
   const red = 'rgb(204, 42, 30)';
 
@@ -511,36 +524,6 @@ test.describe('the phone card', () => {
     await expect(phone(page)).toBeFocused();
     // The ring keeps the brand focus colour (4.97:1 on bg); only the border says "invalid".
     await expect.poll(ring).toEqual({ style: 'solid', width: '2px', color: green700, border: red });
-  });
-
-  test('an invalid final form keeps the light focus ring on green-900, not a red one', async ({
-    page,
-  }) => {
-    await open(page);
-    const finalForm = page.locator('#waitlist-final');
-    const field = finalForm.locator('input[data-field=phone]');
-    await field.fill('688');
-    await finalForm.locator('button[type=submit]').click();
-    await expect(page.locator('#waitlist-final-phone-error')).toBeVisible();
-    await expect(field).toBeFocused();
-    // green-300 is 7.36:1 on green-900; danger would be 2.2:1, below 1.4.11's 3:1.
-    await expect
-      .poll(ringOf(finalForm.locator('[data-phone-card]')))
-      .toEqual({ style: 'solid', width: '2px', color: green300, border: red });
-  });
-
-  test('the final form keeps a light card on green-900 with a light focus ring', async ({
-    page,
-  }) => {
-    await open(page);
-    const finalCard = page.locator('#waitlist-final [data-phone-card]');
-    await page.locator('#waitlist-final input[data-field=phone]').focus();
-    const look = await finalCard.evaluate((el) => {
-      const s = getComputedStyle(el);
-      return { fill: s.backgroundColor, ring: s.outlineColor };
-    });
-    // White card; --green-300 (156 60% 68%) is the dark sections' focus ring.
-    expect(look).toEqual({ fill: 'rgb(255, 255, 255)', ring: green300 });
   });
 
   test('a long number inserted in one event is never cut down to a valid one', async ({ page }) => {

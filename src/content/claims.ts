@@ -5,11 +5,13 @@ export type ClaimKey =
   | 'socialProof'
   | 'waitlistCount'
   | 'returnFigures'
-  | 'partnerLogos';
+  | 'partnerLogos'
+  | 'appStores';
 
 export type ClaimFlags = Record<ClaimKey, boolean>;
 
-// Every flag ships false. Flip one only once the condition in its comment is true and written down.
+// Every flag ships false, with one deliberate exception (appStores, below). Flip one only once the
+// condition in its comment is true and written down.
 export const claims: ClaimFlags = {
   // Contracts with the licensed partners are signed. Gates the security card, the "built with
   // licensed partners" wording and the footer sentence. Never call Lynk itself licensed, regulated,
@@ -29,4 +31,9 @@ export const claims: ClaimFlags = {
   // Each partner (MTN, Airtel, BK, RNIT, Mo Capital, Ticqet) has agreed to its logo in writing.
   // Until then, partner names are plain text.
   partnerLogos: false,
+  // The footer's "Get the app" pill (App Store and Google Play links). The one flag that ships ON:
+  // Daniel turned it on on 19 Dec 2026 ("assume that the app is already built"), with links that
+  // are "#" placeholders in site.ts. LAUNCH CHECKLIST: switch it off if the site goes live before
+  // the app is in both stores, or set the real store URLs in site.ts (spec §17, docs/assets.md).
+  appStores: true,
 };

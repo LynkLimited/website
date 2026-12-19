@@ -4,6 +4,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AnalyticsScript } from '@/components/AnalyticsScript';
 import { SiteNav } from '@/components/nav/SiteNav';
+import { Footer } from '@/components/sections/Footer';
 import { routing } from '@/i18n/routing';
 import { satoshi } from '../fonts';
 import '@/styles/globals.css';
@@ -40,6 +41,7 @@ export default async function LocaleLayout({
             {children}
           </main>
         </NextIntlClientProvider>
+        <Footer locale={locale} />
       </body>
     </html>
   );

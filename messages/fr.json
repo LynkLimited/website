@@ -16,7 +16,9 @@
     "language": "Langue",
     "navigation": "Principale",
     "home": "Accueil Lynk",
-    "joinShort": "Rejoindre"
+    "joinShort": "Rejoindre",
+    "howItWorks": "Comment ça marche",
+    "faq": "FAQ"
   },
   "hero": {
     "title": "Épargnez, investissez et sortez.",
@@ -57,17 +59,73 @@
     "heading": "Ce que disent les premiers testeurs"
   },
   "faq": {
-    "heading": "Vos questions, nos réponses."
-  },
-  "finalCta": {
-    "heading": "Venez avec votre cercle.",
-    "headingMuted": "Rejoignez la liste d'attente et soyez les premiers au lancement."
+    "heading": "Vos questions, nos réponses.",
+    "items": [
+      {
+        "q": "Lynk est-elle une banque ?",
+        "a": "Non. Lynk est une entreprise technologique, pas une banque. C'est une seule application pour épargner, investir et sortir, seul ou avec les personnes en qui vous avez confiance.",
+        "known": true
+      },
+      {
+        "q": "Qui détient mon argent ?",
+        "a": "Au lancement, des partenaires agréés détiendront votre argent, jamais Lynk. Nous les nommerons ici une fois les accords signés.",
+        "known": true
+      },
+      {
+        "q": "Combien me faut-il pour commencer ?",
+        "a": "Nous vous le dirons avant le lancement.",
+        "known": false
+      },
+      {
+        "q": "Qu'est-ce qu'un cercle ?",
+        "a": "Un cercle, c'est votre ikimina sur votre téléphone : des amis, de la famille ou des collègues qui épargnent, investissent ou préparent un projet ensemble. Lynk est conçue pour que l'argent de chacun reste à son nom.",
+        "known": true
+      },
+      {
+        "q": "Combien ça coûte ?",
+        "a": "Nous vous le dirons avant le lancement.",
+        "known": false
+      },
+      {
+        "q": "Quand Lynk sera-t-elle lancée ?",
+        "a": "Nous vous le dirons avant le lancement.",
+        "known": false
+      },
+      {
+        "q": "En quelles langues ?",
+        "a": "Anglais, kinyarwanda et français. Choisissez la vôtre à tout moment dans le menu des langues.",
+        "known": true
+      }
+    ]
   },
   "footer": {
-    "disclaimer": "Lynk est une entreprise technologique, pas une banque. Les investissements peuvent baisser comme monter.",
+    "label": "Pied de page",
+    "product": "Produit",
+    "company": "Entreprise",
+    "legal": "Mentions légales",
+    "follow": "Suivez-nous",
+    "app": "Télécharger l'app",
+    "contact": "Contact",
+    "careers": "Carrières",
     "privacy": "Confidentialité",
     "terms": "Conditions",
-    "fontCredit": "Satoshi © Indian Type Foundry"
+    "appStore": "Obtenir Lynk sur l'App Store",
+    "playStore": "Obtenir Lynk sur Google Play",
+    "disclaimer": "Lynk est une entreprise technologique, pas une banque. Les investissements peuvent baisser comme monter.",
+    "credits": "Police : Satoshi © Indian Type Foundry, utilisée sous la licence ITF Free Font License.",
+    "copyright": "© {year} {name}. Tous droits réservés.",
+    "madeIn": "Conçu avec <heart>amour</heart> à Kigali."
+  },
+  "marquee": {
+    "pause": "Mettre en pause le texte défilant",
+    "play": "Relancer le texte défilant",
+    "save": "Épargnez ensemble",
+    "invest": "Investissez ensemble",
+    "goOut": "Sortez",
+    "builtIn": "Conçu à Kigali",
+    "ikimina": "Ikimina",
+    "comingSoon": "Bientôt disponible",
+    "phone": "+250"
   },
   "waitlist": {
     "consent": "Envoyez-moi un SMS pour le lancement de Lynk. J'accepte l’<link>avis de confidentialité</link>.",

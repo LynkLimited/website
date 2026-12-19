@@ -16,7 +16,9 @@
     "language": "Ururimi",
     "navigation": "Ibikuru",
     "home": "Ahabanza ha Lynk",
-    "joinShort": "Iyandikishe"
+    "joinShort": "Iyandikishe",
+    "howItWorks": "Uko bikora",
+    "faq": "Ibibazo"
   },
   "hero": {
     "title": "Bika, shora imari kandi usohoke.",
@@ -57,17 +59,73 @@
     "heading": "Icyo abagerageje bwa mbere bavuga"
   },
   "faq": {
-    "heading": "Ibibazo n'ibisubizo."
-  },
-  "finalCta": {
-    "heading": "Zana itsinda ryawe.",
-    "headingMuted": "Iyandikishe ku rutonde ube uwa mbere tuzatangira."
+    "heading": "Ibibazo n'ibisubizo.",
+    "items": [
+      {
+        "q": "Lynk ni banki?",
+        "a": "Oya. Lynk ni ikigo cy'ikoranabuhanga, si banki. Ni porogaramu imwe yo kuzigama, gushora imari no gusohoka, wenyine cyangwa n'abantu wizeye.",
+        "known": true
+      },
+      {
+        "q": "Ni nde ubika amafaranga yanjye?",
+        "a": "Igihe tuzatangira, amafaranga yawe azabikwa n'abafatanyabikorwa bafite impushya, ntazabikwa na Lynk. Tuzabatangaza hano amasezerano nimara gusinywa.",
+        "known": true
+      },
+      {
+        "q": "Nkeneye angahe kugira ngo ntangire?",
+        "a": "Tuzabibamenyesha mbere yo gutangira.",
+        "known": false
+      },
+      {
+        "q": "Itsinda ni iki?",
+        "a": "Itsinda ni ikimina cyawe kuri telefone: inshuti, umuryango cyangwa abakorana bazigama, bashora imari cyangwa bategura ikintu hamwe. Lynk yubatswe ku buryo amafaranga ya buri wese aguma mu izina rye.",
+        "known": true
+      },
+      {
+        "q": "Bizatwara angahe?",
+        "a": "Tuzabibamenyesha mbere yo gutangira.",
+        "known": false
+      },
+      {
+        "q": "Muzatangira ryari?",
+        "a": "Tuzabibamenyesha mbere yo gutangira.",
+        "known": false
+      },
+      {
+        "q": "Ni izihe ndimi?",
+        "a": "Icyongereza, Ikinyarwanda n'Igifaransa. Hitamo ururimi rwawe igihe cyose muri menu y'indimi.",
+        "known": true
+      }
+    ]
   },
   "footer": {
-    "disclaimer": "Lynk ni ikigo cy'ikoranabuhanga, si banki. Imari ishorwa ishobora kugabanuka cyangwa kwiyongera.",
+    "label": "Igice cyo hasi",
+    "product": "Serivisi",
+    "company": "Ikigo",
+    "legal": "Amategeko",
+    "follow": "Dukurikire",
+    "app": "Kuramo porogaramu",
+    "contact": "Twandikire",
+    "careers": "Akazi",
     "privacy": "Ibanga ry'amakuru",
     "terms": "Amabwiriza",
-    "fontCredit": "Satoshi © Indian Type Foundry"
+    "appStore": "Kuramo Lynk kuri App Store",
+    "playStore": "Kuramo Lynk kuri Google Play",
+    "disclaimer": "Lynk ni ikigo cy'ikoranabuhanga, si banki. Imari ishorwa ishobora kugabanuka cyangwa kwiyongera.",
+    "credits": "Imyandikire: Satoshi © Indian Type Foundry, ikoreshwa ku ruhushya rwa ITF Free Font License.",
+    "copyright": "© {year} {name}. Uburenganzira bwose burasigasiwe.",
+    "madeIn": "Byakozwe <heart>n’urukundo</heart> i Kigali."
+  },
+  "marquee": {
+    "pause": "Hagarika inyandiko yimuka",
+    "play": "Komeza inyandiko yimuka",
+    "save": "Bika hamwe",
+    "invest": "Shora imari hamwe",
+    "goOut": "Sohoka",
+    "builtIn": "Yakorewe i Kigali",
+    "ikimina": "Ikimina",
+    "comingSoon": "Biraza vuba",
+    "phone": "+250"
   },
   "waitlist": {
     "consent": "Munyoherereze ubutumwa kuri Lynk izatangira. Nemeye <link>itangazo ry'ibanga ry'amakuru</link>.",

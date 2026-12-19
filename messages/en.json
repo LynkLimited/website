@@ -16,7 +16,9 @@
     "language": "Language",
     "navigation": "Main",
     "home": "Lynk home",
-    "joinShort": "Join"
+    "joinShort": "Join",
+    "howItWorks": "How it works",
+    "faq": "FAQ"
   },
   "hero": {
     "title": "Save, invest and go out.",
@@ -57,17 +59,73 @@
     "heading": "What early testers say"
   },
   "faq": {
-    "heading": "Questions, answered."
-  },
-  "finalCta": {
-    "heading": "Bring your circle.",
-    "headingMuted": "Join the waitlist and be first in when we launch."
+    "heading": "Questions, answered.",
+    "items": [
+      {
+        "q": "Is Lynk a bank?",
+        "a": "No. Lynk is a technology company, not a bank. It's one app to save, invest and go out, on your own or with the people you trust.",
+        "known": true
+      },
+      {
+        "q": "Who holds my money?",
+        "a": "At launch, licensed partners will hold your money, never Lynk. We'll name them here once agreements are signed.",
+        "known": true
+      },
+      {
+        "q": "How much do I need to start?",
+        "a": "We'll share this before launch.",
+        "known": false
+      },
+      {
+        "q": "What is a circle?",
+        "a": "A circle is your ikimina on your phone: friends, family or colleagues who save, invest or plan something together. Lynk is designed so everyone's money stays in their own name.",
+        "known": true
+      },
+      {
+        "q": "What does it cost?",
+        "a": "We'll share this before launch.",
+        "known": false
+      },
+      {
+        "q": "When do you launch?",
+        "a": "We'll share this before launch.",
+        "known": false
+      },
+      {
+        "q": "Which languages?",
+        "a": "English, Kinyarwanda and French. Pick yours from the language menu at any time.",
+        "known": true
+      }
+    ]
   },
   "footer": {
-    "disclaimer": "Lynk is a technology company, not a bank. Investments can go down as well as up.",
+    "label": "Footer",
+    "product": "Product",
+    "company": "Company",
+    "legal": "Legal",
+    "follow": "Follow",
+    "app": "Get the app",
+    "contact": "Contact",
+    "careers": "Careers",
     "privacy": "Privacy",
     "terms": "Terms",
-    "fontCredit": "Satoshi © Indian Type Foundry"
+    "appStore": "Get Lynk on the App Store",
+    "playStore": "Get Lynk on Google Play",
+    "disclaimer": "Lynk is a technology company, not a bank. Investments can go down as well as up.",
+    "credits": "Typeface: Satoshi © Indian Type Foundry, used under the ITF Free Font License.",
+    "copyright": "© {year} {name}. All rights reserved.",
+    "madeIn": "Built with <heart>love</heart> in Kigali."
+  },
+  "marquee": {
+    "pause": "Pause the moving text",
+    "play": "Play the moving text",
+    "save": "Save together",
+    "invest": "Invest together",
+    "goOut": "Go out",
+    "builtIn": "Built in Kigali",
+    "ikimina": "Ikimina",
+    "comingSoon": "Coming soon",
+    "phone": "+250"
   },
   "waitlist": {
     "consent": "Text me about Lynk's launch. I agree to the <link>privacy notice</link>.",

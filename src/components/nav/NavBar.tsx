@@ -75,16 +75,19 @@ export function NavBar({
     };
   }, []);
 
-  // One observer over every section: current link and first-time scroll_depth.
+  // One observer over every section: current link and first-time scroll_depth. It also watches the
+  // footer, which clears the current link: no section is current once the page has ended.
   useEffect(() => {
     const seen = new Set<string>();
     let initial = true;
+    const footer = document.getElementById('site-footer');
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           const id = entry.target.id;
           setCurrent(isNavItem(id) ? id : null);
+          if (entry.target === footer) continue; // not a section: no scroll_depth event
           // The first batch only reports where the page already is; that is not scrolling.
           if (!initial && !seen.has(id)) {
             seen.add(id);
@@ -96,6 +99,7 @@ export function NavBar({
       { rootMargin: '-40% 0px -59% 0px' },
     );
     document.querySelectorAll('main section[id]').forEach((s) => observer.observe(s));
+    if (footer) observer.observe(footer);
     return () => observer.disconnect();
   }, [isHome]);
 
