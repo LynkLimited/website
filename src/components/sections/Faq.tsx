@@ -51,7 +51,7 @@ export function Faq() {
         {/* Soft mint rows, no dividers (R62): each question reads as its own target. */}
         <div className="flex flex-col gap-2 lg:col-span-7 lg:col-start-6">
           {items.map((item) => (
-            <details key={item.q} className="faq-item group rounded-2xl bg-green-50 px-5 lg:px-6">
+            <details key={item.q} className="faq-item group rounded-2xl bg-green-100 px-5 lg:px-6">
               <summary className="focus-ring flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 rounded-md py-4 text-lead font-medium text-ink">
                 <span>{item.q}</span>
                 <Plus

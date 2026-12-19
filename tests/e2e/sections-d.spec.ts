@@ -58,6 +58,46 @@ test.describe('FAQ', () => {
     expect(texts.filter((t) => t.trim() === "We'll share this before launch.")).toHaveLength(3);
   });
 
+  test('the question boxes stand out from the page, and every word on them reads at 4.5:1 (R86)', async ({
+    page,
+  }) => {
+    // Daniel: "the background color is a bit too light... find something darker... But keep the
+    // whole contrast ratio."
+    const lum = (rgb: string) => {
+      const [r, g, b] = rgb
+        .match(/[\d.]+/g)!
+        .slice(0, 3)
+        .map((v) => {
+          const c = Number(v) / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const ratio = (a: string, b: string) => {
+      const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    };
+    const box = await page
+      .locator('#faq details')
+      .first()
+      .evaluate((d) => getComputedStyle(d).backgroundColor);
+    const pageBg = await page.locator('#faq').evaluate((s) => getComputedStyle(s).backgroundColor);
+    expect(ratio(box, pageBg)).toBeGreaterThanOrEqual(1.08);
+    for (const d of await page.locator('#faq details').all()) {
+      await d.evaluate((el: HTMLDetailsElement) => (el.open = true));
+    }
+    const results = await textContrasts(page.locator('#faq details').locator('..'));
+    expect(results.length).toBeGreaterThanOrEqual(14);
+    for (const r of results)
+      expect(r.ratio, `${r.text} (${r.fg} on ${r.bg})`).toBeGreaterThanOrEqual(4.5);
+    // The plus is a control's only icon: 3:1 at least.
+    const plus = await page
+      .locator('#faq summary svg')
+      .first()
+      .evaluate((el) => getComputedStyle(el).color);
+    expect(ratio(plus, box)).toBeGreaterThanOrEqual(3);
+  });
+
   test('every question is a 44px target with a visible focus ring', async ({ page }) => {
     for (const summary of await page.locator('#faq summary').all()) {
       expect((await summary.boundingBox())!.height).toBeGreaterThanOrEqual(44);
