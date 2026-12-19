@@ -1,6 +1,7 @@
 'use client';
 
 import { CaretDown, Globe } from '@phosphor-icons/react';
+import { LanguageFlag } from '@/components/brand/Flags';
 import { usePathname } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { Locale } from '@/i18n/routing';
@@ -162,7 +163,7 @@ export function FooterLanguages({
   const { suffix } = pageInfo(usePathname(), locale);
   const [hash] = useSectionHash();
   return (
-    <ul aria-labelledby={labelledBy} className="flex flex-col">
+    <ul aria-labelledby={labelledBy} className="flex flex-row flex-wrap gap-x-5">
       {LANGUAGES.map((l) => (
         <li key={l.locale}>
           <a
@@ -173,6 +174,7 @@ export function FooterLanguages({
             onClick={onChoose(locale, l.locale)}
             className={linkClassName}
           >
+            <LanguageFlag locale={l.locale} />
             {l.name}
           </a>
         </li>

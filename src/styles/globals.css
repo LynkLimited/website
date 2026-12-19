@@ -533,8 +533,9 @@
   /* The lockup is 3.0em wide (smile mark, R60): 33cqi fills 99% of the rail. */
   font-size: 33cqi;
   white-space: nowrap;
-  /* Room for the descender of the "y" inside the mask. */
-  padding-bottom: 0.06em;
+  /* The mask covers this box only, so the whole mark must sit inside it: room above for the
+     lifted head dot (R63: it was clipped), and below for the descender of the "y". */
+  padding-block: 0.1em 0.06em;
   mask-image: linear-gradient(to bottom, #000 10%, rgb(0 0 0 / 0.12) 100%);
 }
 

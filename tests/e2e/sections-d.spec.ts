@@ -101,8 +101,8 @@ test.describe('footer', () => {
       'Lynk is a technology company, not a bank. Investments can go down as well as up.',
     );
     await expect(footer(page)).not.toContainText(/provided by licensed partners/i);
-    await expect(footer(page)).toContainText('Indian Type Foundry');
-    await expect(footer(page)).toContainText('ITF Free Font License');
+    await expect(footer(page)).not.toContainText('Indian Type Foundry');
+    await expect(footer(page)).not.toContainText('Typeface');
     const year = new Date().getFullYear();
     await expect(footer(page)).toContainText(`© ${year} ${site.name}. All rights reserved.`);
   });
@@ -266,6 +266,28 @@ test.describe('footer', () => {
     }
   });
 
+  for (const width of [390, 1440]) {
+    test(`socials and languages each sit in one row at ${width}px`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      const page = await context.newPage();
+      await page.goto('http://localhost:4173/en/');
+      for (const id of ['footer-follow', 'footer-language']) {
+        const tops = await footer(page)
+          .locator(`ul[aria-labelledby="${id}"] a`)
+          .evaluateAll((as) => as.map((a) => Math.round(a.getBoundingClientRect().top)));
+        expect(tops.length, id).toBeGreaterThanOrEqual(3);
+        expect(new Set(tops).size, id).toBe(1);
+      }
+      // Each social icon keeps a 44px target.
+      for (const a of await footer(page).locator('ul[aria-labelledby="footer-follow"] a').all()) {
+        const box = (await a.boundingBox())!;
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        expect(box.height).toBeGreaterThanOrEqual(44);
+      }
+      await context.close();
+    });
+  }
+
   test('stacks into two columns at 390px', async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
@@ -280,6 +302,30 @@ test.describe('footer', () => {
 });
 
 test.describe('the giant wordmark', () => {
+  for (const width of [390, 1440]) {
+    test(`shows the whole mark, never clipped by its fade, at ${width}px`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      const page = await context.newPage();
+      await page.goto('http://localhost:4173/en/');
+      await page.evaluate(() => document.fonts.ready);
+      const m = await page.evaluate(() => {
+        const lockup = document.querySelector('.giant-wordmark-lockup')!;
+        const box = lockup.getBoundingClientRect();
+        const parts = Array.from(lockup.querySelectorAll('svg circle, svg path, span')).map((el) =>
+          el.getBoundingClientRect(),
+        );
+        return {
+          top: Math.min(...parts.map((r) => r.top)) - box.top,
+          bottom: box.bottom - Math.max(...parts.map((r) => r.bottom)),
+        };
+      });
+      // The mask covers the lockup's box: every part of the mark must sit inside it.
+      expect(m.top).toBeGreaterThanOrEqual(0);
+      expect(m.bottom).toBeGreaterThanOrEqual(0);
+      await context.close();
+    });
+  }
+
   test('is hidden from assistive tech', async ({ page }) => {
     await page.goto('/en/');
     const giant = footer(page).locator('[data-giant-wordmark]');
