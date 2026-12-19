@@ -110,6 +110,20 @@ it('quiets the rules on dark and darker sections, and leaves light ones on the p
   }
 });
 
+it('has a subtle grey surface beside light, mint and the two greens (Daniel: "vary the color")', () => {
+  expect(html(<Section id="a" labelledBy="b" tone="mist" />)).toContain('bg-surface');
+  expect(html(<Section id="a" labelledBy="b" tone="tint" />)).toContain('bg-green-50');
+});
+
+it('marks dark and darker sections as dark surfaces for the nav, and no others', () => {
+  for (const tone of ['dark', 'darker'] as const) {
+    expect(html(<Section id="a" labelledBy="b" tone={tone} />)).toContain('data-surface="dark"');
+  }
+  for (const tone of ['default', 'tint', 'mist'] as const) {
+    expect(html(<Section id="a" labelledBy="b" tone={tone} />)).not.toContain('data-surface');
+  }
+});
+
 it('resets the focus ring inside white cards, so a card on a dark section keeps a 5:1 ring', () => {
   // Dark sections set --focus-ring to green-300, which is about 1.6:1 on white (ledger, Task 4).
   expect(html(<Card />)).toContain('[--focus-ring:hsl(var(--green-700))]');

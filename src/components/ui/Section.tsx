@@ -5,12 +5,17 @@ import type { ReactNode } from 'react';
  * green-900, green-50 at 10% about 1.33:1, close to the light sections' 1.14:1.
  */
 const tones = {
-  default: '',
+  // Every section paints its own surface, so neighbours can differ (page.tsx sets the rhythm).
+  default: 'bg-bg',
   tint: 'bg-green-50',
+  // The subtle grey (Daniel: "vary the color... add subtle gray"): --surface, 150 16% 95%.
+  mist: 'bg-surface',
   dark: 'bg-green-900 text-green-50 [--focus-ring:hsl(var(--green-300))] [--rule:hsl(var(--green-50)/0.1)]',
   darker:
     'bg-green-950 text-green-50 [--focus-ring:hsl(var(--green-300))] [--rule:hsl(var(--green-50)/0.1)]',
 } as const;
+
+export type SectionTone = keyof typeof tones;
 
 export function Section({
   id,
