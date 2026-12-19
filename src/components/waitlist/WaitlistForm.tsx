@@ -62,7 +62,6 @@ export function WaitlistForm({
   const phoneRef = useRef<HTMLInputElement>(null);
   const consentRef = useRef<HTMLInputElement>(null);
   const hpRef = useRef<HTMLInputElement>(null);
-  const noticeRef = useRef<HTMLParagraphElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
   const firstFocus = useRef<number | null>(null);
   const busy = useRef(false);
@@ -112,10 +111,6 @@ export function WaitlistForm({
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (busy.current) return;
-    if (mode.mode === 'disconnected') {
-      noticeRef.current?.focus();
-      return;
-    }
     // Read from the DOM, not state, so anything typed before hydration is kept.
     const parsed = normalizeRwandaPhone(phoneRef.current?.value ?? '');
     const consented = consentRef.current?.checked ?? false;
@@ -130,9 +125,17 @@ export function WaitlistForm({
       return;
     }
     setSummary('');
+    track('waitlist_submit', { source, locale });
+    if (mode.mode === 'disconnected') {
+      // Preview builds only (a production build without an endpoint fails, config.ts): the whole
+      // flow, for review, ending in the normal confirmation. No request is made and nothing is
+      // stored; the number goes no further than this function.
+      track('waitlist_success', { source, locale });
+      setPhase('done');
+      return;
+    }
     busy.current = true;
     setPhase('submitting');
-    track('waitlist_submit', { source, locale });
     const started = firstFocus.current;
     const { kind } = await submitWaitlist(mode.endpoint, {
       phone: parsed.e164,
@@ -209,15 +212,6 @@ export function WaitlistForm({
         onFocusCapture={onFirstFocus}
         className={`flex w-full max-w-md flex-col gap-4 ${ANCHOR_OFFSET}`}
       >
-        {mode.mode === 'disconnected' && (
-          <p
-            ref={noticeRef}
-            tabIndex={-1}
-            className={`focus-ring rounded-lg border border-current px-4 py-3 text-[14px] ${c.text}`}
-          >
-            {t('disconnected')}
-          </p>
-        )}
         <div className="flex flex-col gap-2">
           {/* The whole card is the field: a press anywhere on it lands in the input. */}
           <div

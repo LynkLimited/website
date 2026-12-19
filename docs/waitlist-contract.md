@@ -52,6 +52,10 @@ The `<form>` is `method="post"` in every build and never GET, with `action=<endp
 appears in a URL, history or log line. Without JavaScript the browser sends
 `application/x-www-form-urlencoded`:
 
+(A disconnected preview exists only in `LYNK_PREVIEW=1` builds. There, with JavaScript, a valid
+submit shows the normal confirmation without any request and without storing anything, so the
+whole flow can be reviewed; it shows no notice (R57).)
+
 | Field      | Value                                                                      |
 | ---------- | -------------------------------------------------------------------------- |
 | `phone`    | As typed: `788123456`, `0788 123 456`, `+250 788-123-456`. Normalise it.   |

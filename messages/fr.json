@@ -134,7 +134,6 @@
     "submit": "Rejoindre la liste d'attente",
     "joining": "Inscription…",
     "retry": "Réessayer",
-    "disconnected": "La liste d'attente n'est pas encore connectée. Cet aperçu ne peut pas enregistrer d'inscriptions.",
     "alreadyJoined": "Vous êtes déjà sur la liste. Nous vous enverrons un SMS au lancement de Lynk.",
     "rateLimited": "Trop de tentatives. Patientez un instant puis réessayez.",
     "errors": {

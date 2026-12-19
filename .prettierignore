@@ -2,6 +2,7 @@ docs/
 .superpowers/
 src/styles/tokens.css
 out/
+out-preview/
 .next/
 public/
 package-lock.json
