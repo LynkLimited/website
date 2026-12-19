@@ -61,7 +61,13 @@ export function WaitlistForm({
   const busy = useRef(false);
 
   // The no-JS fallback is a native POST; mark when React has taken over the form.
-  useEffect(() => formRef.current?.setAttribute('data-ready', ''), []);
+  useEffect(() => {
+    const form = formRef.current;
+    form?.setAttribute('data-ready', '');
+    // Filled before the scripts arrived: no focus event was seen, so count from navigation start
+    // (0 on the performance.now() timeline), a true lower bound on how long the fill took.
+    if (phoneRef.current?.value || form?.contains(document.activeElement)) firstFocus.current = 0;
+  }, []);
   useEffect(() => {
     if (phase === 'done' || phase === 'already') doneRef.current?.focus();
     // The button was disabled while joining, which drops focus to <body>; give it back.
