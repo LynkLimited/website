@@ -65,3 +65,32 @@ it('passes short legitimate props through unchanged', () => {
     props: { section: 'go-out', locale: 'rw' },
   });
 });
+
+it.each([
+  ['en dash', '0788–123–456'],
+  ['zero-width space', '0788​123​456'],
+  ['underscore', '0788_123_456'],
+  ['Arabic-Indic digits', '٠٧٨٨١٢٣٤٥٦'],
+  ['full-width digits', '０７８８１２３４５６'],
+  ['object value', { phone: '+250788123456' }],
+  ['array value', ['0788', '123', '456']],
+])('drops %s', (_name, note) => {
+  const spy = vi.fn();
+  globalThis.plausible = spy;
+  track('waitlist_error', { source: 'hero', note } as never);
+  expect(spy).toHaveBeenCalledWith('waitlist_error', { props: { source: 'hero' } });
+});
+
+it.each([null, undefined, Object.create(null)])('never throws for props %s', (props) => {
+  globalThis.plausible = vi.fn();
+  expect(() => track('scroll_depth', props as never)).not.toThrow();
+});
+
+it('passes short string, number and boolean props through unchanged', () => {
+  const spy = vi.fn();
+  globalThis.plausible = spy;
+  track('scroll_depth', { section: 'go-out', locale: 'rw', percent: 75, ok: true });
+  expect(spy).toHaveBeenCalledWith('scroll_depth', {
+    props: { section: 'go-out', locale: 'rw', percent: 75, ok: true },
+  });
+});
