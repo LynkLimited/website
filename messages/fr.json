@@ -29,8 +29,20 @@
     "payAnd": "ou",
     "payMomo": "MTN MoMo",
     "payAirtel": "Airtel Money",
-    "photoAlt": "Deux amis partagent un verre par une douce soirée au Park25, à Kigali.",
-    "photoPlace": "Park25, Kigali"
+    "photos": {
+      "circle": {
+        "alt": "Trois amies qui rient ensemble en plein air.",
+        "caption": "Avec votre ikimina"
+      },
+      "invest": {
+        "alt": "Un jeune homme sourit en regardant son téléphone.",
+        "caption": "Actions et obligations rwandaises"
+      },
+      "events": {
+        "alt": "Une foule, téléphones levés, à un concert en plein air, la nuit.",
+        "caption": "Concerts et événements"
+      }
+    }
   },
   "bento": {
     "heading": "Une seule appli pour votre argent et vos projets."

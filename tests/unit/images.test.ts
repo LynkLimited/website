@@ -18,6 +18,11 @@ it('records every image: its page, its author, its licence and a status (Task 9)
   }
 });
 
+it('carries the hero three moments, and no longer the Park25 couple (R74)', () => {
+  expect(names).toEqual(expect.arrayContaining(['hero-circle', 'hero-invest', 'hero-events']));
+  expect(names).not.toContain('hero-park25');
+});
+
 it('has an AVIF and a WebP at 480, 960 and 1440, never wider than the original', () => {
   for (const name of names) {
     const img = images[name];

@@ -29,8 +29,20 @@
     "payAnd": "cyangwa",
     "payMomo": "MTN MoMo",
     "payAirtel": "Airtel Money",
-    "photoAlt": "Inshuti ebyiri zisangira icyo kunywa ku mugoroba ushyushye kuri Park25 i Kigali.",
-    "photoPlace": "Park25, Kigali"
+    "photos": {
+      "circle": {
+        "alt": "Inshuti eshatu ziseka zishimye hanze.",
+        "caption": "N’ikimina cyawe"
+      },
+      "invest": {
+        "alt": "Umusore amwenyura areba telefone ye.",
+        "caption": "Imigabane n’impapuro mpeshamwenda"
+      },
+      "events": {
+        "alt": "Imbaga y’abantu bazamuye telefone mu gitaramo cyo hanze nijoro.",
+        "caption": "Ibitaramo n’ibirori"
+      }
+    }
   },
   "bento": {
     "heading": "Porogaramu imwe y'amafaranga yawe n'ibyo uteganya."

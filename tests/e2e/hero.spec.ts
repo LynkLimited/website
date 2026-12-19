@@ -375,42 +375,96 @@ test('there is no phone mockup anywhere on the page (Daniel, R43)', async ({ pag
   await expect(page.getByText('Wallet balance')).toHaveCount(0);
 });
 
-test('the hero photo is a real picture: AVIF and WebP, sized so nothing shifts, loaded first', async ({
+// Daniel: "update the hero image to match our new copy", three moments (R74). The order is
+// the lead's: savings with your ikimina, Rwandan shares and bonds, the concerts you love.
+const MOMENTS = [
+  { key: 'circle', caption: 'With your ikimina' },
+  { key: 'invest', caption: 'Rwandan shares and bonds' },
+  { key: 'events', caption: 'Concerts and events' },
+] as const;
+
+test('the hero shows three moments, each a real picture: AVIF and WebP, sized, the first loaded first', async ({
+  page,
+}) => {
+  await page.goto('/en/');
+  const frame = page.locator('#top [data-hero-photo]');
+  const tiles = frame.locator('[data-moment]');
+  await expect(tiles).toHaveCount(3);
+  for (const [i, { key }] of MOMENTS.entries()) {
+    const tile = tiles.nth(i);
+    await expect(tile).toHaveAttribute('data-moment', key);
+    const picture = tile.locator('picture');
+    await expect(picture.locator('source[type="image/avif"]')).toHaveCount(1);
+    await expect(picture.locator('source[type="image/webp"]')).toHaveCount(1);
+    const img = picture.locator('img');
+    await expect(img).toHaveAttribute('width', /^\d+$/);
+    await expect(img).toHaveAttribute('height', /^\d+$/);
+    // Each says what it shows; none names a place the photo wasn't taken (no unsigned claims).
+    await expect(img).toHaveAttribute('alt', /\w{4,}/);
+    await expect(img).not.toHaveAttribute('alt', /Kigali|Rwanda/);
+    await img.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
+      .toBeGreaterThan(0);
+  }
+  const first = tiles.first().locator('img');
+  await expect(first).toHaveAttribute('loading', 'eager');
+  await expect(first).toHaveAttribute('fetchpriority', 'high');
+});
+
+test('the three moments: the circle across the top, two side by side below, in a 4:5 frame on desktop and a square on phones', async ({
   page,
 }, info) => {
   await page.goto('/en/');
-  const picture = page.locator('#top picture');
-  await expect(picture).toHaveCount(1);
-  await expect(picture.locator('source[type="image/avif"]')).toHaveCount(1);
-  await expect(picture.locator('source[type="image/webp"]')).toHaveCount(1);
-  const img = picture.locator('img');
-  await expect(img).toHaveAttribute('width', /^\d+$/);
-  await expect(img).toHaveAttribute('height', /^\d+$/);
-  await expect(img).toHaveAttribute('loading', 'eager');
-  await expect(img).toHaveAttribute('fetchpriority', 'high');
-  await expect(img).toHaveAttribute('alt', /Kigali/);
-  await expect
-    .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
-    .toBeGreaterThan(0);
-  // Inset: 4:5 with a 16px radius from 640px, a 16:10 band on phones.
-  const frame = await page.locator('#top [data-hero-photo]').evaluate((el) => {
-    const r = el.getBoundingClientRect();
-    return { ratio: r.width / r.height, radius: getComputedStyle(el).borderTopLeftRadius };
+  await page.waitForTimeout(700); // let the fade-up settle so the boxes are final
+  const m = await page.locator('#top [data-hero-photo]').evaluate((el) => {
+    const f = el.getBoundingClientRect();
+    const t = [...el.querySelectorAll('[data-moment]')].map((n) => {
+      const r = n.getBoundingClientRect();
+      return {
+        x: r.left,
+        y: r.top,
+        w: r.width,
+        h: r.height,
+        radius: parseFloat(getComputedStyle(n).borderTopLeftRadius),
+      };
+    });
+    return { ratio: f.width / f.height, fw: f.width, fx: f.left, t };
   });
-  expect(frame.ratio).toBeCloseTo(info.project.name === 'desktop' ? 0.8 : 1.6, 1);
-  expect(frame.radius).toBe('16px');
+  expect(m.ratio).toBeCloseTo(info.project.name === 'desktop' ? 0.8 : 1, 1);
+  const [circle, invest, events] = m.t;
+  expect(Math.abs(circle.w - m.fw)).toBeLessThanOrEqual(1);
+  expect(invest.y).toBeGreaterThan(circle.y + circle.h);
+  expect(Math.abs(invest.y - events.y)).toBeLessThanOrEqual(1);
+  expect(events.x).toBeGreaterThan(invest.x + invest.w);
+  expect(Math.abs(invest.w - events.w)).toBeLessThanOrEqual(1);
+  // The circle is the biggest moment.
+  expect(circle.w * circle.h).toBeGreaterThan(invest.w * invest.h);
+  for (const t of m.t) expect(t.radius).toBeGreaterThanOrEqual(12);
 });
 
-test('a soft gradient lies over the photo, with its place named on it', async ({ page }) => {
+test('each moment has a soft gradient and its caption on it, words a screen reader hears too', async ({
+  page,
+}) => {
   await page.goto('/en/');
-  const photo = page.locator('#top [data-hero-photo]');
-  const scrim = await photo
-    .locator('[data-photo-scrim]')
-    .evaluate((el) => getComputedStyle(el).backgroundImage);
-  expect(scrim).toContain('linear-gradient');
-  const caption = photo.locator('[data-photo-caption]');
-  await expect(caption).toHaveText('Park25, Kigali');
-  await expect(caption).toHaveAttribute('aria-hidden', 'true');
+  const tiles = page.locator('#top [data-hero-photo] [data-moment]');
+  for (const [i, { caption }] of MOMENTS.entries()) {
+    const tile = tiles.nth(i);
+    const scrim = await tile
+      .locator('[data-photo-scrim]')
+      .evaluate((el) => getComputedStyle(el).backgroundImage);
+    expect(scrim).toContain('linear-gradient');
+    const cap = tile.locator('[data-photo-caption]');
+    await expect(cap).toHaveText(caption);
+    await expect(cap).not.toHaveAttribute('aria-hidden', 'true');
+    // It sits in the tile's lower part, where the gradient is darkest.
+    const where = await tile.evaluate((el) => {
+      const t = el.getBoundingClientRect();
+      const c = el.querySelector('[data-photo-caption]')!.getBoundingClientRect();
+      return (c.top - t.top) / t.height;
+    });
+    expect(where).toBeGreaterThan(0.5);
+  }
 });
 
 for (const width of [1024, 1100, 1200, 1440]) {
@@ -478,4 +532,25 @@ for (const locale of ['en', 'fr', 'rw']) {
       await context.close();
     });
   }
+}
+
+for (const width of [1024, 1280, 1440]) {
+  test(`the route line ends behind the photos, never sticking out past them, at ${width}px (R74)`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    await page.goto('http://localhost:4173/en/');
+    await page.waitForTimeout(700);
+    const m = await page.evaluate(() => {
+      const path = document.querySelector<SVGPathElement>('#top .route-line')!;
+      const end = path.getPointAtLength(path.getTotalLength());
+      const p = new DOMPoint(end.x, end.y).matrixTransform(path.getScreenCTM()!);
+      const f = document.querySelector('#top [data-hero-photo]')!.getBoundingClientRect();
+      return { x: p.x, left: f.left, right: f.right };
+    });
+    expect(m.x).toBeGreaterThan(m.left);
+    expect(m.x).toBeLessThan(m.right - 8);
+    await context.close();
+  });
 }
