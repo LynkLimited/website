@@ -458,34 +458,55 @@ test.describe('the phone card', () => {
     expect(await card(page).locator('#waitlist-hero-phone-error').count()).toBe(0);
   });
 
-  test('focusing the field rings the whole card in the focus colour, red while invalid', async ({
+  /** Outline and border of a phone card, as painted. */
+  const ringOf = (target: ReturnType<Page['locator']>) => () =>
+    target.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return {
+        style: s.outlineStyle,
+        width: s.outlineWidth,
+        color: s.outlineColor,
+        border: s.borderTopColor,
+      };
+    });
+  // --green-700 (156 82% 27%) rings light sections; --green-300 (156 60% 68%) dark ones.
+  const green700 = 'rgb(12, 125, 80)';
+  const green300 = 'rgb(124, 222, 183)';
+  // --danger: 4 74% 46%.
+  const red = 'rgb(204, 42, 30)';
+
+  test('focusing the field rings the whole card in the focus colour; invalid turns only the border red', async ({
     page,
   }) => {
     await open(page);
-    const ringOf = () =>
-      card(page).evaluate((el) => {
-        const s = getComputedStyle(el);
-        return {
-          style: s.outlineStyle,
-          width: s.outlineWidth,
-          color: s.outlineColor,
-          border: s.borderTopColor,
-        };
-      });
-    expect((await ringOf()).style).toBe('none');
+    const ring = ringOf(card(page));
+    expect((await ring()).style).toBe('none');
     await phone(page).focus();
-    // --green-700: 156 82% 27%, the light sections' focus ring; the border joins it.
-    const green = 'rgb(12, 125, 80)';
-    // The border eases over 250ms, so wait for it to settle.
+    // The border eases over 250ms, so wait for it to settle. It joins the ring.
     await expect
-      .poll(ringOf)
-      .toEqual({ style: 'solid', width: '2px', color: green, border: green });
+      .poll(ring)
+      .toEqual({ style: 'solid', width: '2px', color: green700, border: green700 });
     await phone(page).fill('688');
     await submit(page).click();
     await expect(phone(page)).toBeFocused();
-    // --danger: 4 74% 46%.
-    const red = 'rgb(204, 42, 30)';
-    await expect.poll(ringOf).toEqual({ style: 'solid', width: '2px', color: red, border: red });
+    // The ring keeps the brand focus colour (4.97:1 on bg); only the border says "invalid".
+    await expect.poll(ring).toEqual({ style: 'solid', width: '2px', color: green700, border: red });
+  });
+
+  test('an invalid final form keeps the light focus ring on green-900, not a red one', async ({
+    page,
+  }) => {
+    await open(page);
+    const finalForm = page.locator('#waitlist-final');
+    const field = finalForm.locator('input[data-field=phone]');
+    await field.fill('688');
+    await finalForm.locator('button[type=submit]').click();
+    await expect(page.locator('#waitlist-final-phone-error')).toBeVisible();
+    await expect(field).toBeFocused();
+    // green-300 is 7.36:1 on green-900; danger would be 2.2:1, below 1.4.11's 3:1.
+    await expect
+      .poll(ringOf(finalForm.locator('[data-phone-card]')))
+      .toEqual({ style: 'solid', width: '2px', color: green300, border: red });
   });
 
   test('the final form keeps a light card on green-900 with a light focus ring', async ({
@@ -499,6 +520,37 @@ test.describe('the phone card', () => {
       return { fill: s.backgroundColor, ring: s.outlineColor };
     });
     // White card; --green-300 (156 60% 68%) is the dark sections' focus ring.
-    expect(look).toEqual({ fill: 'rgb(255, 255, 255)', ring: 'rgb(124, 222, 183)' });
+    expect(look).toEqual({ fill: 'rgb(255, 255, 255)', ring: green300 });
   });
+
+  test('a long number inserted in one event is never cut down to a valid one', async ({ page }) => {
+    const requests = await mockEndpoint(page);
+    await open(page);
+    await phone(page).click();
+    // 12 digits with a leading 0: invalid. A 20-character limit used to cut it to 0788123456.
+    await page.keyboard.insertText('0 7 8 8 1 2 3 4 5 6 7 8');
+    await expect(phone(page)).toHaveValue('0 7 8 8 1 2 3 4 5 6 7 8');
+    await consent(page).check();
+    await submit(page).click();
+    await expect(page.locator('#waitlist-hero-phone-error')).toHaveText(en.waitlist.errors.invalid);
+    expect(requests).toHaveLength(0);
+  });
+
+  for (const raw of ['00788123456', '+250 (0) 788 123 456']) {
+    test(`${raw} typed key by key never shows as a valid number`, async ({ page }) => {
+      const requests = await mockEndpoint(page);
+      await open(page);
+      await phone(page).click();
+      await page.keyboard.type(raw);
+      const shown = await phone(page).inputValue();
+      expect(shown).not.toBe('788 123 456');
+      expect(shown.replace(/\D/g, '')).toBe(raw.replace(/\D/g, ''));
+      await consent(page).check();
+      await submit(page).click();
+      await expect(page.locator('#waitlist-hero-phone-error')).toHaveText(
+        en.waitlist.errors.invalid,
+      );
+      expect(requests).toHaveLength(0);
+    });
+  }
 });

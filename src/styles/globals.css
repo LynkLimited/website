@@ -220,16 +220,17 @@
 
 /*
  * Focus on the phone card: border and outline in one colour make a single 3px ring that hugs
- * the card. Unlayered, so it beats the card's border utility; red while the number is invalid.
+ * the card. Unlayered, so it beats the card's border utility. The ring always keeps the
+ * section's focus colour (green-300 is 7.4:1 on green-900, where danger is only 2.2:1);
+ * while the number is invalid, only the border stays red.
  */
 .phone-card:focus-within {
-  --card-ring: var(--focus-ring, hsl(var(--green-700)));
-  border-color: var(--card-ring);
-  outline: 2px solid var(--card-ring);
+  border-color: var(--focus-ring, hsl(var(--green-700)));
+  outline: 2px solid var(--focus-ring, hsl(var(--green-700)));
   outline-offset: 0;
 }
 .phone-card[data-invalid]:focus-within {
-  --card-ring: hsl(var(--danger));
+  border-color: hsl(var(--danger));
 }
 
 /* Hero intro: the route line draws itself; reduced motion shows it fully drawn. */
