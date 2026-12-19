@@ -570,27 +570,7 @@ const scrollToFraction = (page: Page, f: number) =>
     window.scrollTo(0, Math.round(end * f));
   }, f);
 
-/** The scroll line on the right (R68): its eased progress and its parts, as painted. */
-const progressState = (page: Page) =>
-  page.evaluate(() => {
-    const root = document.querySelector<HTMLElement>('[data-scroll-progress]')!;
-    const part = (n: string) => root.querySelector(`[data-progress-part="${n}"]`)!;
-    // `scale` computes to "none", "x" or "x y": the first number is the horizontal scale.
-    const scaleX = (el: Element) => {
-      const v = getComputedStyle(el).scale;
-      return v === 'none' ? 1 : Math.round(parseFloat(v) * 100) / 100;
-    };
-    const p = parseFloat(getComputedStyle(root).getPropertyValue('--progress'));
-    return {
-      p: Math.round(p * 100) / 100,
-      line: scaleX(part('line')),
-      head: scaleX(part('head')),
-      end: scaleX(part('end')),
-      shown: getComputedStyle(root).opacity === '1',
-    };
-  });
-
-test.describe('a straight line on the right shows how far is left (R68)', () => {
+test.describe('the nav logo (R68)', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/en/');
     await page.waitForLoadState('networkidle');
@@ -608,110 +588,9 @@ test.describe('a straight line on the right shows how far is left (R68)', () => 
     expect(names).toEqual(['none', 'none', 'none']);
   });
 
-  test('starts as a dot; the line grows with the scroll; a dot ends it; and back', async ({
-    page,
-  }) => {
-    await expect.poll(async () => (await progressState(page)).head).toBe(1);
-    let s = await progressState(page);
-    expect(s.p).toBeLessThan(0.01);
-    expect(s.end).toBe(0);
-    await scrollToFraction(page, 0.5);
-    await expect.poll(async () => (await progressState(page)).p).toBeGreaterThan(0.45);
-    s = await progressState(page);
-    expect(s.p).toBeLessThan(0.55);
-    expect(s.end).toBe(0);
-    await scrollToFraction(page, 1);
-    await expect.poll(async () => (await progressState(page)).p).toBeGreaterThan(0.99);
-    await expect.poll(async () => (await progressState(page)).end).toBe(1);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect.poll(async () => (await progressState(page)).p).toBeLessThan(0.01);
-    await expect.poll(async () => (await progressState(page)).end).toBe(0);
+  test('has no reading line beside it: Daniel took the scroll line out (R69)', async ({ page }) => {
+    await expect(page.locator('[data-scroll-progress]')).toHaveCount(0);
   });
-
-  test('is born thin, and its end dot grows with the last stretch (no pops)', async ({ page }) => {
-    await scrollToFraction(page, 0.03);
-    await expect.poll(async () => (await progressState(page)).p).toBeGreaterThan(0.02);
-    expect((await progressState(page)).line).toBeLessThan(0.35);
-    await scrollToFraction(page, 0.3);
-    await expect.poll(async () => (await progressState(page)).line).toBe(1);
-    await scrollToFraction(page, 0.96);
-    await expect.poll(async () => (await progressState(page)).p).toBeGreaterThan(0.95);
-    const near = (await progressState(page)).end;
-    expect(near).toBeGreaterThan(0.2);
-    expect(near).toBeLessThan(0.8);
-  });
-
-  test('moves without jumps: it eases toward the scroll, never past it', async ({ page }) => {
-    await scrollToFraction(page, 0.8);
-    const samples: number[] = [];
-    for (let i = 0; i < 6; i++) {
-      samples.push((await progressState(page)).p);
-      await page.evaluate(() => new Promise(requestAnimationFrame));
-    }
-    // Several frames on the way, each a little further, none past the target.
-    expect(samples[0]).toBeLessThan(0.75);
-    for (let i = 1; i < samples.length; i++) {
-      expect(samples[i]).toBeGreaterThanOrEqual(samples[i - 1] - 1e-6);
-      expect(samples[i]).toBeLessThanOrEqual(0.81);
-    }
-  });
-
-  test('steps aside when the footer arrives, and comes back', async ({ page }) => {
-    await page.locator('#site-footer').scrollIntoViewIfNeeded();
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await expect.poll(async () => (await progressState(page)).shown).toBe(false);
-    await scrollToFraction(page, 0.5);
-    await expect.poll(async () => (await progressState(page)).shown).toBe(true);
-  });
-
-  test('is decoration, hidden from assistive tech', async ({ page }) => {
-    await expect(page.locator('[data-scroll-progress]')).toHaveAttribute('aria-hidden', 'true');
-  });
-});
-
-for (const width of [320, 390, 768, 1024, 1440, 1920]) {
-  test(`the scroll line sits in the right gutter, clear of the text, at ${width}px (R68)`, async ({
-    browser,
-  }) => {
-    const context = await browser.newContext({ viewport: { width, height: 900 } });
-    const page = await context.newPage();
-    await page.goto('http://localhost:4173/en/');
-    const box = await page.evaluate(() => {
-      const r = document.querySelector('[data-scroll-progress]')!.getBoundingClientRect();
-      const rail = document.querySelector('main .rail')!;
-      const rr = rail.getBoundingClientRect();
-      const text = rr.right - parseFloat(getComputedStyle(rail).paddingRight);
-      const nav = document.getElementById('site-nav')!.getBoundingClientRect().bottom;
-      return { left: r.left, right: r.right, top: r.top, text, nav, vw: innerWidth };
-    });
-    expect(box.right).toBeLessThanOrEqual(box.vw);
-    expect(box.left).toBeGreaterThanOrEqual(box.text);
-    expect(box.top).toBeGreaterThanOrEqual(box.nav);
-    await context.close();
-  });
-}
-
-test('under reduced motion the scroll line follows the scroll at once, without easing', async ({
-  browser,
-}) => {
-  const context = await browser.newContext({ reducedMotion: 'reduce' });
-  const page = await context.newPage();
-  await page.goto('http://localhost:4173/en/');
-  await scrollToFraction(page, 0.5);
-  await page.evaluate(() => new Promise(requestAnimationFrame));
-  await page.evaluate(() => new Promise(requestAnimationFrame));
-  expect((await progressState(page)).p).toBeCloseTo(0.5, 1);
-  await context.close();
-});
-
-test('without JavaScript there is no scroll line, since nothing could move it', async ({
-  browser,
-}) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  const page = await context.newPage();
-  await page.goto('http://localhost:4173/en/');
-  await expect(page.locator('[data-scroll-progress]')).toBeHidden();
-  await context.close();
 });
 
 for (const [name, options] of [
