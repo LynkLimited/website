@@ -127,6 +127,46 @@ const verdict = (text: string) => {
   return r.ok ? r.e164 : 'invalid';
 };
 
+describe('formatPhoneInput: invisible format characters (R51)', () => {
+  // iPhone Contacts reportedly wraps a copied number in U+202D (LRO) … U+202C (PDF).
+  const LRO = '\u202D';
+  const PDF = '\u202C';
+  /** Unicode category Cf characters the field strips. */
+  const CF = /[\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF]/;
+
+  it('a wrapped +250788123456 shows as 788 123 456 and normalises to +250788123456', () => {
+    const shown = insertOnce(`${LRO}+250788123456${PDF}`);
+    expect(shown).toBe('788 123 456');
+    expect(verdict(shown)).toBe('+250788123456');
+  });
+
+  it('a wrapped nine-digit number formats to 788 123 456, caret at the end', () => {
+    expect(type(`${LRO}788123456${PDF}|`, '', 'insertFromPaste')).toBe('788 123 456|');
+  });
+
+  it('keeps the caret after the same digit when invisible characters sat before it', () => {
+    expect(type(`\u200E78\u200F8|123`, '', 'insertFromPaste')).toBe('788| 123');
+  });
+
+  it.each([
+    `${LRO}+250788123456${PDF}`,
+    `${LRO}788123456${PDF}`,
+    `\uFEFF0788 123 456`,
+    `\u2066+44 7911 123456\u2069`,
+    `${LRO}788a${PDF}`,
+    `${LRO}0 7 8 8 1 2 3 4 5 6 7 8${PDF}`,
+    `\u200E\u200F\u202A\u202B\u202E\u2067\u2068`,
+  ])('the value shown for %j holds no format character', (raw) => {
+    expect(insertOnce(raw)).not.toMatch(CF);
+    for (const step of typeKeys(raw)) expect(step.shown, step.raw).not.toMatch(CF);
+  });
+
+  it('strips them from a value left as typed without changing anything visible', () => {
+    expect(insertOnce(`\u2066+44 7911 123456\u2069`)).toBe('+44 7911 123456');
+    expect(insertOnce(`${LRO}0 7 8 8 1 2 3 4 5 6 7 8${PDF}`)).toBe('0 7 8 8 1 2 3 4 5 6 7 8');
+  });
+});
+
 describe('formatPhoneInput: one prefix rule, the validator’s', () => {
   it.each(['+0788123456', '00788123456', '+250 (0) 788 123 456', '0 7 8 8 1 2 3 4 5 6 7 8'])(
     '%s stays as inserted and is still rejected',

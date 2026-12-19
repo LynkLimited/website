@@ -1,9 +1,21 @@
 export type PhoneResult =
   { ok: true; national: string; e164: string } | { ok: false; error: 'empty' | 'invalid' };
 
+/**
+ * Invisible Unicode format characters (category Cf): bidi marks, embeddings, overrides and
+ * isolates (U+200E, U+200F, U+202A–U+202E, U+2066–U+2069), zero-width characters, the soft hyphen
+ * and the BOM (U+FEFF). iPhone Contacts reportedly wraps a copied number in U+202D … U+202C, so a
+ * valid paste would otherwise be rejected with no visible cause. They carry nothing a person typed.
+ */
+const FORMAT_CHARS =
+  /[\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF\uFFF9-\uFFFB]/g;
+
+/** `text` without its invisible format characters. */
+export const stripFormatChars = (text: string) => text.replace(FORMAT_CHARS, '');
+
 /** Rwandan mobile numbers: nine digits starting with 7, typed with or without +250 or a leading 0. */
 export function normalizeRwandaPhone(input: string): PhoneResult {
-  const text = input.trim();
+  const text = stripFormatChars(input).trim();
   if (!text) return { ok: false, error: 'empty' };
   // Only digits and the separators people type are allowed; letters are never "ignored".
   if (!/^\+?[\d\s\-().]+$/.test(text)) return { ok: false, error: 'invalid' };
@@ -43,6 +55,8 @@ export type PhoneEdit = { value: string; caret: number };
  *   so the validator can say what is wrong with it.
  * The caret stays after the same digit. When an edit only removed a group gap, the digit beside
  * the gap goes instead, so Backspace and Delete never stall on a space.
+ * Invisible format characters (see `stripFormatChars`) are dropped first, on every path, so the
+ * field never holds one.
  */
 export function formatPhoneInput({
   value,
@@ -56,8 +70,10 @@ export function formatPhoneInput({
   previous?: string | null;
   inputType?: string;
 }): PhoneEdit {
-  let text = value;
-  let at = caret;
+  let text = stripFormatChars(value);
+  // The caret moves back by the invisible characters that sat before it.
+  let at = stripFormatChars(value.slice(0, caret)).length;
+  if (previous != null) previous = stripFormatChars(previous);
   // Only gaps this formatter inserted get the special delete; a space the visitor typed is theirs.
   const removedGap =
     previous != null &&
