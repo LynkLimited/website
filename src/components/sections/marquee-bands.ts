@@ -55,14 +55,54 @@ export function marqueeGroups(locale: Locale, copy: Record<Locale, MarqueeCopy>)
 }
 
 /**
- * Simulated positions after "Invest" (Daniel, R61), on the precedent of the Invest mockup (spec
- * call 21): Rwanda Stock Exchange companies named as plain text, no logos, illustrative moves only,
+ * Example positions after "Invest" (Daniel, R61, R64): the five Rwandan companies on the Rwanda
+ * Stock Exchange, each with its own logo and its real share price; only the moves are made up,
  * always under a visible "Example" tag. One falls, so the strip never reads as a promise of gains.
+ *
+ * Prices: the RSE board as of 18 December 2026, 08:30 (wallflake.com/exchanges/rse-rwanda; the
+ * RSE's own site did not answer). They age: refresh them before launch.
+ *
+ * Logos, re-encoded to 64px-tall PNGs from each company's own files: BK Group's site icon,
+ * MTN's 2022 logo (Wikimedia Commons), Bralirwa's site wordmark (the Heineken line cropped off),
+ * I&M's logo (Wikimedia Commons), Cimerwa's site icon. Used with Daniel's go-ahead; written
+ * permission is on the launch list, as for the MoMo and Airtel Money marks.
  */
 export const examplePositions = [
-  { name: 'BK Group', change: 0.024 },
-  { name: 'MTN Rwanda', change: 0.011 },
-  { name: 'Bralirwa', change: -0.006 },
+  {
+    name: 'BK Group',
+    ticker: 'BOK',
+    price: 730,
+    change: 0.012,
+    logo: { src: '/brands/rse-bk.png', width: 64, height: 64, chip: 'bg-white' },
+  },
+  {
+    name: 'MTN Rwanda',
+    ticker: 'MTNR',
+    price: 218,
+    change: 0.009,
+    logo: { src: '/brands/rse-mtn.png', width: 128, height: 64, chip: 'bg-[#FFCB05]' },
+  },
+  {
+    name: 'Bralirwa',
+    ticker: 'BLR',
+    price: 583,
+    change: -0.004,
+    logo: { src: '/brands/rse-bralirwa.png', width: 266, height: 64, chip: 'bg-white' },
+  },
+  {
+    name: 'I&M Bank Rwanda',
+    ticker: 'IMR',
+    price: 127,
+    change: 0.016,
+    logo: { src: '/brands/rse-im.png', width: 146, height: 64, chip: 'bg-white' },
+  },
+  {
+    name: 'Cimerwa',
+    ticker: 'CMR',
+    price: 168,
+    change: -0.006,
+    logo: { src: '/brands/rse-cimerwa.png', width: 57, height: 64, chip: 'bg-white' },
+  },
 ] as const;
 
 /**
@@ -74,6 +114,7 @@ export const marqueeTone = { band: 'bg-sun', text: 'text-green-950' } as const;
 export const stockTone = {
   pill: 'bg-green-950',
   name: 'text-white',
+  price: 'text-green-100',
   up: 'text-green-400',
   down: 'text-coral',
   tag: 'bg-sun',

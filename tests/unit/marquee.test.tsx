@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { renderToStaticMarkup as html } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { MarqueeView } from '@/components/sections/Marquee';
@@ -9,7 +9,7 @@ import {
   stockTone,
   type MarqueeCopy,
 } from '@/components/sections/marquee-bands';
-import { formatChange } from '@/lib/format';
+import { formatChange, formatRwf } from '@/lib/format';
 import { contrast, readRootTokens } from './helpers/color';
 import en from '../../messages/en.json';
 import fr from '../../messages/fr.json';
@@ -63,9 +63,26 @@ describe('marqueeGroups', () => {
 });
 
 describe('example positions', () => {
-  it('names Rwanda Stock Exchange companies as plain text, with small illustrative moves', () => {
-    expect(examplePositions.map((p) => p.name)).toEqual(['BK Group', 'MTN Rwanda', 'Bralirwa']);
+  it('lists the five Rwandan companies on the RSE, with their tickers and real prices', () => {
+    // Daniel (R64): real logos, real prices; only the moves are made up. Prices: RSE board,
+    // 18 December 2026.
+    expect(examplePositions.map((p) => [p.name, p.ticker, p.price])).toEqual([
+      ['BK Group', 'BOK', 730],
+      ['MTN Rwanda', 'MTNR', 218],
+      ['Bralirwa', 'BLR', 583],
+      ['I&M Bank Rwanda', 'IMR', 127],
+      ['Cimerwa', 'CMR', 168],
+    ]);
     for (const p of examplePositions) expect(Math.abs(p.change)).toBeLessThan(0.05);
+  });
+
+  it("shows each company's own logo, a file the site serves, with its real size", () => {
+    for (const p of examplePositions) {
+      expect(p.logo.src).toMatch(/^\/brands\/rse-[a-z]+\.png$/);
+      expect(existsSync(`public${p.logo.src}`), p.logo.src).toBe(true);
+      const png = readFileSync(`public${p.logo.src}`);
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([p.logo.width, p.logo.height]);
+    }
   });
 
   it('includes a fall, so the strip never reads as a promise that shares only rise', () => {
@@ -92,6 +109,7 @@ describe('MarqueeView', () => {
       m[1]
         .replace(/<svg[\s\S]*?<\/svg>/g, '')
         .replace(/<[^>]+>/g, ' ')
+        .replace(/&amp;/g, '&')
         .replace(/\s+/g, ' ')
         .trim(),
     );
@@ -149,10 +167,14 @@ describe('MarqueeView', () => {
           .phrases.at(-1)!.text,
       );
       expect(at).toBe(lastInvest + 1);
+      // itemText collapses whitespace, French's narrow no-break space before % included.
+      const flat = (v: string) => v.replace(/\s+/gu, ' ');
       for (const p of examplePositions) {
+        expect(items[at]).toContain(p.ticker);
+        // The full name, for screen readers: the ticker alone is cryptic.
         expect(items[at]).toContain(p.name);
-        // itemText collapses whitespace, French's narrow no-break space before % included.
-        expect(items[at]).toContain(formatChange(p.change, l).replace(/\s+/gu, ' '));
+        expect(items[at]).toContain(flat(formatRwf(p.price, l)));
+        expect(items[at]).toContain(flat(formatChange(p.change, l)));
       }
     }
   });
@@ -160,7 +182,18 @@ describe('MarqueeView', () => {
   it('marks each move up or down by sign and arrow as well as colour', () => {
     const out = render('en');
     const trends = [...out.matchAll(/data-trend="(up|down)"/g)].map((m) => m[1]);
-    expect(trends.slice(0, 3)).toEqual(examplePositions.map((p) => (p.change < 0 ? 'down' : 'up')));
+    expect(trends.slice(0, examplePositions.length)).toEqual(
+      examplePositions.map((p) => (p.change < 0 ? 'down' : 'up')),
+    );
+  });
+
+  it('sets each logo beside its ticker, decorative: the name is already in the text', () => {
+    const first = lists(render('en'))[0][2];
+    const imgs = [...first.matchAll(/<img [^>]*>/g)].map((m) => m[0]);
+    expect(imgs.map((i) => i.match(/src="([^"]+)"/)![1])).toEqual(
+      examplePositions.map((p) => p.logo.src),
+    );
+    for (const i of imgs) expect(i).toContain('alt=""');
   });
 
   it('renders the pause toggle hidden until scripts run, labelled in the page language', () => {
@@ -193,7 +226,7 @@ describe('marquee colours', () => {
   });
 
   it('keeps every piece of the positions pill at 4.5:1 or more', () => {
-    for (const fg of [stockTone.name, stockTone.up, stockTone.down]) {
+    for (const fg of [stockTone.name, stockTone.price, stockTone.up, stockTone.down]) {
       expect(contrast(channels(fg), channels(stockTone.pill)), fg).toBeGreaterThanOrEqual(4.5);
     }
     expect(contrast(channels(stockTone.tagText), channels(stockTone.tag))).toBeGreaterThanOrEqual(

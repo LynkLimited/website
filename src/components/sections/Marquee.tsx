@@ -11,7 +11,7 @@ import {
 } from '@phosphor-icons/react/ssr';
 import { getTranslations } from 'next-intl/server';
 import { routing, type Locale } from '@/i18n/routing';
-import { formatChange } from '@/lib/format';
+import { formatChange, formatRwf } from '@/lib/format';
 import {
   examplePositions,
   marqueeGroups,
@@ -112,7 +112,11 @@ function Sparkline({ down }: { down: boolean }) {
   );
 }
 
-/** The simulated positions, always under the "Example" tag: up or down by sign and arrow too. */
+/**
+ * The example positions, always under the "Example" tag: each company's logo, its ticker (its
+ * full name for screen readers), its real price, and a made-up move, up or down by sign and arrow
+ * as well as colour.
+ */
 function Positions({ locale, example }: { locale: Locale; example: string }) {
   return (
     <span className={`marquee-stocks ${stockTone.pill}`}>
@@ -122,8 +126,23 @@ function Positions({ locale, example }: { locale: Locale; example: string }) {
         const Arrow = down ? CaretDown : CaretUp;
         const tone = down ? stockTone.down : stockTone.up;
         return (
-          <span key={p.name} data-trend={down ? 'down' : 'up'} className="marquee-stock">
-            <span className={stockTone.name}>{p.name}</span>
+          <span key={p.ticker} data-trend={down ? 'down' : 'up'} className="marquee-stock">
+            <span className={`marquee-logo ${p.logo.chip}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- static export, fixed-size mark */}
+              <img
+                src={p.logo.src}
+                alt=""
+                width={p.logo.width}
+                height={p.logo.height}
+                decoding="async"
+                loading="lazy"
+              />
+            </span>
+            <span className={`marquee-ticker ${stockTone.name}`}>
+              {p.ticker}
+              <span className="sr-only"> {p.name}</span>
+            </span>
+            <span className={`marquee-price ${stockTone.price}`}>{formatRwf(p.price, locale)}</span>
             <span className={`marquee-change ${tone}`}>
               <Sparkline down={down} />
               <Arrow weight="fill" aria-hidden="true" className="marquee-arrow" />
