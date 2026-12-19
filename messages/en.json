@@ -96,11 +96,39 @@
     "risk": "Investing involves risk. The value of investments can go down as well as up."
   },
   "save": {
-    "heading": "Set a goal and let it grow.",
-    "headingMuted": "Automatic saving, daily, weekly or monthly."
+    "heading": "Savings that work while you sleep.",
+    "headingMuted": "Automatic saving, daily, weekly or monthly.",
+    "fund": "Automatic saving into a professionally managed fund.",
+    "points": {
+      "goal": "Set a goal and let it grow.",
+      "roundup": "Round up your payments.",
+      "withdraw": "Withdraw when you need it."
+    },
+    "photo": {
+      "alt": "A young woman in headphones smiling at her phone.",
+      "caption": "Your goal, a little at a time"
+    }
   },
   "goOut": {
-    "heading": "Save for the big show before tickets drop."
+    "heading": "Kigali, booked.",
+    "headingMuted": "Concerts, matches and festivals, with tickets you can split.",
+    "point": "Save for the big show before tickets drop.",
+    "row": "Concerts, matches and festivals",
+    "split": "Split the ticket with your friends.",
+    "tiles": {
+      "concerts": {
+        "title": "Concerts",
+        "alt": "Fans singing along at a concert, in black and white."
+      },
+      "matches": {
+        "title": "Matches",
+        "alt": "Three friends with painted faces watching a match."
+      },
+      "festivals": {
+        "title": "Festivals",
+        "alt": "Drummers carrying their drums at sunset, at a festival in Kigali."
+      }
+    }
   },
   "howItWorks": {
     "heading": "How it works"

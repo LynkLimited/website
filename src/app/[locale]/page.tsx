@@ -3,9 +3,11 @@ import { Gate } from '@/components/Gate';
 import { Bento } from '@/components/sections/Bento';
 import { Circles } from '@/components/sections/Circles';
 import { Faq } from '@/components/sections/Faq';
+import { GoOut } from '@/components/sections/GoOut';
 import { Hero } from '@/components/sections/Hero';
 import { Invest } from '@/components/sections/Invest';
 import { Marquee } from '@/components/sections/Marquee';
+import { Save } from '@/components/sections/Save';
 import { Section, type SectionTone } from '@/components/ui/Section';
 import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
 import type { Locale } from '@/i18n/routing';
@@ -43,8 +45,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <Bento />
       <Circles />
       <Invest />
-      {placeholder('save', 'default', t('save.heading'), t('save.headingMuted'))}
-      {placeholder('go-out', 'tint', t('goOut.heading'))}
+      <Save />
+      <GoOut />
       {placeholder('how-it-works', 'mist', t('howItWorks.heading'))}
       {placeholder('security', 'dark', t('security.heading'))}
       <Gate claim="socialProof">

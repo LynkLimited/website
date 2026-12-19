@@ -96,11 +96,39 @@
     "risk": "Gushora imari bigira ingaruka mbi. Agaciro k'imari gashobora kugabanuka cyangwa kwiyongera."
   },
   "save": {
-    "heading": "Shyiraho intego, ureke ikure.",
-    "headingMuted": "Kubika byikora, buri munsi, buri cyumweru cyangwa buri kwezi."
+    "heading": "Ubwizigame bukora mu gihe usinziriye.",
+    "headingMuted": "Kubika byikora, buri munsi, buri cyumweru cyangwa buri kwezi.",
+    "fund": "Kuzigama byikora mu kigega gicungwa n'inzobere.",
+    "points": {
+      "goal": "Shyiraho intego, ureke ikure.",
+      "roundup": "Shyira ku ruhande ibisigara ku byo wishyura.",
+      "withdraw": "Bikuza igihe ubikeneye."
+    },
+    "photo": {
+      "alt": "Umukobwa ukiri muto wambaye ecouteurs amwenyura areba telefoni ye.",
+      "caption": "Intego yawe, buhoro buhoro"
+    }
   },
   "goOut": {
-    "heading": "Bika mbere y'uko amatike y'igitaramo gikomeye atangira kugurishwa."
+    "heading": "Kigali, itike mu ntoki.",
+    "headingMuted": "Ibitaramo, imikino n'iserukiramuco, n'amatike mushobora kugabana.",
+    "point": "Bika mbere y'uko amatike y'igitaramo gikomeye atangira kugurishwa.",
+    "row": "Ibitaramo, imikino n'iserukiramuco",
+    "split": "Gabana itike n'inshuti zawe.",
+    "tiles": {
+      "concerts": {
+        "title": "Ibitaramo",
+        "alt": "Abafana baririmbana n'umuhanzi mu gitaramo, mu mabara y'umukara n'umweru."
+      },
+      "matches": {
+        "title": "Imikino",
+        "alt": "Inshuti eshatu zisize amarangi mu maso zireba umukino."
+      },
+      "festivals": {
+        "title": "Iserukiramuco",
+        "alt": "Abavuzi b'ingoma bikoreye ingoma zabo izuba rirenga, mu iserukiramuco i Kigali."
+      }
+    }
   },
   "howItWorks": {
     "heading": "Uko bikora"
