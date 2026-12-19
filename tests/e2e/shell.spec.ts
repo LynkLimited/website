@@ -1,16 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const sectionIds = [
-  'top',
-  'features',
-  'circles',
-  'invest',
-  'save',
-  'go-out',
-  'how-it-works',
-  'security',
-  'faq',
-];
+const sectionIds = ['top', 'features', 'circles', 'invest', 'save', 'go-out', 'security', 'faq'];
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/en/');
@@ -116,8 +106,9 @@ test('skip link is the first tab stop and moves focus to main', async ({ page })
 test('every section id exists exactly once', async ({ page }) => {
   for (const id of sectionIds) await expect(page.locator(`section#${id}`)).toHaveCount(1);
   await expect(page.locator('section#social-proof')).toHaveCount(0);
-  // The final CTA is gone (R52).
+  // The final CTA is gone (R52), and How it works (R77).
   await expect(page.locator('#join')).toHaveCount(0);
+  await expect(page.locator('#how-it-works')).toHaveCount(0);
   await expect(page.locator('h1')).toHaveCount(1);
 });
 

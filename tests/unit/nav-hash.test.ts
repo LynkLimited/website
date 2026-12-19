@@ -19,6 +19,8 @@ describe('safeHash', () => {
     '##save',
     // The final CTA section is gone (R52): its fragment is no longer a section of the page.
     '#join',
+    // How it works is gone too (R77, Daniel: "We don't need that section").
+    '#how-it-works',
   ])('drops %j', (hash) => {
     expect(safeHash(hash)).toBe('');
   });
@@ -41,12 +43,13 @@ describe('pageInfo', () => {
 });
 
 describe('section lists', () => {
-  it('no longer lists the removed final CTA', () => {
+  it('no longer lists the removed final CTA, nor How it works (R77)', () => {
     expect(SECTION_IDS).not.toContain('join');
+    expect(SECTION_IDS).not.toContain('how-it-works');
   });
   it("gives the footer the nav's sections first, then the rest of the page, all real ids", () => {
     expect(FOOTER_ITEMS.slice(0, NAV_ITEMS.length)).toEqual([...NAV_ITEMS]);
-    expect(FOOTER_ITEMS).toEqual([...NAV_ITEMS, 'how-it-works', 'faq']);
+    expect(FOOTER_ITEMS).toEqual([...NAV_ITEMS, 'faq']);
     for (const id of FOOTER_ITEMS) expect(SECTION_IDS).toContain(id);
   });
 });

@@ -17,7 +17,6 @@
     "navigation": "Ibikuru",
     "home": "Ahabanza ha Lynk",
     "joinShort": "Iyandikishe",
-    "howItWorks": "Uko bikora",
     "faq": "Ibibazo"
   },
   "hero": {
@@ -130,14 +129,6 @@
       }
     }
   },
-  "howItWorks": {
-    "heading": "Uko bikora",
-    "steps": [
-      "Iyandikishe ukoresheje nimero ya telefoni n'indangamuntu.",
-      "Shyiramo amafaranga uvuye kuri MTN MoMo cyangwa Airtel Money.",
-      "Zigama, shora imari kandi usohoke."
-    ]
-  },
   "security": {
     "heading": "Umutekano n'icyizere",
     "items": {
@@ -157,6 +148,10 @@
         "title": "Bifunze kuri wowe",
         "body": "Lynk yakozwe ku buryo konti yawe iguma ifunze kuri wowe: PIN, guhuzwa na telefoni yawe n'ubutumwa kuri buri gikorwa."
       }
+    },
+    "photo": {
+      "alt": "Umusore amwenyura areba telefoni ye, yambaye utwumvirizo.",
+      "caption": "Amafaranga yawe, kuri telefoni yawe"
     }
   },
   "socialProof": {
@@ -200,7 +195,11 @@
         "a": "Icyongereza, Ikinyarwanda n'Igifaransa. Hitamo ururimi rwawe igihe cyose muri menu y'indimi.",
         "known": true
       }
-    ]
+    ],
+    "photo": {
+      "alt": "Umugore wambaye igitambaro cyo mu mutwe cy’amabara n’umusore baseka baganira bicaye ku ntebe.",
+      "caption": "Tubiganireho"
+    }
   },
   "footer": {
     "label": "Igice cyo hasi",

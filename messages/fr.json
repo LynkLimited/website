@@ -17,7 +17,6 @@
     "navigation": "Principale",
     "home": "Accueil Lynk",
     "joinShort": "Rejoindre",
-    "howItWorks": "Comment ça marche",
     "faq": "FAQ"
   },
   "hero": {
@@ -130,14 +129,6 @@
       }
     }
   },
-  "howItWorks": {
-    "heading": "Comment ça marche",
-    "steps": [
-      "Inscrivez-vous avec votre numéro de téléphone et votre pièce d’identité.",
-      "Ajoutez de l’argent depuis MTN MoMo ou Airtel Money.",
-      "Épargnez, investissez et sortez."
-    ]
-  },
   "security": {
     "heading": "Sécurité et confiance",
     "items": {
@@ -157,6 +148,10 @@
         "title": "Verrouillé pour vous",
         "body": "Lynk est conçu pour que votre compte reste verrouillé pour vous : code PIN, liaison à l’appareil et alerte à chaque transaction."
       }
+    },
+    "photo": {
+      "alt": "Un jeune homme sourit en regardant son téléphone, écouteurs aux oreilles.",
+      "caption": "Votre argent, sur votre téléphone"
     }
   },
   "socialProof": {
@@ -200,7 +195,11 @@
         "a": "Anglais, kinyarwanda et français. Choisissez la vôtre à tout moment dans le menu des langues.",
         "known": true
       }
-    ]
+    ],
+    "photo": {
+      "alt": "Une femme au foulard coloré et un jeune homme rient en discutant sur un canapé.",
+      "caption": "On en parle"
+    }
   },
   "footer": {
     "label": "Pied de page",

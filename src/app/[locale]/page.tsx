@@ -5,7 +5,6 @@ import { Circles } from '@/components/sections/Circles';
 import { Faq } from '@/components/sections/Faq';
 import { GoOut } from '@/components/sections/GoOut';
 import { Hero } from '@/components/sections/Hero';
-import { HowItWorks } from '@/components/sections/HowItWorks';
 import { Invest } from '@/components/sections/Invest';
 import { Marquee } from '@/components/sections/Marquee';
 import { Save } from '@/components/sections/Save';
@@ -38,8 +37,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   // and every Join link leads to the hero.
   //
   // Surfaces (Daniel: "vary the color... add subtle gray, add dark shade"), no two neighbours
-  // alike: green hero, sun marquee, then light, grey, deep green, light, mint, grey, green,
-  // light FAQ (its questions sit in mint boxes), and the deep green footer.
+  // alike: green hero, sun marquee, then light, grey, deep green, light, mint, green, light FAQ
+  // (its questions sit in mint boxes), and the deep green footer. How it works is gone (R77,
+  // Daniel: "We don't need that section").
   return (
     <>
       <Hero mode={mode} />
@@ -49,7 +49,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <Invest />
       <Save />
       <GoOut />
-      <HowItWorks />
       <Security />
       <Gate claim="socialProof">
         {placeholder('social-proof', 'mist', t('socialProof.heading'))}

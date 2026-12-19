@@ -38,7 +38,6 @@ describe('message catalogues', () => {
         'invest',
         'save',
         'goOut',
-        'howItWorks',
         'security',
         'socialProof',
         'faq',

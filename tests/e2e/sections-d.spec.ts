@@ -132,9 +132,9 @@ test.describe('footer', () => {
         })),
       );
     const hrefs = links.map((l) => l.href);
-    // Section anchors: each one is a real section of the page.
+    // Section anchors: each one is a real section of the page (six since How it works went, R77).
     const anchors = hrefs.filter((h) => h.startsWith('/en/#') && h !== '/en/#waitlist-hero');
-    expect(anchors).toHaveLength(7);
+    expect(anchors).toHaveLength(6);
     for (const href of anchors) {
       await expect(page.locator(`section${href.slice(4)}`)).toHaveCount(1);
     }
@@ -164,7 +164,7 @@ test.describe('footer', () => {
     // Languages.
     for (const l of ['/en/', '/rw/', '/fr/']) expect(hrefs).toContain(l);
     // Nothing else.
-    expect(links).toHaveLength(7 + 3 + 2 + 4 + 2 + 3);
+    expect(links).toHaveLength(6 + 3 + 2 + 4 + 2 + 3);
   });
 
   test('the app links are named in every language', async ({ page }) => {

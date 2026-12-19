@@ -12,7 +12,6 @@ export const SECTION_IDS = [
   'invest',
   'save',
   'go-out',
-  'how-it-works',
   'security',
   'faq',
 ] as const;
@@ -22,11 +21,7 @@ export type SectionId = (typeof SECTION_IDS)[number];
  * The footer's Product column: the nav's sections, then the rest of the page. A later section
  * joins the footer by being added here (and to SECTION_LABEL_KEY).
  */
-export const FOOTER_ITEMS = [
-  ...NAV_ITEMS,
-  'how-it-works',
-  'faq',
-] as const satisfies readonly SectionId[];
+export const FOOTER_ITEMS = [...NAV_ITEMS, 'faq'] as const satisfies readonly SectionId[];
 export type FooterItem = (typeof FOOTER_ITEMS)[number];
 
 /** The `nav` catalogue key that names each linked section. */
@@ -36,7 +31,6 @@ export const SECTION_LABEL_KEY = {
   'go-out': 'goOut',
   circles: 'circles',
   security: 'security',
-  'how-it-works': 'howItWorks',
   faq: 'faq',
 } as const satisfies Record<FooterItem, string>;
 

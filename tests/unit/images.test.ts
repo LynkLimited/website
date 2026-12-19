@@ -36,6 +36,10 @@ it('carries the sections photos: circles, save, invest and the three going-out m
   );
 });
 
+it('carries a photo for Security and one for the FAQ (R77)', () => {
+  expect(names).toEqual(expect.arrayContaining(['security-phone', 'faq-talk']));
+});
+
 it('has an AVIF and a WebP at 480, 960 and 1440, never wider than the original', () => {
   for (const name of names) {
     const img = images[name];

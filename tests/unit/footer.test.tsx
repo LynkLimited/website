@@ -56,7 +56,6 @@ const navLabel = {
   'go-out': en.nav.goOut,
   circles: en.nav.circles,
   security: en.nav.security,
-  'how-it-works': en.nav.howItWorks,
   faq: en.nav.faq,
 };
 
