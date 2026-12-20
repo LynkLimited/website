@@ -13,10 +13,12 @@ export type ClaimFlags = Record<ClaimKey, boolean>;
 // Every flag ships false, with one deliberate exception (appStores, below). Flip one only once the
 // condition in its comment is true and written down.
 export const claims: ClaimFlags = {
-  // Contracts with the licensed partners are signed. Gates the security card and the "built with
-  // licensed partners" wording. Never call Lynk itself licensed, regulated, certified or a bank.
-  // Not gated: the footer's "Investing will be offered through a licensed broker partner, subject
-  // to regulatory approval", Daniel's own words (R90), which promise nothing signed today.
+  // Contracts with the licensed partners are signed. Nothing on the page waits on it since R94:
+  // Daniel asked for the Security card about licensed partners, so it shows, as a commitment in
+  // the future tense that names no regulator. Flip this, and reword that card, once contracts are
+  // signed. Never call Lynk itself licensed, regulated, certified or a bank. Also not gated: the
+  // footer's "Investing will be offered through a licensed broker partner, subject to regulatory
+  // approval", Daniel's own words (R90).
   licensedPartners: false,
   // The fund partner has agreed in writing to the "professionally managed fund" wording on Save.
   fundPartner: false,

@@ -19,7 +19,8 @@ const ICONS = {
 /**
  * The security cards (Task 12): a card with a claim renders only when that claim's flag is true.
  * From 1024px they stretch to the photo beside them (R77): words at the top and the icon at the
- * foot, as in the bento, so titles and bodies line up across cards.
+ * foot, as in the bento, so titles and bodies line up across cards. An odd last card takes the
+ * whole row (R94), so two columns never leave a gap.
  */
 export function SecurityCards({ items, flags }: { items: SecurityItem[]; flags: ClaimFlags }) {
   const shown = items.filter((item) => !item.claim || flags[item.claim]);
@@ -28,7 +29,7 @@ export function SecurityCards({ items, flags }: { items: SecurityItem[]; flags: 
       {shown.map(({ key, title, body }) => {
         const Icon = ICONS[key];
         return (
-          <li key={key}>
+          <li key={key} className="sm:last:odd:col-span-2">
             <article className="flex h-full flex-col rounded-2xl bg-green-950 p-6 sm:p-8">
               <span
                 aria-hidden="true"

@@ -7,9 +7,11 @@ import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
 import { claims } from '@/content/claims';
 
 /**
- * Security and trust (R76, Task 12), on green-900. Only what is true today shows: "Licensed
- * partners" waits for signed contracts and "Data stays in Rwanda" for live hosting there
- * (claims.ts). The two that show are worded as design.
+ * Security and trust (R76, Task 12), on green-900. Only what is true today shows: "Data stays in
+ * Rwanda" waits for live hosting there (claims.ts). "Licensed partners" (R94, Daniel: "we partner
+ * with licensed partners and established players in the field for any service that we render")
+ * is a commitment in the future tense, like the FAQ's "Who holds my money?", and names no
+ * regulator until contracts are signed. The others are worded as design.
  *
  * R77 (Daniel: "can they both have images?"): a real photo joins the cards as one set of tiles,
  * 16px apart. Three items in reading order, heading, photo, cards: one under another on a phone;
@@ -56,7 +58,7 @@ export function Security() {
             flags={claims}
             items={[
               item('yourName'),
-              item('licensed', 'licensedPartners'),
+              item('licensed'),
               item('dataInRwanda', 'dataInRwanda'),
               item('locked'),
             ]}
