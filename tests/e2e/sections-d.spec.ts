@@ -138,8 +138,9 @@ test.describe('footer', () => {
     await page.goto('/en/');
     await expect(footer(page)).toHaveCSS('background-color', 'rgb(9, 37, 26)');
     await expect(footer(page)).toContainText(
-      'Lynk is a technology company, not a bank. Investing will be offered through a licensed broker partner, subject to regulatory approval. Lynk does not give financial advice. The value of shares can go down as well as up, and you could get back less than you invest.',
+      'Lynk is a technology company, not a bank. Investing will be offered through a licensed broker partner, subject to regulatory approval.',
     );
+    await expect(footer(page)).not.toContainText(/financial advice|value of shares/);
     await expect(footer(page)).not.toContainText(/provided by licensed partners/i);
     await expect(footer(page)).not.toContainText('Indian Type Foundry');
     await expect(footer(page)).not.toContainText('Typeface');
