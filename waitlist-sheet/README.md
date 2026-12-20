@@ -32,12 +32,15 @@ answers `200`:
 
 | Body                            | Meaning                                         |
 | ------------------------------- | ----------------------------------------------- |
-| `{"status":"joined"}`           | Added (also what a bot that fills `hp` sees)    |
-| `{"status":"already_joined"}`   | The number is already on the list               |
+| `{"status":"joined"}`           | Added, already on the list, or a bot (`hp`)     |
 | `{"error":"invalid_phone"}`     | Not a Rwandan mobile number                     |
 | `{"error":"consent_required"}`  | Consent missing                                 |
 | `{"error":"rate_limited"}`      | More than 60 sign-ups in the current minute     |
 | `{"error":"busy"}` / `"server"` | Another sign-up held the lock, or Google failed |
+
+A number that is already on the list gets the same `joined` answer and no second row, so nobody
+can use the form to check whether someone else's number is listed (Apps Script cannot rate-limit
+per person to contain that). The site still understands `already_joined`, for a future backend.
 
 Without JavaScript the form posts here directly and gets a short page in its language that links
 back to the site (`target="_top"`, as Apps Script pages need).
