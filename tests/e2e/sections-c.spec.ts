@@ -35,16 +35,33 @@ test.describe('How it works is gone (R77)', () => {
 });
 
 test.describe('Security', () => {
-  test('exactly the two cards that are true today', async ({ page }) => {
+  test('three cards, the partners one in the future tense (R94)', async ({ page }) => {
     await page.goto('/en/');
     const cards = page.locator('#security article');
-    await expect(cards).toHaveCount(2);
+    await expect(cards).toHaveCount(3);
     expect((await cards.locator('h3').allInnerTexts()).map((t) => t.trim())).toEqual([
       'Your money, your name',
+      'Licensed partners',
       'Locked to you',
     ]);
     // Worded as design, not as a promise already kept.
     await expect(cards.first()).toContainText('Lynk is designed so');
+    // Daniel (R94): licensed partners and established players for every service. Before launch,
+    // a commitment: "will", like the FAQ's "Who holds my money?".
+    await expect(cards.nth(1)).toHaveText(
+      /Every Lynk service will be delivered with licensed partners and established players in its field\. They, not Lynk, will hold your money\./,
+    );
+  });
+
+  test('from 640px the third card takes the whole row, so no gap is left', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/en/');
+    const list = await page.locator('#security ul[role=list]').boundingBox();
+    const cards = page.locator('#security ul[role=list] > li');
+    const first = (await cards.nth(0).boundingBox())!;
+    const last = (await cards.nth(2).boundingBox())!;
+    expect(first.width).toBeLessThan(list!.width / 2);
+    expect(Math.abs(last.width - list!.width)).toBeLessThanOrEqual(1);
   });
 
   test('no unsigned claim anywhere on the page, and social proof stays hidden', async ({
