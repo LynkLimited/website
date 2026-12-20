@@ -271,7 +271,8 @@ test.describe('motion with the scroll: Tickets only (R85)', () => {
 test.describe('money on the move', () => {
   test('dots flow along the Pay and split-ticket route lines', async ({ page }) => {
     await page.goto('/en/');
-    const flows = page.locator('path[data-flow]');
+    // The partner hub's lines flow too (R95); hub.spec.ts covers those.
+    const flows = page.locator('main section:not(#partners) path[data-flow]');
     await expect(flows).toHaveCount(2);
     await expect(page.locator('#features [data-card="pay"] path[data-flow]')).toHaveCount(1);
     await expect(page.locator('#tickets [data-split] path[data-flow]')).toHaveCount(1);

@@ -68,6 +68,18 @@
       }
     }
   },
+  "hub": {
+    "heading": "Lynk sits in the middle.",
+    "rest": "Pay in from mobile money or your bank. Invest in shares and funds, or get tickets.",
+    "list": "What Lynk links to",
+    "roles": {
+      "mobileMoney": "Mobile money",
+      "bank": "Bank",
+      "sharesBonds": "Shares and bonds",
+      "funds": "Funds",
+      "tickets": "Tickets"
+    }
+  },
   "circles": {
     "heading": "Your ikimina, without the notebook.",
     "headingMuted": "Save, invest or plan a trip with friends, family or colleagues.",

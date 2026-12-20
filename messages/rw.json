@@ -68,6 +68,18 @@
       }
     }
   },
+  "hub": {
+    "heading": "Lynk iri hagati.",
+    "rest": "Shyiramo amafaranga uyakuye kuri mobile money cyangwa kuri banki yawe. Shora mu migabane no mu bigega, cyangwa ugure amatike.",
+    "list": "Ibyo Lynk ihuza",
+    "roles": {
+      "mobileMoney": "Mobile money",
+      "bank": "Banki",
+      "sharesBonds": "Imigabane n’impapuro mpeshamwenda",
+      "funds": "Ibigega",
+      "tickets": "Amatike"
+    }
+  },
   "circles": {
     "heading": "Ikimina cyawe, nta gatabo.",
     "headingMuted": "Bika, shora imari cyangwa utegure urugendo n'inshuti, umuryango cyangwa abakorana.",

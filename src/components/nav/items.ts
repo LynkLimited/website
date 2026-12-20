@@ -8,6 +8,7 @@ export type NavItem = (typeof NAV_ITEMS)[number];
 export const SECTION_IDS = [
   'top',
   'features',
+  'partners',
   'circles',
   'invest',
   'save',

@@ -68,6 +68,18 @@
       }
     }
   },
+  "hub": {
+    "heading": "Lynk au centre.",
+    "rest": "Payez depuis le mobile money ou votre banque. Investissez dans des actions et des fonds, ou prenez vos billets.",
+    "list": "Ce que Lynk relie",
+    "roles": {
+      "mobileMoney": "Mobile money",
+      "bank": "Banque",
+      "sharesBonds": "Actions et obligations",
+      "funds": "Fonds",
+      "tickets": "Billets"
+    }
+  },
   "circles": {
     "heading": "Votre ikimina, sans le cahier.",
     "headingMuted": "Épargnez, investissez ou organisez un voyage avec vos amis, votre famille ou vos collègues.",
