@@ -1,3 +1,4 @@
+import { withBase } from '@/lib/base-path';
 import type { ReactNode } from 'react';
 import { DownloadSimple } from '@phosphor-icons/react/ssr';
 import { LogoMark, wordTone, type LogoVariant } from '@/components/brand/Logo';
@@ -103,7 +104,7 @@ export function PressKit({ locale }: { locale: Locale }) {
             {FILES.map((f) => (
               <li key={f.id} className="border-b border-line">
                 <a
-                  href={f.href}
+                  href={withBase(f.href)}
                   download=""
                   className="group focus-ring flex items-center gap-4 rounded-sm py-4"
                 >
@@ -112,7 +113,7 @@ export function PressKit({ locale }: { locale: Locale }) {
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- static export, the file itself */}
                     <img
-                      src={f.href}
+                      src={withBase(f.href)}
                       alt=""
                       width={f.width}
                       height={f.height}
@@ -173,7 +174,7 @@ export function PressKit({ locale }: { locale: Locale }) {
             {fill(c.contact.body, {
               ...contactLinks,
               press: (
-                <a href={`/${locale}/press/`} className={inlineLink}>
+                <a href={withBase(`/${locale}/press/`)} className={inlineLink}>
                   {c.contact.press}
                 </a>
               ),

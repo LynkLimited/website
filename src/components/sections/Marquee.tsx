@@ -1,3 +1,4 @@
+import { withBase } from '@/lib/base-path';
 import {
   CaretDown,
   CaretUp,
@@ -130,7 +131,7 @@ function Positions({ locale, example }: { locale: Locale; example: string }) {
             <span className={`marquee-logo ${p.logo.chip}`}>
               {/* eslint-disable-next-line @next/next/no-img-element -- static export, fixed-size mark */}
               <img
-                src={p.logo.src}
+                src={withBase(p.logo.src)}
                 alt=""
                 width={p.logo.width}
                 height={p.logo.height}

@@ -1,3 +1,4 @@
+import { withBase } from '@/lib/base-path';
 import { Ticket, TrendUp, UsersThree } from '@phosphor-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import { FlagRW } from '@/components/brand/FlagRW';
@@ -75,7 +76,7 @@ export function Hero({ mode }: { mode: WaitlistMode }) {
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- static export, fixed-size mark */}
               <img
-                src="/brands/mtn-momo.png"
+                src={withBase('/brands/mtn-momo.png')}
                 alt={t('hero.payMomo')}
                 width={24}
                 height={24}
@@ -86,7 +87,7 @@ export function Hero({ mode }: { mode: WaitlistMode }) {
               <span className="sr-only">{t('hero.payAnd')}</span>
               {/* eslint-disable-next-line @next/next/no-img-element -- static export, fixed-size mark */}
               <img
-                src="/brands/airtel-money.png"
+                src={withBase('/brands/airtel-money.png')}
                 alt={t('hero.payAirtel')}
                 width={21}
                 height={28}

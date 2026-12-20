@@ -1,3 +1,4 @@
+import { withBase } from '@/lib/base-path';
 import { Bank, ChartPieSlice, Clock, Coins } from '@phosphor-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import { examplePositions } from '@/components/sections/marquee-bands';
@@ -54,7 +55,7 @@ export function Invest() {
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- static export, fixed-size mark */}
                   <img
-                    src={p.logo.src}
+                    src={withBase(p.logo.src)}
                     alt=""
                     width={p.logo.width}
                     height={p.logo.height}

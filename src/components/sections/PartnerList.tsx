@@ -1,3 +1,4 @@
+import { withBase } from '@/lib/base-path';
 import { useTranslations } from 'next-intl';
 import { Section } from '@/components/ui/Section';
 import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
@@ -35,7 +36,7 @@ export function PartnerList({ flags = claims }: { flags?: ClaimFlags } = {}) {
                 <span className="flex h-16 w-24 shrink-0 items-center justify-center rounded-xl bg-white p-2.5 ring-1 ring-line">
                   {/* eslint-disable-next-line @next/next/no-img-element -- static export, fixed-size logo */}
                   <img
-                    src={logo.src}
+                    src={withBase(logo.src)}
                     alt=""
                     width={logo.width}
                     height={logo.height}

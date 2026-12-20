@@ -67,10 +67,12 @@ whole flow can be reviewed; it shows no notice (R57).)
 
 There is no `elapsedMs` in this form (no JavaScript to measure it).
 
-**Response:** `303 See Other` to `/{locale}/?joined=1#joined`, where `locale` comes from the form.
-The hero then shows the confirmation through a CSS `:target` rule (a static page cannot read the
-query string without JavaScript). On invalid input, redirect to `/{locale}/` (any message is up to
-the backend; the site has no no-JS error page).
+**Response:** `303 See Other` to `{SITE}/{locale}/?joined=1#joined`, where `locale` comes from the
+form and `{SITE}` is the site's fixed address, folder included: `https://lynklimited.github.io/website`
+while it is on GitHub Pages (R103). The backend is on another origin, so a bare `/{locale}/` would
+land on the backend itself. The hero then shows the confirmation through a CSS `:target` rule (a
+static page cannot read the query string without JavaScript). On invalid input, redirect to
+`{SITE}/{locale}/` (any message is up to the backend; the site has no no-JS error page).
 
 ### Abuse limits
 
@@ -91,7 +93,9 @@ form has room for it.
 
 ## 4. Cross-origin settings
 
-The site posts from the production and preview origins.
+The site posts from the production and preview origins. On GitHub Pages (R103) the production
+origin is `https://lynklimited.github.io` (an origin has no path, so the `/website` folder is not
+part of it).
 
 - Allow only those two origins in `Access-Control-Allow-Origin` (echo the matching origin, never `*`
   in production), with `Access-Control-Allow-Methods: POST, OPTIONS` and
@@ -102,7 +106,7 @@ The site posts from the production and preview origins.
 ## 5. Security requirements for the backend
 
 - **No open redirect.** Build the redirect target only from a `locale` validated against
-  `en|rw|fr` (`/{locale}/?joined=1#joined`). Never use any other request value, `Referer`, `Origin`
+  `en|rw|fr` (`{SITE}/{locale}/?joined=1#joined`, `{SITE}` fixed in the backend's config). Never use any other request value, `Referer`, `Origin`
   or a `next` parameter in it.
 - **CORS** limited to the production and preview origins, without credentials (section 4).
 - **Never log full phone numbers.** Log at most the last 3 digits, or a salted hash.

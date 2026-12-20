@@ -1,5 +1,6 @@
 'use client';
 
+import { withBase } from '@/lib/base-path';
 import type { ReactNode } from 'react';
 import { joinClick } from '@/lib/waitlist/focus';
 
@@ -18,7 +19,7 @@ export function JoinLink({
   children: ReactNode;
 }) {
   return (
-    <a href={`/${locale}/#waitlist-hero`} onClick={joinClick} className={className}>
+    <a href={withBase(`/${locale}/#waitlist-hero`)} onClick={joinClick} className={className}>
       {children}
     </a>
   );

@@ -1,3 +1,4 @@
+import { withBase } from '@/lib/base-path';
 import { images, type ImageName } from '@/content/images';
 
 /**
@@ -23,14 +24,14 @@ export function Picture({
 }) {
   const img = images[name];
   const set = (ext: string) =>
-    img.widths.map((w) => `/images/${name}-${w}.${ext} ${w}w`).join(', ');
+    img.widths.map((w) => `${withBase(`/images/${name}-${w}.${ext}`)} ${w}w`).join(', ');
   const fallback = img.widths[Math.min(1, img.widths.length - 1)];
   return (
     <picture>
       <source type="image/avif" srcSet={set('avif')} sizes={sizes} />
       <source type="image/webp" srcSet={set('webp')} sizes={sizes} />
       <img
-        src={`/images/${name}-${fallback}.webp`}
+        src={withBase(`/images/${name}-${fallback}.webp`)}
         alt={alt}
         width={img.width}
         height={img.height}

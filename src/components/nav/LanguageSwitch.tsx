@@ -1,5 +1,6 @@
 'use client';
 
+import { withBase } from '@/lib/base-path';
 import { CaretDown, Globe } from '@phosphor-icons/react';
 import { LanguageFlag } from '@/components/brand/Flags';
 import { usePathname } from 'next/navigation';
@@ -31,7 +32,7 @@ function useSectionHash() {
 }
 
 const hrefFor = (to: string, suffix: string, hash: string) =>
-  `/${to}/${suffix}${suffix ? '' : hash}`;
+  withBase(`/${to}/${suffix}${suffix ? '' : hash}`);
 
 const onChoose = (from: Locale, to: string) => () => {
   if (to !== from) track('language_change', { from, to });
