@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { blog, POSTS } from '@/content/pages/blog';
+import { POST_BODIES, readingMinutes } from '@/content/pages/posts';
 import { press, RELEASES } from '@/content/pages/press';
 import { COLOURS, FILES, pressKit } from '@/content/pages/press-kit';
 import { routing } from '@/i18n/routing';
@@ -79,5 +80,48 @@ describe('press kit', () => {
         expect(body.toString('utf8')).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
       }
     }
+  });
+});
+
+describe('blog posts (R97)', () => {
+  it.each(POSTS.map((p) => p.id))(
+    '%s reads the same in every language: blocks, link tokens, nothing empty',
+    (id) => {
+      const { body, amounts } = POST_BODIES[id];
+      const en = strings(body.en);
+      for (const locale of routing.locales) {
+        const here = strings(body[locale]);
+        expect(here.map(([p]) => p)).toEqual(shape(body.en));
+        here.forEach(([path, text], i) => {
+          expect(text.trim(), `${locale}${path}`).not.toBe('');
+          expect(tokens(text), `${locale}${path}`).toEqual(tokens(en[i][1]));
+          // Every {amount} is one the post defines, formatted per language when shown.
+          for (const t of tokens(text)) expect(Object.keys(amounts)).toContain(t);
+        });
+      }
+    },
+  );
+
+  it.each(POSTS.map((p) => p.id))('%s opens with a paragraph and has sections', (id) => {
+    const { body } = POST_BODIES[id];
+    for (const locale of routing.locales) {
+      expect(Object.keys(body[locale][0])).toEqual(['p']);
+      expect(body[locale].filter((b) => 'h' in b).length).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it('the sums the posts state add up', () => {
+    const save = POST_BODIES['weekly-saving'].amounts;
+    expect(save.weekly * 52).toBe(save.year);
+    expect(save.goal / 25).toBe(save.perWeek);
+    expect(save.rounded).toBeGreaterThan(save.price);
+    const tickets = POST_BODIES['split-tickets'].amounts;
+    expect(tickets.ticket / 8).toBe(tickets.perWeek);
+  });
+
+  it('reading time is words at 200 a minute, rounded up, at least one', () => {
+    expect(readingMinutes([{ p: 'one' }])).toBe(1);
+    expect(readingMinutes([{ h: 'two words' }, { p: 'word '.repeat(398) }])).toBe(2);
+    expect(readingMinutes([{ list: ['a b'] }, { steps: ['c '.repeat(400)] }])).toBe(3);
   });
 });

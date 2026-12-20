@@ -1,3 +1,5 @@
+import { POSTS } from '@/content/pages/blog';
+
 export const NAV_ITEMS = ['save', 'invest', 'tickets', 'circles', 'security'] as const;
 export type NavItem = (typeof NAV_ITEMS)[number];
 
@@ -46,7 +48,15 @@ export const LANGUAGES = [
   { locale: 'fr', name: 'Français', code: 'FR' },
 ] as const;
 
-const PAGE_SUFFIXES = ['privacy/', 'terms/', 'blog/', 'press/', 'press-kit/'] as const;
+/** Pages other than home, which the language switch keeps you on: each blog post too (R97). */
+const PAGE_SUFFIXES: readonly string[] = [
+  'privacy/',
+  'terms/',
+  'blog/',
+  'press/',
+  'press-kit/',
+  ...POSTS.map((p) => `blog/${p.id}/`),
+];
 
 /**
  * Where we are, derived from the pathname but only ever from allow-lists: `suffix` is `''` or one
@@ -55,6 +65,6 @@ const PAGE_SUFFIXES = ['privacy/', 'terms/', 'blog/', 'press/', 'press-kit/'] as
 export function pageInfo(pathname: string | null, locale: string) {
   const path = (pathname ?? '').replace(/\/+$/, '');
   const rest = path.startsWith(`/${locale}/`) ? `${path.slice(locale.length + 2)}/` : '';
-  const suffix = (PAGE_SUFFIXES as readonly string[]).includes(rest) ? rest : '';
+  const suffix = PAGE_SUFFIXES.includes(rest) ? rest : '';
   return { suffix, isHome: path === `/${locale}` };
 }

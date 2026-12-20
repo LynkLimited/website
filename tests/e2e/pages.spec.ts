@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { blog, POSTS } from '../../src/content/pages/blog';
 import { textContrasts } from './helpers/contrast';
 
 /**
@@ -180,5 +181,86 @@ test.describe('press kit', () => {
     const contact = page.locator('[data-press-contact]');
     await expect(contact.locator('a[href="mailto:hello@lynkinvest.app"]')).toHaveCount(1);
     await expect(contact.locator('a[href="/en/press/"]')).toHaveCount(1);
+  });
+});
+
+/** The four posts, written (R97). Daniel: "yes, write the four blog posts". */
+const LOCALES = ['en', 'fr', 'rw'] as const;
+
+for (const post of POSTS) {
+  for (const locale of LOCALES) {
+    test(`/${locale}/blog/${post.id}/ is a finished post in its own language`, async ({ page }) => {
+      const res = await page.goto(`/${locale}/blog/${post.id}/`);
+      expect(res!.status()).toBe(200);
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(page.locator('main h1')).toHaveText(blog[locale].posts[post.id].title);
+      await expect(page.locator('#site-footer')).toBeVisible();
+      expect(await page.locator('main').innerText()).not.toMatch(
+        /\b(demo|placeholder|lorem|ipsum|mock|sample|TODO)\b|\{\w+\}/i,
+      );
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
+      const low = (await textContrasts(page.locator('main'))).filter((c) => c.ratio < 4.5);
+      expect(low).toEqual([]);
+      await expect(page.locator(`#site-nav a[hreflang="fr"]`).first()).toHaveAttribute(
+        'href',
+        `/fr/blog/${post.id}/`,
+      );
+    });
+  }
+}
+
+test.describe('a blog post', () => {
+  test('the blog index leads to each post', async ({ page }) => {
+    await page.goto('/en/blog/');
+    const hrefs = await page
+      .locator('[data-post] h2 a')
+      .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    expect(hrefs).toEqual(POSTS.map((p) => `/en/blog/${p.id}/`));
+    await page.locator('[data-post] h2 a').first().click();
+    await expect(page).toHaveURL(/\/en\/blog\/ikimina\/$/);
+    await expect(page.locator('main h1')).toHaveText(blog.en.posts.ikimina.title);
+  });
+
+  test('topic, date, reading time and photo, then the way back and three more posts', async ({
+    page,
+  }) => {
+    await page.goto('/en/blog/shares-bonds/');
+    const article = page.locator('main article');
+    const meta = article.locator('[data-post-meta]');
+    await expect(meta).toContainText('Investing');
+    await expect(meta.locator('time')).toHaveAttribute('datetime', '2026-12-15');
+    await expect(meta).toContainText(/\d+ min read/);
+    await expect(article.locator('[data-post-hero] img')).toHaveCount(1);
+    expect(await article.locator('[data-post-body] h2').count()).toBeGreaterThanOrEqual(2);
+    await expect(page.locator('main a[href="/en/blog/"]').first()).toHaveText(/All posts/);
+    // Under the "More from the blog" heading, each title is a level below it.
+    const more = page.locator('[data-more] [data-post] h3 a');
+    await expect(more).toHaveCount(3);
+    const hrefs = await more.evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    expect(hrefs).toEqual(
+      POSTS.filter((p) => p.id !== 'shares-bonds').map((p) => `/en/blog/${p.id}/`),
+    );
+  });
+
+  test('the investing post carries the risk line and the broker sentence', async ({ page }) => {
+    await page.goto('/en/blog/shares-bonds/');
+    const body = page.locator('[data-post-body]');
+    await expect(body).toContainText(
+      'Investing involves risk. The value of investments can go down as well as up.',
+    );
+    await expect(body).toContainText(
+      'Investing will be offered through a licensed broker partner, subject to regulatory approval.',
+    );
+  });
+
+  test('amounts are written the way the page language writes francs', async ({ page }) => {
+    await page.goto('/en/blog/weekly-saving/');
+    await expect(page.locator('[data-post-body]')).toContainText('RWF 2,000 a week');
+    await page.goto('/fr/blog/weekly-saving/');
+    expect(await page.locator('[data-post-body]').innerText()).toMatch(/2\s000\sRWF/);
+    await page.goto('/rw/blog/weekly-saving/');
+    await expect(page.locator('[data-post-body]')).toContainText('RWF 2.000');
   });
 });
