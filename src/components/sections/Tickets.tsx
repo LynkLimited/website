@@ -156,6 +156,7 @@ function Face({
           name={name}
           alt=""
           sizes={`${Math.round(56 * zoom)}px`}
+          zoom={false}
           className="h-full w-full"
         />
       </span>

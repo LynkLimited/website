@@ -14,6 +14,12 @@ const num = (v: string) => (v === 'none' ? 1 : parseFloat(v));
 const scaleOf = (l: Locator) => l.evaluate((el) => getComputedStyle(el).scale).then(num);
 const style = (l: Locator, prop: 'rotate' | 'translate' | 'opacity' | 'backgroundColor') =>
   l.evaluate((el, p) => getComputedStyle(el)[p], prop);
+/** How far an element is zoomed by its transform (R93's photo zoom); 1 when it has none. */
+const zoomOf = (l: Locator) =>
+  l.evaluate((el) => {
+    const t = getComputedStyle(el).transform;
+    return t === 'none' ? 1 : new DOMMatrix(t).a;
+  });
 const ready = (page: Page) =>
   page.locator('html[data-motion-ready]').waitFor({ state: 'attached' });
 
@@ -97,15 +103,16 @@ test.describe('bento cards under a mouse (R85, R88)', () => {
     });
   }
 
-  test('only the arrow moves; the photo and icon stay as they are', async ({ page }) => {
+  test('the arrow answers and the photo zooms a touch (R93); the icon stays', async ({ page }) => {
     await page.goto('/en/');
     await hoverCard(page, 'invest');
     const c = card(page, 'invest');
     await expect.poll(() => scaleOf(c.locator('[data-chip-face]'))).toBeGreaterThan(1);
-    expect(await scaleOf(c.locator('[data-card-photo] img'))).toBe(1);
+    await expect.poll(() => zoomOf(c.locator('[data-card-photo] img'))).toBeGreaterThan(1.02);
     expect(await scaleOf(c.locator('[data-card-icon]'))).toBe(1);
     for (const other of ['save', 'tickets', 'circles']) {
       expect(await scaleOf(card(page, other).locator('[data-chip-face]'))).toBe(1);
+      expect(await zoomOf(card(page, other).locator('[data-card-photo] img'))).toBe(1);
     }
   });
 
@@ -122,6 +129,66 @@ test.describe('bento cards under a mouse (R85, R88)', () => {
     await expect.poll(() => style(chip, 'backgroundColor')).not.toBe(restChip);
     expect(await style(c.locator('[data-arrow="out"]'), 'translate')).toBe('none');
     expect(await scaleOf(chip)).toBe(1);
+    await context.close();
+  });
+});
+
+test.describe('photos under a mouse (R93)', () => {
+  test.skip(({ isMobile }) => isMobile, 'hover needs a mouse');
+
+  // Daniel: "if images are hovered on... even though they're not links, let it add a subtle zoom
+  // in". Every photo zooms a touch inside its frame; logos, marks and the little faces do not.
+  const FRAMES = [
+    '#top [data-moment]',
+    '#save figure',
+    '#tickets [data-m="photo"]',
+    '#circles figure',
+    '#security figure',
+    '#faq figure',
+  ];
+
+  async function hoverCentre(page: Page, frame: Locator) {
+    await frame.scrollIntoViewIfNeeded();
+    const b = (await frame.boundingBox())!;
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 });
+  }
+
+  for (const sel of FRAMES) {
+    test(`${sel}: the photo zooms in a little and settles back`, async ({ page }) => {
+      await page.goto('/en/');
+      const frame = page.locator(sel).first();
+      const img = frame.locator('img');
+      expect(await zoomOf(img)).toBe(1);
+      await hoverCentre(page, frame);
+      await expect.poll(() => zoomOf(img)).toBeGreaterThan(1.02);
+      await page.waitForTimeout(900);
+      // Subtle: a few per cent, and the frame keeps its size (the photo is clipped to it).
+      expect(await zoomOf(img)).toBeLessThan(1.06);
+      expect(await zoomOf(frame)).toBe(1);
+      await page.mouse.move(2, 2);
+      await expect.poll(() => zoomOf(img)).toBe(1);
+    });
+  }
+
+  test('logos and the little faces stay as they are', async ({ page }) => {
+    await page.goto('/en/');
+    for (const sel of ['#invest [data-board] img', '#tickets [data-face]', '#top .pay-line img']) {
+      const el = page.locator(sel).first();
+      await hoverCentre(page, el);
+      await page.waitForTimeout(800);
+      const img = (await el.evaluate((n) => n.tagName)) === 'IMG' ? el : el.locator('img');
+      expect(await zoomOf(img)).toBe(1);
+    }
+  });
+
+  test('under reduced motion a photo does not zoom', async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await page.goto('http://localhost:4173/en/');
+    const frame = page.locator('#save figure');
+    await hoverCentre(page, frame);
+    await page.waitForTimeout(800);
+    expect(await zoomOf(frame.locator('img'))).toBe(1);
     await context.close();
   });
 });
