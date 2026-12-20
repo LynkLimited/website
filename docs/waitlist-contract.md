@@ -1,5 +1,10 @@
 # Waitlist endpoint contract
 
+**Live backend (R104): a Google Sheet.** `waitlist-sheet/Code.gs` is a Google Apps Script web app
+that implements this contract within what Apps Script allows: it always answers `200` with the
+result in the body (section 1), and it cannot see IP addresses, so it limits sign-ups per minute
+overall. Its set-up is in `waitlist-sheet/README.md`.
+
 Handoff to the backend project. The site is a static export, so the endpoint is the only place a
 phone number is handled. The site reads it from `NEXT_PUBLIC_WAITLIST_ENDPOINT`, which must be an
 `https://` URL (no username or password). A production build fails without it (or with a non-https value). For a local build
@@ -7,7 +12,10 @@ without a backend, use `LYNK_PREVIEW=1 npm run build`; the form then shows "not 
 
 ## 1. JSON request (JavaScript on)
 
-`POST` with `Content-Type: application/json`, no cookies, no referrer.
+`POST` with `Content-Type: text/plain;charset=utf-8` and the JSON below as the body, no cookies,
+no referrer. Plain text makes it a simple request with no CORS preflight (Apps Script cannot answer
+one); a backend should parse the body as JSON whatever the content type says. The site follows
+redirects (Apps Script answers through one to `script.googleusercontent.com`).
 
 ```json
 {
@@ -36,8 +44,11 @@ it reads only the status code plus the exact strings below.
 
 | Status          | Body                                         | Meaning                    |
 | --------------- | -------------------------------------------- | -------------------------- |
-| `201`           | `{ "status": "joined" }`                     | Joined                     |
+| `201` or `200`  | `{ "status": "joined" }`                     | Joined                     |
 | `200`           | `{ "status": "already_joined" }`             | Number is already listed   |
+| `200`           | `{ "error": "invalid_phone" }`               | Bad number                 |
+| `200`           | `{ "error": "consent_required" }`            | Consent missing            |
+| `200`           | `{ "error": "rate_limited" }`                | Rate limited               |
 | `422`           | `{ "error": "invalid_phone" }`               | Bad number                 |
 | `422`           | `{ "error": "consent_required" }`            | Consent missing            |
 | `429`           | none                                         | Rate limited               |
@@ -78,8 +89,8 @@ static page cannot read the query string without JavaScript). On invalid input, 
 
 - **Rate-limit per phone number and per IP.** The distinct `already_joined` response lets anyone
   test whether a number is on the list, and the limits also bound SMS abuse.
-- **Never answer the JSON request with a 3xx.** The site fetches with `redirect: 'error'`, so a
-  redirect counts as a network failure. Redirects belong to the form POST only.
+- **A redirect is followed** (R104: Apps Script always answers through one). The site still reads
+  only the status code and the exact strings above.
 
 ## 3. Bot checks are server-side
 

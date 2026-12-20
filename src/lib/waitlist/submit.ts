@@ -24,9 +24,20 @@ async function readJson(res: Response): Promise<Record<string, unknown>> {
   }
 }
 
+/** The result named in a response body, read only as one of these exact strings. */
+function fromBody(body: Record<string, unknown>): WaitlistResult {
+  const { status, error: code } = body;
+  if (status === 'joined' || status === 'already_joined') return { kind: status };
+  if (code === 'invalid_phone' || code === 'consent_required' || code === 'rate_limited') {
+    return { kind: code };
+  }
+  return error;
+}
+
 /**
- * Posts the sign-up. Only the status code and two exact strings are ever read from the response,
- * so server text can never reach the page.
+ * Posts the sign-up. Only the status code and a few exact strings are ever read from the response,
+ * so server text can never reach the page. The Google Sheet (R104, waitlist-sheet/Code.gs) always
+ * answers 200 with the result in the body; a server that can set status codes may use 201 and 429.
  */
 export async function submitWaitlist(
   endpoint: string,
@@ -39,18 +50,18 @@ export async function submitWaitlist(
   try {
     const res = await fetchImpl(endpoint, {
       method: 'POST',
-      redirect: 'error',
+      // Apps Script answers through a redirect to script.googleusercontent.com.
+      redirect: 'follow',
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
-      headers: { 'Content-Type': 'application/json' },
+      // Plain text makes this a simple request: no CORS preflight, which Apps Script cannot answer.
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
     if (res.status === 201) return { kind: 'joined' };
     if (res.status === 429) return { kind: 'rate_limited' };
-    if (res.status === 200) {
-      return (await readJson(res)).status === 'already_joined' ? { kind: 'already_joined' } : error;
-    }
+    if (res.status === 200) return fromBody(await readJson(res));
     if (res.status === 422) {
       const { error: code } = await readJson(res);
       return code === 'invalid_phone' || code === 'consent_required' ? { kind: code } : error;
