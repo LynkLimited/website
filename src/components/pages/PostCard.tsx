@@ -1,3 +1,4 @@
+import { withBase } from '@/lib/base-path';
 import { Picture } from '@/components/ui/Picture';
 import { blog, postHref, type POSTS } from '@/content/pages/blog';
 import type { Locale } from '@/i18n/routing';
@@ -78,7 +79,7 @@ export function PostCard({
           className={`mt-2 font-bold [font-stretch:82%] text-ink ${featured ? 'text-card lg:text-[2rem] lg:leading-[1.15]' : 'text-card'}`}
         >
           <a
-            href={postHref(locale, post.id)}
+            href={withBase(postHref(locale, post.id))}
             className="focus-ring rounded-sm decoration-green-500 decoration-2 underline-offset-4 group-hover:underline after:absolute after:inset-0 after:content-['']"
           >
             {copy.title}

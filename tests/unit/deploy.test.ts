@@ -47,3 +47,40 @@ describe('Cloudflare Pages headers (public/_headers)', () => {
     );
   });
 });
+
+/**
+ * GitHub Pages (R103). Daniel: "make the repo public and then host on Github pages". A push to
+ * main builds the live site under the folder GitHub gives it and deploys it.
+ */
+describe('GitHub Pages workflow (.github/workflows/pages.yml)', () => {
+  const flow = read('.github/workflows/pages.yml');
+
+  it('deploys from main only, one deployment at a time', () => {
+    expect(flow).toMatch(/push:\s*\n\s+branches: \[main\]/);
+    expect(flow).toMatch(/concurrency:\s*\n\s+group: pages/);
+  });
+
+  it('builds under the folder GitHub serves the site from, with the real waitlist', () => {
+    expect(flow).toContain('NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}');
+    expect(flow).toContain(
+      'NEXT_PUBLIC_WAITLIST_ENDPOINT: ${{ vars.NEXT_PUBLIC_WAITLIST_ENDPOINT }}',
+    );
+    expect(flow).not.toContain('LYNK_PREVIEW');
+  });
+
+  it('refuses to deploy a build with a path outside that folder', () => {
+    expect(flow).toContain('node scripts/check-base-path.mjs out "$BASE_PATH"');
+    expect(flow).toContain('path: out');
+  });
+
+  it('runs every action at a fixed commit, and only the deploy job can publish', () => {
+    const uses = [...flow.matchAll(/uses: (\S+)/g)].map((m) => m[1]);
+    expect(uses.length).toBeGreaterThanOrEqual(5);
+    for (const u of uses) expect(u).toMatch(/^actions\/[a-z-]+@[0-9a-f]{40}$/);
+    expect(flow).toMatch(/^permissions: \{\}$/m);
+    const [build, deploy] = flow.split(/^  deploy:$/m);
+    expect(build).not.toMatch(/pages: write|id-token: write/);
+    expect(deploy).toMatch(/pages: write/);
+    expect(deploy).toMatch(/id-token: write/);
+  });
+});

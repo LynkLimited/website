@@ -1,3 +1,4 @@
+import { withBase } from '@/lib/base-path';
 import { ArrowRight } from '@phosphor-icons/react/ssr';
 import { press, RELEASE_HREF, RELEASES } from '@/content/pages/press';
 import type { Locale } from '@/i18n/routing';
@@ -11,7 +12,7 @@ import { contactLinks, inlineLink, PageFrame } from './PageFrame';
  */
 export function PressRoom({ locale }: { locale: Locale }) {
   const c = press[locale];
-  const kitHref = `/${locale}/press-kit/`;
+  const kitHref = withBase(`/${locale}/press-kit/`);
   return (
     <PageFrame
       title={c.title}

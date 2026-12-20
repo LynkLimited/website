@@ -1,3 +1,4 @@
+import { withBase } from '@/lib/base-path';
 import { Fragment, type ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { LEGAL_UPDATED, type LegalBlock, type LegalDoc } from '@/content/legal/types';
@@ -26,7 +27,7 @@ function fill(text: string, links: Record<string, ReactNode>): ReactNode[] {
  */
 export async function LegalPage({ doc, locale }: { doc: LegalDoc; locale: Locale }) {
   const t = await getTranslations({ locale, namespace: 'legal' });
-  const home = `/${locale}/`;
+  const home = withBase(`/${locale}/`);
   const links: Record<string, ReactNode> = {
     email: (
       <a href={`mailto:${site.contactEmail}`} translate="no" className={linkClass}>

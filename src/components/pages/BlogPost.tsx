@@ -1,3 +1,4 @@
+import { withBase } from '@/lib/base-path';
 import { ArrowLeft } from '@phosphor-icons/react/ssr';
 import { Picture } from '@/components/ui/Picture';
 import { blog, POSTS, type PostId } from '@/content/pages/blog';
@@ -59,7 +60,7 @@ export function BlogPost({ locale, id }: { locale: Locale; id: PostId }) {
       <article>
         <header className="mx-auto max-w-[42rem]">
           <a
-            href={`/${locale}/blog/`}
+            href={withBase(`/${locale}/blog/`)}
             className="text-ui focus-ring inline-flex items-center gap-2 rounded-sm font-medium text-ink decoration-green-500 decoration-2 underline-offset-4 hover:underline"
           >
             <ArrowLeft size={16} weight="bold" aria-hidden="true" />

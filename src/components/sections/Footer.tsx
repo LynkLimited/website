@@ -1,3 +1,4 @@
+import { withBase } from '@/lib/base-path';
 import { Heart, InstagramLogo, LinkedinLogo, TiktokLogo, XLogo } from '@phosphor-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
@@ -63,7 +64,7 @@ function Column({
  */
 export function Footer({ locale, flags = claims }: { locale: Locale; flags?: ClaimFlags }) {
   const t = useTranslations();
-  const home = `/${locale}/`;
+  const home = withBase(`/${locale}/`);
   return (
     <footer
       id="site-footer"

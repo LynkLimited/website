@@ -1,3 +1,4 @@
+import { withBase } from '@/lib/base-path';
 import { PiggyBank, Ticket, TrendUp, UsersThree } from '@phosphor-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import { LogoMark } from '@/components/brand/Logo';
@@ -110,11 +111,17 @@ export function Bento() {
           >
             <span className="inline-flex h-14 shrink-0 items-center gap-3 rounded-full bg-white px-4">
               {/* eslint-disable-next-line @next/next/no-img-element -- static export, fixed-size mark */}
-              <img src="/brands/mtn-momo.png" alt="" width={36} height={36} className="size-9" />
+              <img
+                src={withBase('/brands/mtn-momo.png')}
+                alt=""
+                width={36}
+                height={36}
+                className="size-9"
+              />
               <span className="h-6 w-px bg-line" />
               {/* eslint-disable-next-line @next/next/no-img-element -- static export, fixed-size mark */}
               <img
-                src="/brands/airtel-money.png"
+                src={withBase('/brands/airtel-money.png')}
                 alt=""
                 width={30}
                 height={40}

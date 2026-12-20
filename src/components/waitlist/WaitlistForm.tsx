@@ -1,5 +1,6 @@
 'use client';
 
+import { withBase } from '@/lib/base-path';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { FlagRW } from '@/components/brand/FlagRW';
@@ -303,7 +304,7 @@ export function WaitlistForm({
               {t.rich('consent', {
                 link: (chunks) => (
                   <a
-                    href={`/${locale}/privacy/`}
+                    href={withBase(`/${locale}/privacy/`)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="focus-ring underline underline-offset-2"

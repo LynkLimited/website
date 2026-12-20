@@ -1,5 +1,6 @@
 'use client';
 
+import { withBase } from '@/lib/base-path';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Logo } from '@/components/brand/Logo';
@@ -45,7 +46,7 @@ export function NavBar({
   const { suffix, isHome } = pageInfo(pathname, locale);
   // Over a dark section the bar turns light on dark. The home page opens on the dark hero.
   const [overDark, setOverDark] = useState(isHome);
-  const base = isHome ? '' : `/${locale}/`;
+  const base = isHome ? '' : withBase(`/${locale}/`);
   const toggle = useRef<HTMLButtonElement>(null);
   const bar = useRef<HTMLElement>(null);
   const pendingTarget = useRef<string | null>(null);

@@ -1,3 +1,4 @@
+import { withBase } from '@/lib/base-path';
 import Link from 'next/link';
 
 // A static host can't redirect, and redirect() under `output: 'export'` only emits a client-side
@@ -6,7 +7,7 @@ export default function Home() {
   return (
     <html lang="en">
       <head>
-        <meta httpEquiv="refresh" content="0;url=/en/" />
+        <meta httpEquiv="refresh" content={`0;url=${withBase('/en/')}`} />
         <title>Lynk</title>
       </head>
       <body>
