@@ -95,6 +95,20 @@ export function Footer({ locale, flags = claims }: { locale: Locale; flags?: Cla
                     {t('footer.careers')}
                   </a>
                 </li>
+                {/* R96: the blog, the press page and the press kit. */}
+                {(
+                  [
+                    ['blog/', 'footer.blog'],
+                    ['press/', 'footer.press'],
+                    ['press-kit/', 'footer.pressKit'],
+                  ] as const
+                ).map(([path, key]) => (
+                  <li key={path}>
+                    <a href={`${home}${path}`} className={linkClass}>
+                      {t(key)}
+                    </a>
+                  </li>
+                ))}
               </ul>
             </Column>
             <Column id="footer-legal" title={t('footer.legal')}>
