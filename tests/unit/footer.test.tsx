@@ -191,10 +191,11 @@ describe('footer copy', () => {
   it("carries the disclaimer with Daniel's investing words (R90), and no type credit", () => {
     const out = text(render());
     expect(out).toContain(
-      'Lynk is a technology company, not a bank. Investing will be offered through a licensed broker partner, subject to regulatory approval. Lynk does not give financial advice. The value of shares can go down as well as up, and you could get back less than you invest.',
+      'Lynk is a technology company, not a bank. Investing will be offered through a licensed broker partner, subject to regulatory approval.',
     );
-    // R90 replaced the old short line.
+    // R90 replaced the old short line; R92 (Daniel) took out the advice and shares sentences.
     expect(out).not.toContain('Investments can go down as well as up.');
+    expect(out).not.toMatch(/financial advice|value of shares|get back less/i);
     expect(out).not.toMatch(/provided by licensed partners/i);
     // Daniel (R63): a professional site doesn't name its typefaces.
     expect(out).not.toMatch(/Typeface|Satoshi|Indian Type Foundry|Font License/i);
@@ -219,11 +220,12 @@ describe('footer copy', () => {
     const fr = text(render('fr'));
     expect(fr).toContain(`© ${year} Lynk Ltd, immatriculée au Rwanda, TIN 156077063.`);
     expect(fr).toContain('courtier partenaire agréé');
-    expect(fr).toContain('Lynk ne fournit pas de conseil financier.');
+    expect(fr).not.toMatch(/conseil financier|valeur des actions/);
     expect(fr).not.toContain('Tous droits réservés');
     const rw = text(render('rw'));
     expect(rw).toContain(`© ${year} Lynk Ltd, ikigo cyanditswe mu Rwanda, TIN 156077063.`);
-    expect(rw).toContain("Lynk ntitanga inama ku bijyanye n'imari.");
+    expect(rw).toContain("bitegereje kwemezwa n'inzego zibishinzwe.");
+    expect(rw).not.toMatch(/ntitanga inama|Agaciro k'imigabane/);
     expect(rw).not.toContain('Uburenganzira bwose burasigasiwe');
   });
 
