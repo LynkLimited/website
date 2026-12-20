@@ -892,3 +892,31 @@ html {
   background-color: hsl(var(--green-200));
   color: hsl(var(--green-950));
 }
+
+/*
+ * Photos under a mouse (R93). Daniel: "if images are hovered on... even though they're not links,
+ * let it add a subtle zoom in". Every photo (Picture, data-zoom) zooms 4% inside its frame, which
+ * clips it, so nothing around it moves. The frame is what answers the mouse, so a label laid over
+ * the photo does not stop it; on a bento card the whole card does, since its link lies over the
+ * photo. Logos, marks and the little faces in Tickets do not zoom. It uses transform, not scale,
+ * because Tickets' photos settle in with the scroll on scale; the two add up. Only with a mouse,
+ * and not under reduced motion.
+ */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  img[data-zoom] {
+    transition: transform 700ms var(--ease-out-quint);
+  }
+  :hover > picture > img[data-zoom],
+  [data-card]:hover [data-card-photo] img[data-zoom] {
+    transform: scale(1.04);
+  }
+  [data-motion][data-inview] [data-m='photo'] img[data-zoom] {
+    transition:
+      scale 1400ms var(--ease-out-quint) calc(var(--i, 0) * 90ms),
+      transform 700ms var(--ease-out-quint);
+  }
+  /* Safari: keep the rounded corners clipping the photo while it zooms. */
+  :has(> picture > img[data-zoom]) {
+    isolation: isolate;
+  }
+}
