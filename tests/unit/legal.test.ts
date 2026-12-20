@@ -58,8 +58,12 @@ describe('legal documents', () => {
       expect(text('rights')).toContain('058/2021');
       expect(text('rights')).toContain('NCSA');
       expect(tokens(text('rights'))).toContain('email');
-      // Stored in Rwanda (spec, R79 copy), never sold, nothing for advertising.
-      expect(text('where')).toMatch(/Rwanda/);
+      // R104: the list lives in a Google Sheet, so the notice no longer says where it is kept.
+      // Daniel: "remove the where its stored then. since it is a marketing waitlist".
+      expect(d.sections.map((s) => s.id)).not.toContain('where');
+      expect(allText(d).join(' ')).not.toMatch(
+        /stored in Rwanda|conservées au Rwanda|abikwa mu Rwanda/i,
+      );
       expect(section('kept').body.length).toBeGreaterThanOrEqual(1);
       expect(tokens(text('contact'))).toContain('terms');
     }

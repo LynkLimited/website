@@ -54,13 +54,6 @@ export const privacy: LegalDocs = {
         ],
       },
       {
-        id: 'where',
-        heading: 'Where it is stored',
-        body: [
-          'Your sign-up details are stored in Rwanda, as Rwandan law requires. They reach us over an encrypted connection, and only the people at Lynk who need them can see them.',
-        ],
-      },
-      {
         id: 'sharing',
         heading: 'Who we share it with',
         body: [
@@ -164,13 +157,6 @@ export const privacy: LegalDocs = {
         ],
       },
       {
-        id: 'where',
-        heading: 'Où il est conservé',
-        body: [
-          'Vos informations d’inscription sont conservées au Rwanda, comme l’exige la loi rwandaise. Elles nous parviennent par une connexion chiffrée, et seules les personnes de Lynk qui en ont besoin peuvent y accéder.',
-        ],
-      },
-      {
         id: 'sharing',
         heading: 'Avec qui nous le partageons',
         body: [
@@ -271,13 +257,6 @@ export const privacy: LegalDocs = {
           },
           "Ibi tubikora dushingiye ku cyemezo cyawe, ugaragaza ushyira akamenyetso mu kazu igihe wiyandikisha. Ushobora kucyisubiraho igihe icyo ari cyo cyose, nk'uko bisobanurwa hepfo.",
           'Ntituzakoresha nimero yawe mu kwamamaza, kandi ntituzigera tuyigurisha.',
-        ],
-      },
-      {
-        id: 'where',
-        heading: 'Aho bibikwa',
-        body: [
-          "Amakuru y'iyandikisha ryawe abikwa mu Rwanda, nk'uko amategeko y'u Rwanda abiteganya. Atugeraho binyuze mu murongo urinzwe, kandi abakozi ba Lynk bayakeneye ni bo bonyine bashobora kuyabona.",
         ],
       },
       {

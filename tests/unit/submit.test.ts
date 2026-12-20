@@ -16,7 +16,14 @@ it.each([
   [201, '{"status":"joined"}', 'joined'],
   [201, 'not json', 'joined'],
   [200, '{"status":"already_joined"}', 'already_joined'],
-  [200, '{"status":"joined"}', 'error'],
+  // The Google Sheet (R104) always answers 200, with the result in the body.
+  [200, '{"status":"joined"}', 'joined'],
+  [200, '{"error":"invalid_phone"}', 'invalid_phone'],
+  [200, '{"error":"consent_required"}', 'consent_required'],
+  [200, '{"error":"rate_limited"}', 'rate_limited'],
+  [200, '{"error":"busy"}', 'error'],
+  [200, '{"error":"<img src=x>"}', 'error'],
+  [200, '{"status":"<b>hi</b>"}', 'error'],
   [200, 'not json', 'error'],
   [422, '{"error":"invalid_phone"}', 'invalid_phone'],
   [422, '{"error":"consent_required"}', 'consent_required'],
@@ -47,14 +54,9 @@ it('maps network failure and timeout to error', async () => {
   ).toEqual({ kind: 'error' });
 });
 
-it('maps a refused redirect to error', async () => {
-  const redirected = async () => {
-    throw new TypeError('Failed to fetch: redirect mode is set to error');
-  };
-  expect(await submitWaitlist(url, payload, { fetchImpl: redirected })).toEqual({ kind: 'error' });
-});
-
-it('posts JSON with no credentials and no referrer', async () => {
+// Plain text needs no CORS preflight, which Apps Script cannot answer; Google answers through a
+// redirect to script.googleusercontent.com, so it is followed (R104).
+it("posts the JSON as plain text, follows Google's redirect, no credentials, no referrer", async () => {
   let seen: RequestInit | undefined;
   await submitWaitlist(url, payload, {
     fetchImpl: async (_, init) => {
@@ -64,10 +66,10 @@ it('posts JSON with no credentials and no referrer', async () => {
   });
   expect(seen).toMatchObject({
     method: 'POST',
-    redirect: 'error',
+    redirect: 'follow',
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(payload),
   });
   expect(seen?.signal).toBeInstanceOf(AbortSignal);
