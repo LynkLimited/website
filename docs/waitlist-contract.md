@@ -88,7 +88,8 @@ static page cannot read the query string without JavaScript). On invalid input, 
 ### Abuse limits
 
 - **Rate-limit per phone number and per IP.** The distinct `already_joined` response lets anyone
-  test whether a number is on the list, and the limits also bound SMS abuse.
+  test whether a number is on the list, and the limits also bound SMS abuse. A backend that cannot
+  limit per IP answers `joined` for a repeat instead (the Google Sheet does, R104).
 - **A redirect is followed** (R104: Apps Script always answers through one). The site still reads
   only the status code and the exact strings above.
 

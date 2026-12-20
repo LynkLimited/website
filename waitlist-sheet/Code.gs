@@ -11,7 +11,7 @@
  * It keeps four things and nothing more: when, the number (+2507…), the site's language, and that
  * the person agreed to a text. It never writes a number to the logs. The site posts JSON as plain
  * text (no CORS preflight, which Apps Script cannot answer) and reads the answer from the body:
- * {"status":"joined"|"already_joined"} or {"error":"invalid_phone"|"consent_required"|
+ * {"status":"joined"} (also for a number already listed) or {"error":"invalid_phone"|"consent_required"|
  * "rate_limited"|"busy"|"server"}. Without JavaScript the form posts here directly and gets a short
  * page that leads back to the site. tests/unit/waitlist-sheet.test.ts runs this file.
  */
@@ -88,7 +88,8 @@ function join_(input) {
   try {
     if (overLimit_()) return { error: 'rate_limited' };
     const sheet = sheet_();
-    if (has_(sheet, phone)) return { status: 'already_joined' };
+    // A repeat gets the same answer as a new sign-up, so nobody can test whether a number is listed.
+    if (has_(sheet, phone)) return { status: 'joined' };
     // The leading ' keeps the number as text, so Sheets never reads it as a number or a formula.
     sheet.appendRow([new Date(), "'" + phone, localeOf_(input.locale), 'yes']);
     return { status: 'joined' };

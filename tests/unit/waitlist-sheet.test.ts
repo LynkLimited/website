@@ -140,11 +140,20 @@ describe('a sign-up from the site (JSON, JavaScript on)', () => {
     expect(sheet.raw[1]).toHaveLength(4);
   });
 
-  it('the same number again, however it is typed, is already_joined and adds nothing', () => {
+  it('the same number again, however it is typed, adds nothing and answers exactly like a new one', () => {
+    // Security review (R104): a distinct already_joined would let anyone check whether someone's
+    // number is on Lynk's list, and Apps Script cannot rate-limit per IP to contain that.
     const s = load();
-    s.json(signUp('+250788123456'));
-    expect(s.json(signUp('0788 123 456'))).toEqual({ status: 'already_joined' });
-    expect(s.json(signUp('+250 788-123-456'))).toEqual({ status: 'already_joined' });
+    const first = s.json(signUp('+250788123456'));
+    expect(s.json(signUp('0788 123 456'))).toEqual(first);
+    expect(s.json(signUp('+250 788-123-456'))).toEqual({ status: 'joined' });
+    expect(s.sheet()!.raw).toHaveLength(2);
+  });
+
+  it('the no-JavaScript page for a repeat is the same page as for a new sign-up', () => {
+    const s = load();
+    const page = () => s.form({ phone: '788123456', consent: 'on', locale: 'fr' });
+    expect(page()).toBe(page());
     expect(s.sheet()!.raw).toHaveLength(2);
   });
 
