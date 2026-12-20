@@ -16,6 +16,7 @@ export const SECTION_IDS = [
   'save',
   'tickets',
   'security',
+  'our-partners',
   'faq',
 ] as const;
 export type SectionId = (typeof SECTION_IDS)[number];

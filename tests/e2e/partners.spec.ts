@@ -1,0 +1,66 @@
+import { expect, test } from '@playwright/test';
+import { textContrasts } from './helpers/contrast';
+
+/**
+ * Partners (R99). Daniel: "Add a section that says partners and then list our partners as MO
+ * Capital, RNIT, and the ticketing platforms". Who each is and what it does in Lynk, by name.
+ */
+
+const PARTNERS = [
+  ['mtn', 'MTN MoMo', 'Mobile money'],
+  ['airtel', 'Airtel Money', 'Mobile money'],
+  ['bk', 'Bank of Kigali', 'Bank'],
+  ['mocapital', 'MO Capital', 'Shares and bonds'],
+  ['rnit', 'RNIT', 'Funds'],
+  ['ticqet', 'Ticqet', 'Tickets'],
+] as const;
+
+const section = (page: import('@playwright/test').Page) => page.locator('#our-partners');
+
+test('a Partners section after Security, before the questions', async ({ page }) => {
+  await page.goto('/en/');
+  const ids = await page.locator('main > section').evaluateAll((els) => els.map((e) => e.id));
+  const at = ids.indexOf('our-partners');
+  expect(ids[at - 1]).toBe('security');
+  expect(ids[at + 1]).toBe('faq');
+  await expect(section(page).locator('h2')).toContainText('Our partners.');
+});
+
+test('names each partner, what it does in Lynk and who it is, with its logo', async ({ page }) => {
+  await page.goto('/en/');
+  await section(page).scrollIntoViewIfNeeded();
+  const items = section(page).locator('li[data-partner]');
+  await expect(items).toHaveCount(PARTNERS.length);
+  for (const [i, [key, name, role]] of PARTNERS.entries()) {
+    const li = items.nth(i);
+    await expect(li).toHaveAttribute('data-partner', key);
+    await expect(li.locator('h3')).toHaveText(name);
+    await expect(li.locator('[data-partner-role]')).toHaveText(role);
+    expect((await li.locator('[data-partner-about]').innerText()).length).toBeGreaterThan(20);
+    // The name is written, so the logo beside it is decoration.
+    const logo = li.locator('img:visible');
+    await expect(logo).toHaveAttribute('alt', '');
+    await logo.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+      .toBe(true);
+  }
+});
+
+test('who each partner is, in each language', async ({ page }) => {
+  await page.goto('/fr/');
+  await expect(section(page).locator('h2')).toContainText('Nos partenaires.');
+  await expect(section(page).locator('li[data-partner="rnit"] [data-partner-role]')).toHaveText(
+    'Fonds',
+  );
+  await page.goto('/rw/');
+  await expect(section(page).locator('h2')).toContainText('Abafatanyabikorwa bacu.');
+});
+
+test('readable and inside the screen', async ({ page }) => {
+  await page.goto('/en/');
+  const low = (await textContrasts(section(page))).filter((c) => c.ratio < 4.5);
+  expect(low).toEqual([]);
+  const overflow = await section(page).evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+  expect(overflow).toBe(false);
+});

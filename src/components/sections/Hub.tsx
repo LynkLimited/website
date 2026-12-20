@@ -4,6 +4,7 @@ import { LogoMark } from '@/components/brand/Logo';
 import { Section } from '@/components/ui/Section';
 import { claims, type ClaimFlags } from '@/content/claims';
 import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
+import { PARTNERS as PARTNER_LIST, type PartnerImg, type PartnerKey } from '@/content/partners';
 
 /**
  * Lynk in the middle (R95). Daniel: "a graphics like this, where links sits in the middle and then
@@ -25,56 +26,25 @@ import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
  */
 
 type Rect = readonly [x: number, y: number, w: number, h: number];
-type Role = 'mobileMoney' | 'bank' | 'sharesBonds' | 'funds' | 'tickets';
-type Img = { src: string; width: number; height: number };
-type Partner = {
-  key: string;
-  name: string;
-  role: Role;
-  side: 'in' | 'out';
-  /** The small mark beside the written name when partnerLogos is off (R95). */
-  mark?: Img;
-  /** The partner's own logo (R98); `logoNarrow` is a squarer one for the phone tile. */
-  logo: Img;
-  logoNarrow?: Img;
-  narrow: { tile: Rect; line: string };
-  wide: { tile: Rect; line: string };
-};
+type Img = PartnerImg;
+type Drawing = { tile: Rect; line: string };
 
 /** The phone drawing, 360 × 720, and the wide one, 1000 × 520. */
 const NARROW = { w: 360, h: 720, centre: [110, 290, 140, 140] as Rect };
 const WIDE = { w: 1000, h: 520, centre: [400, 160, 200, 200] as Rect };
 
-// Lines run the way the money goes: from a pay-in partner to Lynk, from Lynk to the rest.
-const PARTNERS: readonly Partner[] = [
-  {
-    key: 'mtn',
-    name: 'MTN MoMo',
-    role: 'mobileMoney',
-    side: 'in',
-    mark: { src: '/brands/mtn-momo.png', width: 96, height: 96 },
-    logo: { src: '/brands/partner-mtn-momo.png', width: 169, height: 169 },
+// Where each partner sits in each drawing. Lines run the way the money goes: from a pay-in
+// partner to Lynk, from Lynk to the rest.
+const GEOMETRY: Record<PartnerKey, { narrow: Drawing; wide: Drawing }> = {
+  mtn: {
     narrow: { tile: [0, 16, 112, 130], line: 'M56 146V202Q56 218 72 218H134Q150 218 150 234V290' },
     wide: { tile: [10, 20, 190, 100], line: 'M200 70H284Q300 70 300 86V204Q300 220 316 220H400' },
   },
-  {
-    key: 'airtel',
-    name: 'Airtel Money',
-    role: 'mobileMoney',
-    side: 'in',
-    mark: { src: '/brands/airtel-money.png', width: 83, height: 112 },
-    logo: { src: '/brands/partner-airtel-money.png', width: 142, height: 192 },
+  airtel: {
     narrow: { tile: [124, 16, 112, 130], line: 'M180 146V290' },
     wide: { tile: [10, 210, 190, 100], line: 'M200 260H400' },
   },
-  {
-    key: 'bk',
-    name: 'BK',
-    role: 'bank',
-    side: 'in',
-    // Bank of Kigali's full logo is too wide to read on a phone tile; there, its own round mark.
-    logo: { src: '/brands/partner-bk.png', width: 604, height: 96 },
-    logoNarrow: { src: '/brands/partner-bk-icon.png', width: 192, height: 192 },
+  bk: {
     narrow: {
       tile: [248, 16, 112, 130],
       line: 'M304 146V202Q304 218 288 218H226Q210 218 210 234V290',
@@ -84,30 +54,15 @@ const PARTNERS: readonly Partner[] = [
       line: 'M200 450H284Q300 450 300 434V316Q300 300 316 300H400',
     },
   },
-  {
-    key: 'mocapital',
-    name: 'MO Capital',
-    role: 'sharesBonds',
-    side: 'out',
-    logo: { src: '/brands/partner-mo-capital.png', width: 342, height: 160 },
+  mocapital: {
     narrow: { tile: [0, 574, 112, 130], line: 'M150 430V486Q150 502 134 502H72Q56 502 56 518V574' },
     wide: { tile: [800, 20, 190, 100], line: 'M600 220H684Q700 220 700 204V86Q700 70 716 70H800' },
   },
-  {
-    key: 'rnit',
-    name: 'RNIT',
-    role: 'funds',
-    side: 'out',
-    logo: { src: '/brands/partner-rnit.png', width: 283, height: 192 },
+  rnit: {
     narrow: { tile: [124, 574, 112, 130], line: 'M180 430V574' },
     wide: { tile: [800, 210, 190, 100], line: 'M600 260H800' },
   },
-  {
-    key: 'ticqet',
-    name: 'Ticqet',
-    role: 'tickets',
-    side: 'out',
-    logo: { src: '/brands/partner-ticqet.png', width: 560, height: 112 },
+  ticqet: {
     narrow: {
       tile: [248, 574, 112, 130],
       line: 'M210 430V486Q210 502 226 502H288Q304 502 304 518V574',
@@ -117,7 +72,9 @@ const PARTNERS: readonly Partner[] = [
       line: 'M600 300H684Q700 300 700 316V434Q700 450 716 450H800',
     },
   },
-];
+};
+
+const PARTNERS = PARTNER_LIST.map((p) => ({ ...p, ...GEOMETRY[p.key] }));
 
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 
@@ -268,9 +225,9 @@ export function Hub({ flags = claims }: { flags?: ClaimFlags } = {}) {
                   className="flex h-full flex-col items-center justify-center gap-2 overflow-hidden rounded-xl bg-white px-2.5 py-2.5 text-center shadow-[0_2px_8px_hsl(var(--green-950)/0.3)] lg:gap-2.5 lg:px-5"
                 >
                   <span className="relative max-h-12 min-h-0 w-full flex-1 lg:max-h-14">
-                    {p.logoNarrow ? (
+                    {p.logoSquare ? (
                       <>
-                        <Logo img={p.logoNarrow} name={p.name} className="lg:hidden" />
+                        <Logo img={p.logoSquare} name={p.name} className="lg:hidden" />
                         <Logo img={p.logo} name={p.name} className="hidden lg:block" />
                       </>
                     ) : (

@@ -166,6 +166,19 @@
       "caption": "Votre argent, sur votre téléphone"
     }
   },
+  "partnerList": {
+    "heading": "Nos partenaires.",
+    "rest": "Les entreprises agréées et les acteurs reconnus derrière chaque service de Lynk.",
+    "list": "Les partenaires de Lynk",
+    "about": {
+      "mtn": "Le service de mobile money de MTN Rwanda.",
+      "airtel": "Le service de mobile money d’Airtel Rwanda.",
+      "bk": "Une banque commerciale de Kigali, membre de BK Group.",
+      "mocapital": "Un courtier en valeurs mobilières agréé, membre de la Bourse du Rwanda.",
+      "rnit": "Rwanda National Investment Trust, créé par le gouvernement du Rwanda. Il gère le fonds Iterambere.",
+      "ticqet": "Une plateforme de billetterie pour les concerts, spectacles et événements au Rwanda."
+    }
+  },
   "socialProof": {
     "heading": "Ce que disent les premiers testeurs"
   },

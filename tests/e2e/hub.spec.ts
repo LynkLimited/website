@@ -10,7 +10,7 @@ import { expect, test, type Page } from '@playwright/test';
 const PARTNERS = [
   ['mtn', 'MTN MoMo', 'Mobile money', 'in'],
   ['airtel', 'Airtel Money', 'Mobile money', 'in'],
-  ['bk', 'BK', 'Bank', 'in'],
+  ['bk', 'Bank of Kigali', 'Bank', 'in'],
   ['mocapital', 'MO Capital', 'Shares and bonds', 'out'],
   ['rnit', 'RNIT', 'Funds', 'out'],
   ['ticqet', 'Ticqet', 'Tickets', 'out'],

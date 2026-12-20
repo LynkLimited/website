@@ -38,8 +38,8 @@ export const claims: ClaimFlags = {
   // have all of them have their logos? Not just MTN and Airtel"). LAUNCH CHECKLIST: switch it off
   // unless each partner has agreed to its logo in writing; the hub then shows names (docs/assets.md).
   partnerLogos: true,
-  // The partner hub (R95): Lynk in the middle, joined to MTN MoMo, Airtel Money, BK, MO Capital,
-  // RNIT and Ticqet by name. Ships ON: Daniel asked for it on 20 Dec 2026 ("linking to more
+  // The partner hub (R95) and the Partners list (R99): MTN MoMo, Airtel Money, Bank of Kigali,
+  // MO Capital, RNIT and Ticqet by name (src/content/partners.ts). Ships ON: Daniel asked for it on 20 Dec 2026 ("linking to more
   // capital, linking to our ticketing partner, linking to RNIT"). LAUNCH CHECKLIST: switch it off
   // unless each named partner has agreed to be named. Only MTN MoMo and Airtel Money show marks
   // (Daniel's exception) unless partnerLogos is on (R98).
