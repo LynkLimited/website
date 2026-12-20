@@ -6,7 +6,6 @@ import { Circles } from '@/components/sections/Circles';
 import { Faq } from '@/components/sections/Faq';
 import { Tickets } from '@/components/sections/Tickets';
 import { Hero } from '@/components/sections/Hero';
-import { Hub } from '@/components/sections/Hub';
 import { Invest } from '@/components/sections/Invest';
 import { Marquee } from '@/components/sections/Marquee';
 import { PartnerList } from '@/components/sections/PartnerList';
@@ -40,18 +39,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   // and every Join link leads to the hero.
   //
   // Surfaces (Daniel: "vary the color... add subtle gray, add dark shade"), no two neighbours
-  // alike: green hero, sun marquee, then light, green (the partner hub, R95), grey, deep green, light, mint, green, light FAQ
+  // alike: green hero, sun marquee, then light, grey, deep green, light, mint, green, light FAQ
   // (its questions sit in mint boxes), and the deep green footer. How it works is gone (R77,
-  // Daniel: "We don't need that section").
+  // Daniel: "We don't need that section"), and so is the partner hub (R95): after R100 put Lynk
+  // in the middle of the hero, Daniel: "we can remove the section where we have links sits in
+  // the middle" (R101). The partners are listed after Security.
   return (
     <>
       <Hero mode={mode} />
       <Marquee locale={locale as Locale} />
       <Bento />
-      {/* Lynk in the middle, joined to its partners (R95); a claim, so it has a switch. */}
-      <Gate claim="partnerNames">
-        <Hub />
-      </Gate>
       <Circles />
       <Invest />
       <Save />

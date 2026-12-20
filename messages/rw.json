@@ -68,18 +68,6 @@
       }
     }
   },
-  "hub": {
-    "heading": "Lynk iri hagati.",
-    "rest": "Shyiramo amafaranga uyakuye kuri mobile money cyangwa kuri banki yawe. Shora mu migabane no mu bigega, cyangwa ugure amatike.",
-    "list": "Ibyo Lynk ihuza",
-    "roles": {
-      "mobileMoney": "Mobile money",
-      "bank": "Banki",
-      "sharesBonds": "Imigabane n’impapuro mpeshamwenda",
-      "funds": "Ibigega",
-      "tickets": "Amatike"
-    }
-  },
   "circles": {
     "heading": "Ikimina cyawe, nta gatabo.",
     "headingMuted": "Bika, shora imari cyangwa utegure urugendo n'inshuti, umuryango cyangwa abakorana.",
@@ -177,6 +165,13 @@
       "mocapital": "Umuhuza wemewe mu isoko ry'imari n'imigabane, akaba umunyamuryango w'Isoko ry'Imari n'Imigabane ry'u Rwanda.",
       "rnit": "Rwanda National Investment Trust, yashyizweho na Leta y'u Rwanda. Icunga ikigega Iterambere.",
       "ticqet": "Urubuga rugurisha amatike y'ibitaramo n'ibindi birori mu Rwanda."
+    },
+    "roles": {
+      "mobileMoney": "Mobile money",
+      "bank": "Banki",
+      "sharesBonds": "Imigabane n’impapuro mpeshamwenda",
+      "funds": "Ibigega",
+      "tickets": "Amatike"
     }
   },
   "socialProof": {

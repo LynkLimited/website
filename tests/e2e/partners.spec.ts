@@ -15,15 +15,27 @@ const PARTNERS = [
   ['ticqet', 'Ticqet', 'Tickets'],
 ] as const;
 
-const section = (page: import('@playwright/test').Page) => page.locator('#our-partners');
+const section = (page: import('@playwright/test').Page) => page.locator('#partners');
 
 test('a Partners section after Security, before the questions', async ({ page }) => {
   await page.goto('/en/');
   const ids = await page.locator('main > section').evaluateAll((els) => els.map((e) => e.id));
-  const at = ids.indexOf('our-partners');
+  const at = ids.indexOf('partners');
   expect(ids[at - 1]).toBe('security');
   expect(ids[at + 1]).toBe('faq');
   await expect(section(page).locator('h2')).toContainText('Our partners.');
+});
+
+test('the "Lynk sits in the middle" diagram is gone: Lynk in the middle is the hero now (R101)', async ({
+  page,
+}) => {
+  // Daniel, after R100: "with this now we can remove the section where we have links sits in the
+  // middle". The partners stay, by name and logo, in this list.
+  await page.goto('/en/');
+  await expect(page.locator('[data-hub], svg[data-hub-lines]')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /Lynk sits in the middle/ })).toHaveCount(0);
+  await expect(page.locator('main section#partners')).toHaveCount(1);
+  await expect(page.locator('#our-partners')).toHaveCount(0);
 });
 
 test('names each partner, what it does in Lynk and who it is, with its logo', async ({ page }) => {

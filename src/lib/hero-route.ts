@@ -1,7 +1,7 @@
 /**
  * The hero's route (R100): from the MTN MoMo and Airtel Money pill to Lynk, where the three photos
- * meet. Square turns with round corners, like the hub's lines. It is measured from the page, so it
- * lands right in every language and at every width; HeroRoute.tsx draws it.
+ * meet. Square turns with round corners, like the site's other routes. It is measured from the
+ * page, so it lands right in every language and at every width; HeroRoute.tsx draws it.
  */
 
 export type Pt = { x: number; y: number };

@@ -33,16 +33,16 @@ export const claims: ClaimFlags = {
   // The fund partner has approved the figures, with a past-performance note. Never "guaranteed" or
   // "risk free".
   returnFigures: false,
-  // The partner hub shows each partner's own logo (MTN MoMo, Airtel Money, BK, MO Capital, RNIT,
-  // Ticqet), and the centre the Lynk mark alone. Ships ON: Daniel asked on 20 Dec 2026 ("can we
-  // have all of them have their logos? Not just MTN and Airtel"). LAUNCH CHECKLIST: switch it off
-  // unless each partner has agreed to its logo in writing; the hub then shows names (docs/assets.md).
+  // The Partners list shows each partner's own logo (MTN MoMo, Airtel Money, Bank of Kigali,
+  // MO Capital, RNIT, Ticqet). Ships ON: Daniel asked on 20 Dec 2026 ("can we have all of them
+  // have their logos? Not just MTN and Airtel"). LAUNCH CHECKLIST: switch it off unless each
+  // partner has agreed to its logo in writing; the list then shows names only (docs/assets.md).
   partnerLogos: true,
-  // The partner hub (R95) and the Partners list (R99): MTN MoMo, Airtel Money, Bank of Kigali,
-  // MO Capital, RNIT and Ticqet by name (src/content/partners.ts). Ships ON: Daniel asked for it on 20 Dec 2026 ("linking to more
-  // capital, linking to our ticketing partner, linking to RNIT"). LAUNCH CHECKLIST: switch it off
-  // unless each named partner has agreed to be named. Only MTN MoMo and Airtel Money show marks
-  // (Daniel's exception) unless partnerLogos is on (R98).
+  // The Partners list (R99): MTN MoMo, Airtel Money, Bank of Kigali, MO Capital, RNIT and Ticqet
+  // by name (src/content/partners.ts). Ships ON: Daniel asked for it on 20 Dec 2026 ("linking to
+  // more capital, linking to our ticketing partner, linking to RNIT"; then "list our partners").
+  // LAUNCH CHECKLIST: switch it off unless each named partner has agreed to be named. The hero's
+  // MTN MoMo and Airtel Money marks are Daniel's own exception, outside this flag.
   partnerNames: true,
   // The footer's "Get the app" pill (App Store and Google Play links). The one flag that ships ON:
   // Daniel turned it on on 19 Dec 2026 ("assume that the app is already built"), with links that

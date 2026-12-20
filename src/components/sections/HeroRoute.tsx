@@ -255,7 +255,7 @@ export function HeroRoute() {
             </mask>
           </defs>
           <g mask="url(#hero-route-reveal)">
-            {/* A faint track under the moving dots, as on the hub's lines. */}
+            {/* A faint track under the moving dots, as on the Pay card's route. */}
             <path d={route.d} strokeWidth="1" className="stroke-green-50/15" />
             <path
               data-route-track=""

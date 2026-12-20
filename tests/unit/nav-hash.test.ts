@@ -53,8 +53,10 @@ describe('section lists', () => {
   it('no longer lists the removed final CTA, nor How it works (R77)', () => {
     expect(SECTION_IDS).not.toContain('join');
     expect(SECTION_IDS).not.toContain('how-it-works');
-    // R99: the Partners list, after Security, so a language switch can keep #our-partners.
-    expect(SECTION_IDS.indexOf('our-partners')).toBe(SECTION_IDS.indexOf('security') + 1);
+    // R99: the Partners list, after Security, so a language switch can keep #partners. It took
+    // the id when the hub diagram that had it was removed (R101).
+    expect(SECTION_IDS.indexOf('partners')).toBe(SECTION_IDS.indexOf('security') + 1);
+    expect(SECTION_IDS).not.toContain('our-partners');
   });
   it("gives the footer the nav's sections first, then the rest of the page, all real ids", () => {
     expect(FOOTER_ITEMS.slice(0, NAV_ITEMS.length)).toEqual([...NAV_ITEMS]);
