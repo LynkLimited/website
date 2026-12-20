@@ -1,0 +1,13 @@
+# Cloudflare Pages response headers (R102). Copied into out/ by the build; tests/unit/deploy.test.ts.
+
+# Every page: never framed (it holds the waitlist form), no type sniffing, a quiet referrer,
+# and no camera, microphone, location or payment access.
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+
+# Hashed build files: their names change whenever their contents do.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
