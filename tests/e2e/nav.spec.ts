@@ -95,7 +95,7 @@ test.describe('desktop nav', () => {
 
   test('frosts after 8px of scroll', async ({ page }) => {
     await expect(header(page)).toHaveAttribute('data-scrolled', 'false');
-    await page.evaluate(() => window.scrollTo(0, 20));
+    await page.evaluate(() => window.scrollTo({ top: 20, behavior: 'instant' }));
     await expect(header(page)).toHaveAttribute('data-scrolled', 'true');
     await expect(header(page)).toHaveCSS('backdrop-filter', 'blur(16px) saturate(1.4)');
     // Still over the dark hero, so the frost is its green at 86% (the light frost past it is
@@ -108,28 +108,37 @@ test.describe('desktop nav', () => {
     page,
   }) => {
     // Daniel (R65): the bar stays so its logo can draw; it gives way to the footer's own.
-    await page.evaluate(() => window.scrollTo(0, 2000));
+    await page.evaluate(() => window.scrollTo({ top: 2000, behavior: 'instant' }));
     await expect(header(page)).toHaveAttribute('data-scrolled', 'true');
     await expect(header(page)).toHaveAttribute('data-hidden', 'false');
     await page.evaluate(() =>
-      window.scrollTo(0, document.getElementById('site-footer')!.offsetTop),
+      window.scrollTo({
+        top: document.getElementById('site-footer')!.offsetTop,
+        behavior: 'instant',
+      }),
     );
     await expect(header(page)).toHaveAttribute('data-hidden', 'true');
     await page.evaluate(() =>
-      window.scrollTo(0, document.getElementById('site-footer')!.offsetTop - 600),
+      window.scrollTo({
+        top: document.getElementById('site-footer')!.offsetTop - 600,
+        behavior: 'instant',
+      }),
     );
     await expect(header(page)).toHaveAttribute('data-hidden', 'false');
   });
 
   test('does not hide while still inside the hero', async ({ page }) => {
-    await page.evaluate(() => window.scrollTo(0, 300));
+    await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }));
     await expect(header(page)).toHaveAttribute('data-scrolled', 'true');
     await expect(header(page)).toHaveAttribute('data-hidden', 'false');
   });
 
   test('keyboard focus brings a hidden nav back', async ({ page }) => {
     await page.evaluate(() =>
-      window.scrollTo(0, document.getElementById('site-footer')!.offsetTop),
+      window.scrollTo({
+        top: document.getElementById('site-footer')!.offsetTop,
+        behavior: 'instant',
+      }),
     );
     await expect(header(page)).toHaveAttribute('data-hidden', 'true');
     await page.keyboard.press('Tab');
@@ -140,7 +149,9 @@ test.describe('desktop nav', () => {
 
   test('marks the current section with aria-current', async ({ page }) => {
     await page.locator('#invest').scrollIntoViewIfNeeded();
-    await page.evaluate(() => document.getElementById('invest')!.scrollIntoView());
+    await page.evaluate(() =>
+      document.getElementById('invest')!.scrollIntoView({ behavior: 'instant' }),
+    );
     await expect(header(page).getByRole('link', { name: 'Invest' })).toHaveAttribute(
       'aria-current',
       'true',
@@ -332,7 +343,7 @@ test('choosing the section already in the URL still scrolls to it', async ({ pag
     page.evaluate(() => document.getElementById('security')!.getBoundingClientRect().top);
   await choose();
   await expect.poll(top).toBeLessThan(120);
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect.poll(top).toBeGreaterThan(500);
   await choose();
   await expect.poll(top).toBeLessThan(120);
@@ -397,7 +408,7 @@ test('the focused skip link is a dark pill with the brand ring, inside the nav',
 test('a focused skip link sits above the nav', async ({ page }) => {
   await page.goto('/en/');
   await page.waitForLoadState('networkidle');
-  await page.evaluate(() => window.scrollTo(0, 50));
+  await page.evaluate(() => window.scrollTo({ top: 50, behavior: 'instant' }));
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: 'Skip to content' });
@@ -446,10 +457,13 @@ test.describe('legal pages', () => {
       await page.evaluate(() => document.querySelector('#site-nav')!.matches(':focus-within')),
     ).toBe(false);
     // Same rule as the home page: the bar stays until the footer reaches it.
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await expect(header(page)).toHaveAttribute('data-hidden', 'false');
     await page.evaluate(() =>
-      window.scrollTo(0, document.getElementById('site-footer')!.offsetTop),
+      window.scrollTo({
+        top: document.getElementById('site-footer')!.offsetTop,
+        behavior: 'instant',
+      }),
     );
     await expect(header(page)).toHaveAttribute('data-hidden', 'true');
   });
@@ -518,7 +532,7 @@ test.describe('analytics and motion', () => {
     await page.waitForLoadState('networkidle');
     expect(await page.evaluate(() => window.__plausible)).toEqual([]);
     const scrollTo = (id: string) =>
-      page.evaluate((i) => document.getElementById(i)!.scrollIntoView(), id);
+      page.evaluate((i) => document.getElementById(i)!.scrollIntoView({ behavior: 'instant' }), id);
     await scrollTo('invest');
     await expect
       .poll(() => page.evaluate(() => window.__plausible.length))
@@ -568,7 +582,7 @@ const logoState = (page: Page) =>
 const scrollToFraction = (page: Page, f: number) =>
   page.evaluate((f) => {
     const end = document.getElementById('site-footer')!.offsetTop - innerHeight;
-    window.scrollTo(0, Math.round(end * f));
+    window.scrollTo({ top: Math.round(end * f), behavior: 'instant' });
   }, f);
 
 test.describe('the nav logo (R68)', () => {
@@ -632,7 +646,7 @@ test.describe('over the dark hero the nav is light on green (B3)', () => {
     await page.goto('/en/');
     await expect(header(page)).toHaveAttribute('data-tone', 'dark');
     await expect(word(page)).toHaveCSS('color', 'rgb(255, 255, 255)');
-    await page.evaluate(() => window.scrollTo(0, 200));
+    await page.evaluate(() => window.scrollTo({ top: 200, behavior: 'instant' }));
     await expect(header(page)).toHaveAttribute('data-scrolled', 'true');
     await expect(header(page)).toHaveAttribute('data-tone', 'dark');
     await expect(header(page)).toHaveCSS(
@@ -640,7 +654,10 @@ test.describe('over the dark hero the nav is light on green (B3)', () => {
       await tokenColor(page, '--green-900', 0.86),
     );
     await page.evaluate(() =>
-      window.scrollTo(0, document.getElementById('top')!.offsetHeight + 40),
+      window.scrollTo({
+        top: document.getElementById('top')!.offsetHeight + 40,
+        behavior: 'instant',
+      }),
     );
     await expect(header(page)).toHaveAttribute('data-tone', 'light');
     await expect(word(page)).toHaveCSS('color', await tokenColor(page, '--ink'));

@@ -252,13 +252,17 @@ test.describe('footer', () => {
     await page.goto('/en/');
     await page.waitForLoadState('networkidle');
     const nav = page.locator('#site-nav');
-    await page.evaluate(() => document.getElementById('security')!.scrollIntoView());
+    await page.evaluate(() =>
+      document.getElementById('security')!.scrollIntoView({ behavior: 'instant' }),
+    );
     await expect(nav.getByRole('link', { name: 'Security' })).toHaveAttribute(
       'aria-current',
       'true',
     );
     // Straight from Security to the footer, without passing the FAQ.
-    await page.evaluate(() => document.getElementById('site-footer')!.scrollIntoView());
+    await page.evaluate(() =>
+      document.getElementById('site-footer')!.scrollIntoView({ behavior: 'instant' }),
+    );
     // Section links only: the language menu keeps marking the page's own language.
     await expect(nav.locator('a[href*="#"][aria-current]')).toHaveCount(0);
   });
@@ -553,7 +557,9 @@ test.describe('the giant wordmark', () => {
       const page = await context.newPage();
       await page.goto('http://localhost:4173/en/');
       await page.evaluate(() => document.fonts.ready);
-      await page.evaluate(() => document.getElementById('site-footer')!.scrollIntoView());
+      await page.evaluate(() =>
+        document.getElementById('site-footer')!.scrollIntoView({ behavior: 'instant' }),
+      );
       const m = await page.evaluate(() => {
         const rail = document.querySelector('#site-footer .rail')!;
         const s = getComputedStyle(rail);

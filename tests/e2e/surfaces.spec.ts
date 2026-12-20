@@ -91,7 +91,11 @@ test('the nav inks light over a dark section mid-page, and back over a light one
   // Under the bar, not just below it: scrollIntoView stops at the scroll padding (the nav's
   // height), which leaves the previous section under the bar.
   const under = (id: string) =>
-    page.evaluate((id) => window.scrollTo(0, document.getElementById(id)!.offsetTop + 100), id);
+    page.evaluate(
+      (id) =>
+        window.scrollTo({ top: document.getElementById(id)!.offsetTop + 100, behavior: 'instant' }),
+      id,
+    );
   await under(darkMid);
   await expect(nav).toHaveAttribute('data-tone', 'dark');
   await under('save');

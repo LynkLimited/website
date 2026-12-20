@@ -867,3 +867,13 @@ html[data-menu-open] {
     transition: none;
   }
 }
+
+/*
+ * In-page links glide (R89). SmoothScroll.tsx sets data-smooth-scroll once the page has loaded,
+ * so a /#section link opened from elsewhere still lands at once; reduced motion keeps every jump.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-smooth-scroll] {
+    scroll-behavior: smooth;
+  }
+}
