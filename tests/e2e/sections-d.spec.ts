@@ -132,19 +132,22 @@ test.describe('FAQ', () => {
 });
 
 test.describe('footer', () => {
-  test('is a dark green-950 footer with the fixed disclaimer and the font credit', async ({
+  test('is a dark green-950 footer with the disclaimer and the company line (R90)', async ({
     page,
   }) => {
     await page.goto('/en/');
     await expect(footer(page)).toHaveCSS('background-color', 'rgb(9, 37, 26)');
     await expect(footer(page)).toContainText(
-      'Lynk is a technology company, not a bank. Investments can go down as well as up.',
+      'Lynk is a technology company, not a bank. Investing will be offered through a licensed broker partner, subject to regulatory approval. Lynk does not give financial advice. The value of shares can go down as well as up, and you could get back less than you invest.',
     );
     await expect(footer(page)).not.toContainText(/provided by licensed partners/i);
     await expect(footer(page)).not.toContainText('Indian Type Foundry');
     await expect(footer(page)).not.toContainText('Typeface');
     const year = new Date().getFullYear();
-    await expect(footer(page)).toContainText(`© ${year} ${site.name}. All rights reserved.`);
+    await expect(footer(page)).toContainText(
+      `© ${year} Lynk Ltd, registered in Rwanda, TIN 156077063.`,
+    );
+    await expect(footer(page)).not.toContainText('All rights reserved');
   });
 
   test('shows on the legal pages too, linking back to the home sections', async ({ page }) => {

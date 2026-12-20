@@ -217,7 +217,11 @@ export function Footer({ locale, flags = claims }: { locale: Locale; flags?: Cla
           className={`text-small mt-6 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6 ${tone.small}`}
         >
           <p>
-            {t('footer.copyright', { year: String(new Date().getFullYear()), name: site.name })}
+            {t('footer.copyright', {
+              year: String(new Date().getFullYear()),
+              legalName: site.legalName,
+              tin: site.tin,
+            })}
           </p>
           <p data-made-in="">
             {t.rich('footer.madeIn', {
