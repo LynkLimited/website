@@ -11,7 +11,7 @@ const PARTNERS = [
   ['mtn', 'MTN MoMo', 'Mobile money', 'in'],
   ['airtel', 'Airtel Money', 'Mobile money', 'in'],
   ['bk', 'BK', 'Bank', 'in'],
-  ['mocapital', 'Mo Capital', 'Shares and bonds', 'out'],
+  ['mocapital', 'MO Capital', 'Shares and bonds', 'out'],
   ['rnit', 'RNIT', 'Funds', 'out'],
   ['ticqet', 'Ticqet', 'Tickets', 'out'],
 ] as const;
@@ -42,7 +42,9 @@ test('sits right after the one-app bento, before Circles', async ({ page }) => {
   await expect(page.locator('#partners h2')).toContainText('Lynk sits in the middle.');
 });
 
-test('names each partner and what it brings, as a list', async ({ page }) => {
+test('shows each partner by its logo, named in its alt text, and what it brings (R98)', async ({
+  page,
+}) => {
   await page.goto('/en/');
   const list = hub(page).locator('ul');
   await expect(list).toHaveAttribute('aria-label', 'What Lynk links to');
@@ -52,22 +54,54 @@ test('names each partner and what it brings, as a list', async ({ page }) => {
     const li = items.nth(i);
     await expect(li).toHaveAttribute('data-partner', key);
     await expect(li).toHaveAttribute('data-side', side);
-    await expect(li.locator('[data-partner-name]')).toHaveText(name);
+    // One logo on screen at a time (BK has a round mark for phones), and it is the name.
+    const logo = li.locator('img:visible');
+    await expect(logo).toHaveCount(1);
+    await expect(logo).toHaveAttribute('alt', name);
     await expect(li.locator('[data-partner-role]')).toHaveText(role);
   }
+  // Daniel: logos, not written names.
+  await expect(hub(page).locator('[data-partner-name]')).toHaveCount(0);
 });
 
-test('only MTN MoMo and Airtel Money show their marks; the others are names (no logo yet)', async ({
-  page,
-}) => {
-  await page.goto('/en/');
-  for (const [key] of PARTNERS) {
-    const imgs = hub(page).locator(`li[data-partner="${key}"] img`);
-    await expect(imgs).toHaveCount(key === 'mtn' || key === 'airtel' ? 1 : 0);
-  }
-  // The names are said in words, so the marks are decoration.
-  await expect(hub(page).locator('img:not([alt=""])')).toHaveCount(0);
-});
+/**
+ * R98. Daniel: "can we have all of them have their logos? Not just MTN and Airtel... rather than
+ * writing the link text, let the link logo be very big in the middle".
+ */
+for (const width of [1280, 390]) {
+  test(`${width}px: every partner's logo is loaded and fills its tile`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/en/');
+    await hub(page).scrollIntoViewIfNeeded();
+    for (const [key, name] of PARTNERS) {
+      const tile = hub(page).locator(`li[data-partner="${key}"] [data-tile]`);
+      const logo = tile.locator('img:visible');
+      await expect(logo).toHaveAttribute('alt', name);
+      expect(await logo.getAttribute('src')).toMatch(/^\/brands\/partner-[a-z-]+\.png$/);
+      await expect
+        .poll(() => logo.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0))
+        .toBe(true);
+      const t = (await tile.boundingBox())!;
+      const l = (await logo.boundingBox())!;
+      expect(Math.max(l.width / t.width, l.height / t.height), key).toBeGreaterThanOrEqual(0.35);
+      expect(l.x).toBeGreaterThanOrEqual(t.x);
+      expect(l.x + l.width).toBeLessThanOrEqual(t.x + t.width + 0.5);
+    }
+  });
+
+  test(`${width}px: in the middle, the Lynk mark alone, big`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/en/');
+    const centre = page.locator('#partners [data-hub-centre]');
+    await centre.scrollIntoViewIfNeeded();
+    expect((await centre.innerText()).trim()).toBe('');
+    const mark = centre.locator('svg');
+    await expect(mark).toHaveCount(1);
+    const c = (await centre.boundingBox())!;
+    const m = (await mark.boundingBox())!;
+    expect(m.height / c.height).toBeGreaterThanOrEqual(0.45);
+  });
+}
 
 for (const width of [1280, 1024, 390]) {
   test(`${width}px: Lynk in the middle, money in on one side and out on the other, nothing cut`, async ({

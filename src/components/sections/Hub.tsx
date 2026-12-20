@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
-import { LogoMark, wordTone } from '@/components/brand/Logo';
+import { LogoMark } from '@/components/brand/Logo';
 import { Section } from '@/components/ui/Section';
+import { claims, type ClaimFlags } from '@/content/claims';
 import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
 
 /**
@@ -14,18 +15,28 @@ import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
  * Two drawings of one diagram: on a phone the partners sit in a row above Lynk (money in) and a
  * row below (money out); from 1024px, in a column either side. Lines, tiles and the centre all
  * come from one set of coordinates per drawing (a viewBox), and the diagram keeps that viewBox's
- * shape, so a line always meets its tile. Gated on claims.partnerNames (page.tsx). Only MTN MoMo
- * and Airtel Money show marks, Daniel's exception; the rest are names until they agree to logos.
+ * shape, so a line always meets its tile. Gated on claims.partnerNames (page.tsx).
+ *
+ * R98. Daniel: "can we have all of them have their logos? Not just MTN and Airtel... rather than
+ * writing the link text, let the link logo be very big in the middle". So, with claims.partnerLogos
+ * on, each tile is the partner's own logo (its name in the alt text) over what it brings, and the
+ * centre is the Lynk mark alone, big. Switched off, the tiles fall back to written names, with
+ * only the MTN MoMo and Airtel Money marks beside them (R95). Sources: docs/assets.md.
  */
 
 type Rect = readonly [x: number, y: number, w: number, h: number];
 type Role = 'mobileMoney' | 'bank' | 'sharesBonds' | 'funds' | 'tickets';
+type Img = { src: string; width: number; height: number };
 type Partner = {
   key: string;
   name: string;
   role: Role;
   side: 'in' | 'out';
-  mark?: { src: string; width: number; height: number };
+  /** The small mark beside the written name when partnerLogos is off (R95). */
+  mark?: Img;
+  /** The partner's own logo (R98); `logoNarrow` is a squarer one for the phone tile. */
+  logo: Img;
+  logoNarrow?: Img;
   narrow: { tile: Rect; line: string };
   wide: { tile: Rect; line: string };
 };
@@ -42,6 +53,7 @@ const PARTNERS: readonly Partner[] = [
     role: 'mobileMoney',
     side: 'in',
     mark: { src: '/brands/mtn-momo.png', width: 96, height: 96 },
+    logo: { src: '/brands/partner-mtn-momo.png', width: 169, height: 169 },
     narrow: { tile: [0, 16, 112, 130], line: 'M56 146V202Q56 218 72 218H134Q150 218 150 234V290' },
     wide: { tile: [10, 20, 190, 100], line: 'M200 70H284Q300 70 300 86V204Q300 220 316 220H400' },
   },
@@ -51,6 +63,7 @@ const PARTNERS: readonly Partner[] = [
     role: 'mobileMoney',
     side: 'in',
     mark: { src: '/brands/airtel-money.png', width: 83, height: 112 },
+    logo: { src: '/brands/partner-airtel-money.png', width: 142, height: 192 },
     narrow: { tile: [124, 16, 112, 130], line: 'M180 146V290' },
     wide: { tile: [10, 210, 190, 100], line: 'M200 260H400' },
   },
@@ -59,6 +72,9 @@ const PARTNERS: readonly Partner[] = [
     name: 'BK',
     role: 'bank',
     side: 'in',
+    // Bank of Kigali's full logo is too wide to read on a phone tile; there, its own round mark.
+    logo: { src: '/brands/partner-bk.png', width: 604, height: 96 },
+    logoNarrow: { src: '/brands/partner-bk-icon.png', width: 192, height: 192 },
     narrow: {
       tile: [248, 16, 112, 130],
       line: 'M304 146V202Q304 218 288 218H226Q210 218 210 234V290',
@@ -70,9 +86,10 @@ const PARTNERS: readonly Partner[] = [
   },
   {
     key: 'mocapital',
-    name: 'Mo Capital',
+    name: 'MO Capital',
     role: 'sharesBonds',
     side: 'out',
+    logo: { src: '/brands/partner-mo-capital.png', width: 342, height: 160 },
     narrow: { tile: [0, 574, 112, 130], line: 'M150 430V486Q150 502 134 502H72Q56 502 56 518V574' },
     wide: { tile: [800, 20, 190, 100], line: 'M600 220H684Q700 220 700 204V86Q700 70 716 70H800' },
   },
@@ -81,6 +98,7 @@ const PARTNERS: readonly Partner[] = [
     name: 'RNIT',
     role: 'funds',
     side: 'out',
+    logo: { src: '/brands/partner-rnit.png', width: 283, height: 192 },
     narrow: { tile: [124, 574, 112, 130], line: 'M180 430V574' },
     wide: { tile: [800, 210, 190, 100], line: 'M600 260H800' },
   },
@@ -89,6 +107,7 @@ const PARTNERS: readonly Partner[] = [
     name: 'Ticqet',
     role: 'tickets',
     side: 'out',
+    logo: { src: '/brands/partner-ticqet.png', width: 560, height: 112 },
     narrow: {
       tile: [248, 574, 112, 130],
       line: 'M210 430V486Q210 502 226 502H288Q304 502 304 518V574',
@@ -176,8 +195,29 @@ function Lines({ layout }: { layout: 'narrow' | 'wide' }) {
   );
 }
 
-export function Hub() {
+/**
+ * A partner's logo, filling its box without stretching (object-contain), so it holds its place
+ * before it loads. Its alt is the partner's name.
+ */
+function Logo({ img, name, className = '' }: { img: Img; name: string; className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- static export, fixed-size logo
+    <img
+      src={img.src}
+      alt={name}
+      width={img.width}
+      height={img.height}
+      decoding="async"
+      loading="lazy"
+      translate="no"
+      className={`absolute inset-0 h-full w-full object-contain ${className}`}
+    />
+  );
+}
+
+export function Hub({ flags = claims }: { flags?: ClaimFlags } = {}) {
   const t = useTranslations('hub');
+  const logos = flags.partnerLogos;
   return (
     <Section id="partners" labelledBy="partners-title" tone="dark">
       <TwoToneHeading
@@ -207,13 +247,9 @@ export function Hub() {
           className={`${PLACED} isolate rounded-[28px] border border-green-50/15 bg-green-50/[0.07]`}
         >
           <div className="absolute -inset-1/3 -z-10 rounded-full bg-[radial-gradient(closest-side,hsl(var(--green-400)/0.3),transparent)]" />
-          <div className="absolute inset-[13%] flex flex-col items-center justify-center gap-1.5 rounded-2xl bg-white shadow-[0_8px_24px_hsl(var(--green-950)/0.35)] lg:gap-2">
-            <LogoMark variant="onLight" className="h-7 w-auto lg:h-10" />
-            <span
-              className={`text-lg leading-none font-bold tracking-[-0.02em] lg:text-2xl ${wordTone('onLight')}`}
-            >
-              lynk
-            </span>
+          {/* R98: the mark alone, big; the heading says "Lynk". */}
+          <div className="absolute inset-[12%] grid place-items-center rounded-2xl bg-white shadow-[0_8px_24px_hsl(var(--green-950)/0.35)]">
+            <LogoMark variant="onLight" className="h-[64%] w-auto" />
           </div>
         </div>
 
@@ -226,38 +262,62 @@ export function Hub() {
               style={place(p.narrow.tile, p.wide.tile)}
               className={PLACED}
             >
-              <div
-                data-tile=""
-                className="flex h-full flex-col items-center justify-center gap-1 overflow-hidden rounded-xl bg-white px-2 py-2.5 text-center shadow-[0_2px_8px_hsl(var(--green-950)/0.3)] lg:items-start lg:gap-1.5 lg:px-5 lg:text-left"
-              >
-                <span className="flex flex-col items-center gap-1.5 lg:flex-row lg:gap-2.5">
-                  {p.mark && (
-                    // eslint-disable-next-line @next/next/no-img-element -- static export, fixed-size mark
-                    <img
-                      src={p.mark.src}
-                      alt=""
-                      width={p.mark.width}
-                      height={p.mark.height}
-                      decoding="async"
-                      loading="lazy"
-                      className="h-6 w-auto lg:h-7"
-                    />
-                  )}
-                  <span
-                    data-partner-name=""
-                    translate="no"
-                    className="text-[15px] leading-tight font-semibold text-ink lg:text-base"
-                  >
-                    {p.name}
-                  </span>
-                </span>
-                <span
-                  data-partner-role=""
-                  className="text-[12px] leading-snug text-muted lg:text-[13px]"
+              {logos ? (
+                <div
+                  data-tile=""
+                  className="flex h-full flex-col items-center justify-center gap-2 overflow-hidden rounded-xl bg-white px-2.5 py-2.5 text-center shadow-[0_2px_8px_hsl(var(--green-950)/0.3)] lg:gap-2.5 lg:px-5"
                 >
-                  {t(`roles.${p.role}`)}
-                </span>
-              </div>
+                  <span className="relative max-h-12 min-h-0 w-full flex-1 lg:max-h-14">
+                    {p.logoNarrow ? (
+                      <>
+                        <Logo img={p.logoNarrow} name={p.name} className="lg:hidden" />
+                        <Logo img={p.logo} name={p.name} className="hidden lg:block" />
+                      </>
+                    ) : (
+                      <Logo img={p.logo} name={p.name} />
+                    )}
+                  </span>
+                  <span
+                    data-partner-role=""
+                    className="text-[12px] leading-snug text-muted lg:text-[13px]"
+                  >
+                    {t(`roles.${p.role}`)}
+                  </span>
+                </div>
+              ) : (
+                <div
+                  data-tile=""
+                  className="flex h-full flex-col items-center justify-center gap-1 overflow-hidden rounded-xl bg-white px-2 py-2.5 text-center shadow-[0_2px_8px_hsl(var(--green-950)/0.3)] lg:items-start lg:gap-1.5 lg:px-5 lg:text-left"
+                >
+                  <span className="flex flex-col items-center gap-1.5 lg:flex-row lg:gap-2.5">
+                    {p.mark && (
+                      // eslint-disable-next-line @next/next/no-img-element -- static export, fixed-size mark
+                      <img
+                        src={p.mark.src}
+                        alt=""
+                        width={p.mark.width}
+                        height={p.mark.height}
+                        decoding="async"
+                        loading="lazy"
+                        className="h-6 w-auto lg:h-7"
+                      />
+                    )}
+                    <span
+                      data-partner-name=""
+                      translate="no"
+                      className="text-[15px] leading-tight font-semibold text-ink lg:text-base"
+                    >
+                      {p.name}
+                    </span>
+                  </span>
+                  <span
+                    data-partner-role=""
+                    className="text-[12px] leading-snug text-muted lg:text-[13px]"
+                  >
+                    {t(`roles.${p.role}`)}
+                  </span>
+                </div>
+              )}
             </li>
           ))}
         </ul>
