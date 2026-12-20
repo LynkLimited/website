@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Gate } from '@/components/Gate';
 import { MotionObserver } from '@/components/motion/MotionObserver';
@@ -13,8 +14,20 @@ import { Save } from '@/components/sections/Save';
 import { Security } from '@/components/sections/Security';
 import { Section, type SectionTone } from '@/components/ui/Section';
 import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
+import { JsonLd } from '@/components/seo/JsonLd';
 import type { Locale } from '@/i18n/routing';
+import { organizationJsonLd } from '@/lib/seo/json-ld';
+import { metadataFor } from '@/lib/seo/metadata';
 import { waitlistMode } from '@/lib/waitlist/config';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return metadataFor(locale, 'home');
+}
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -46,6 +59,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   // the middle" (R101). The partners are listed after Security.
   return (
     <>
+      <JsonLd data={organizationJsonLd()} />
       <Hero mode={mode} />
       <Marquee locale={locale as Locale} />
       <Bento />

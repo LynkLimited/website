@@ -9,3 +9,6 @@ package-lock.json
 test-results/
 playwright-report/
 .claude/
+
+# Written by vitest (npm run og), compared byte for byte.
+assets-src/og/cards.json

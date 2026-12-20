@@ -1,6 +1,10 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { archivo } from './fonts';
 import '@/styles/globals.css';
+
+// Next adds noindex to a 404 by itself.
+export const metadata: Metadata = { title: 'Page not found | Lynk' };
 
 // Unknown URLs fall outside [locale], so this renders its own document.
 export default function NotFound() {
