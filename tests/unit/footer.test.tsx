@@ -188,25 +188,43 @@ describe('get the app', () => {
 });
 
 describe('footer copy', () => {
-  it('carries the fixed disclaimer, never the licensed-partners sentence, and no type credit', () => {
+  it("carries the disclaimer with Daniel's investing words (R90), and no type credit", () => {
     const out = text(render());
     expect(out).toContain(
-      'Lynk is a technology company, not a bank. Investments can go down as well as up.',
+      'Lynk is a technology company, not a bank. Investing will be offered through a licensed broker partner, subject to regulatory approval. Lynk does not give financial advice. The value of shares can go down as well as up, and you could get back less than you invest.',
     );
+    // R90 replaced the old short line.
+    expect(out).not.toContain('Investments can go down as well as up.');
     expect(out).not.toMatch(/provided by licensed partners/i);
     // Daniel (R63): a professional site doesn't name its typefaces.
     expect(out).not.toMatch(/Typeface|Satoshi|Indian Type Foundry|Font License/i);
   });
 
-  it('closes with the copyright and a made-in line whose heart has a text equivalent', () => {
+  it('closes with the company line (R90) and a made-in line whose heart has a text equivalent', () => {
     const out = render();
     const year = new Date().getFullYear();
-    expect(text(out)).toContain(`© ${year} ${site.name}. All rights reserved.`);
+    // Daniel (R90): "© 2026 Lynk Ltd, registered in Rwanda, TIN 156077063." One copyright line.
+    expect(text(out)).toContain(`© ${year} Lynk Ltd, registered in Rwanda, TIN 156077063.`);
+    expect(text(out)).not.toContain('All rights reserved');
+    expect(out.match(/©/g)).toHaveLength(1);
     // Screen readers hear "Built with love in Kigali."; the heart glyph itself is hidden.
     const made = out.match(/<p [^>]*data-made-in[^>]*>([\s\S]*?)<\/p>/)![1];
     expect(made).toMatch(/<svg[^>]*aria-hidden="true"/);
     expect(made).toContain('<span class="sr-only">love</span>');
     expect(text(made.replace(/<svg[\s\S]*?<\/svg>/g, ''))).toBe('Built with love in Kigali.');
+  });
+
+  it('gives the company line and the investing words in French and Kinyarwanda too (R90)', () => {
+    const year = new Date().getFullYear();
+    const fr = text(render('fr'));
+    expect(fr).toContain(`© ${year} Lynk Ltd, immatriculée au Rwanda, TIN 156077063.`);
+    expect(fr).toContain('courtier partenaire agréé');
+    expect(fr).toContain('Lynk ne fournit pas de conseil financier.');
+    expect(fr).not.toContain('Tous droits réservés');
+    const rw = text(render('rw'));
+    expect(rw).toContain(`© ${year} Lynk Ltd, ikigo cyanditswe mu Rwanda, TIN 156077063.`);
+    expect(rw).toContain("Lynk ntitanga inama ku bijyanye n'imari.");
+    expect(rw).not.toContain('Uburenganzira bwose burasigasiwe');
   });
 
   it('holds no waitlist form (R52): Join is a link to the hero form', () => {
