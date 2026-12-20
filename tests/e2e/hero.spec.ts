@@ -39,15 +39,11 @@ test('without JavaScript the h1 and the form are visible', async ({ browser }) =
   await context.close();
 });
 
-test('reduced motion shows the route line drawn and nothing animated', async ({ browser }) => {
+// The route under reduced motion: hero-route.spec.ts (R100).
+test('reduced motion: nothing in the intro animates', async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await context.newPage();
   await page.goto('/en/');
-  const offset = await page
-    .locator('.route-line')
-    .first()
-    .evaluate((el) => getComputedStyle(el).strokeDashoffset);
-  expect(offset).toBe('0px');
   const names = await page
     .locator('#top .hero-intro > :not(h1):not(.hero-lead)')
     .evaluateAll((els) => els.map((el) => getComputedStyle(el).animationName));
@@ -534,26 +530,7 @@ for (const locale of ['en', 'fr', 'rw']) {
   }
 }
 
-for (const width of [1024, 1280, 1440]) {
-  test(`the route line ends behind the photos, never sticking out past them, at ${width}px (R74)`, async ({
-    browser,
-  }) => {
-    const context = await browser.newContext({ viewport: { width, height: 900 } });
-    const page = await context.newPage();
-    await page.goto('http://localhost:4173/en/');
-    await page.waitForTimeout(700);
-    const m = await page.evaluate(() => {
-      const path = document.querySelector<SVGPathElement>('#top .route-line')!;
-      const end = path.getPointAtLength(path.getTotalLength());
-      const p = new DOMPoint(end.x, end.y).matrixTransform(path.getScreenCTM()!);
-      const f = document.querySelector('#top [data-hero-photo]')!.getBoundingClientRect();
-      return { x: p.x, left: f.left, right: f.right };
-    });
-    expect(m.x).toBeGreaterThan(m.left);
-    expect(m.x).toBeLessThan(m.right - 8);
-    await context.close();
-  });
-}
+// R74's route line behind the photos became the route to Lynk: hero-route.spec.ts (R100).
 
 test('every button shows the pointer cursor, as a link does (Daniel)', async ({ page }) => {
   await page.goto('/en/');
