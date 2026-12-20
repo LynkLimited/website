@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AnalyticsScript } from '@/components/AnalyticsScript';
+import { SmoothScroll } from '@/components/motion/SmoothScroll';
 import { SiteNav } from '@/components/nav/SiteNav';
 import { Footer } from '@/components/sections/Footer';
 import { routing } from '@/i18n/routing';
@@ -29,6 +30,7 @@ export default async function LocaleLayout({
     <html lang={locale}>
       <body className={`${archivo.variable} font-sans bg-bg text-body`}>
         <AnalyticsScript />
+        <SmoothScroll />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-1.5 focus:left-3 focus:z-(--z-skip) focus:rounded-lg focus:bg-green-950 focus:px-4 focus:py-3 focus:text-[0.875rem] focus:leading-5 focus:font-medium focus:text-white focus:shadow-[0_2px_8px_hsl(var(--ink)/0.16)] focus-ring"
