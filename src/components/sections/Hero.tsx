@@ -1,8 +1,10 @@
 import { Ticket, TrendUp, UsersThree } from '@phosphor-icons/react/ssr';
 import { useTranslations } from 'next-intl';
 import { FlagRW } from '@/components/brand/FlagRW';
+import { LogoMark } from '@/components/brand/Logo';
 import { Picture } from '@/components/ui/Picture';
 import type { ImageName } from '@/content/images';
+import { HeroRoute } from '@/components/sections/HeroRoute';
 import { Section } from '@/components/ui/Section';
 import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
 import { WaitlistForm } from '@/components/waitlist/WaitlistForm';
@@ -16,6 +18,9 @@ import type { WaitlistMode } from '@/lib/waitlist/config';
  *
  * The h1 and the lead are the LCP text: never animated. The CSS intro (globals.css) fades up
  * only the children marked data-intro: kicker, form, photo.
+ *
+ * R100: one payment's route (HeroRoute.tsx) runs from the MoMo and Airtel pill to Lynk, which sits
+ * where the three photos meet, and each photo lights as the money reaches it.
  */
 export function Hero({ mode }: { mode: WaitlistMode }) {
   const t = useTranslations();
@@ -63,8 +68,11 @@ export function Hero({ mode }: { mode: WaitlistMode }) {
           */}
           <p className="pay-line text-small flex items-center gap-3 text-green-50/80">
             <span>{t('hero.payWith')}</span>
-            {/* One white pill for both marks, like the +250 chip. */}
-            <span className="inline-flex h-9 items-center gap-2.5 rounded-full bg-white px-3">
+            {/* One white pill for both marks, like the +250 chip. The route starts here (R100). */}
+            <span
+              data-route-start=""
+              className="inline-flex h-9 items-center gap-2.5 rounded-full bg-white px-3"
+            >
               {/* eslint-disable-next-line @next/next/no-img-element -- static export, fixed-size mark */}
               <img
                 src="/brands/mtn-momo.png"
@@ -93,42 +101,21 @@ export function Hero({ mode }: { mode: WaitlistMode }) {
           className="relative mt-12 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:mt-0 lg:self-center"
         >
           {/*
-            One 1px route, out of the photos toward the form (B's restraint). Desktop only. 113% of
-            the column puts its end at about 90%: behind the photos, never past them (R74).
-          */}
-          <svg
-            viewBox="0 0 600 300"
-            fill="none"
-            aria-hidden="true"
-            focusable="false"
-            className="pointer-events-none absolute -left-[22%] top-[58%] hidden w-[113%] overflow-visible lg:block"
-          >
-            <path
-              d="M6 250C90 250 110 120 210 120S330 200 420 150 560 40 596 40"
-              pathLength={1}
-              strokeWidth="1"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-              className="route-line stroke-green-400 opacity-50"
-            />
-            <circle cx="6" cy="250" r="3.5" className="fill-green-400" />
-          </svg>
-          {/*
             Three moments, in the lead's order: savings with your ikimina, Rwandan shares and bonds,
             the concerts you love (Daniel, R74). The circle is the wide group photo, so it runs
             across the top; the two below sit side by side. A 4:5 frame beside the text from
             1024px, a square under the form below it. minmax(0, …) keeps each photo's own height
-            from stretching its row.
+            from stretching its row. --g is the gap, so Lynk can find where the three meet.
           */}
           <div
             data-hero-photo=""
-            className="relative mx-auto grid aspect-square w-full max-w-[34rem] grid-cols-[minmax(0,1fr)_minmax(0,1fr)] grid-rows-[minmax(0,1.15fr)_minmax(0,1fr)] gap-2 lg:aspect-[4/5] lg:max-w-[30rem] lg:gap-3"
+            className="relative mx-auto grid aspect-square w-full max-w-[34rem] grid-cols-[minmax(0,1fr)_minmax(0,1fr)] grid-rows-[minmax(0,1.15fr)_minmax(0,1fr)] gap-[var(--g)] [--g:8px] lg:aspect-[4/5] lg:max-w-[30rem] lg:[--g:12px]"
           >
             {MOMENTS.map(({ key, image, Icon, sizes, position }, i) => (
               <figure
                 key={key}
                 data-moment={key}
-                className={`relative overflow-hidden rounded-2xl bg-green-950 ${i === 0 ? 'col-span-2' : ''}`}
+                className={`hero-moment relative overflow-hidden rounded-2xl bg-green-950 ${i === 0 ? 'col-span-2' : ''}`}
               >
                 <Picture
                   name={image}
@@ -152,9 +139,23 @@ export function Hero({ mode }: { mode: WaitlistMode }) {
                 </figcaption>
               </figure>
             ))}
+            {/*
+              Lynk, where the three photos meet (R100): the end of the route, and the middle of
+              what you do with your money. The rows are 1.15 : 1, so the gap between them sits
+              1.15 / 2.15 of the way down, less the gap.
+            */}
+            <span
+              data-hero-hub=""
+              aria-hidden="true"
+              style={{ top: 'calc((100% - var(--g)) * 0.53488 + var(--g) / 2)' }}
+              className="hero-hub absolute left-1/2 z-[2] grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-xl bg-white shadow-[0_6px_20px_hsl(var(--green-950)/0.45)] lg:size-14 lg:rounded-2xl"
+            >
+              <LogoMark variant="onLight" className="h-[56%] w-auto" />
+            </span>
           </div>
         </div>
       </div>
+      <HeroRoute />
     </Section>
   );
 }

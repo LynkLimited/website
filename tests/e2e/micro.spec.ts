@@ -269,11 +269,13 @@ test.describe('motion with the scroll: Tickets only (R85)', () => {
 });
 
 test.describe('money on the move', () => {
-  test('dots flow along the Pay and split-ticket route lines', async ({ page }) => {
+  test('dots flow along the hero, Pay and split-ticket route lines', async ({ page }) => {
     await page.goto('/en/');
     // The partner hub's lines flow too (R95); hub.spec.ts covers those.
     const flows = page.locator('main section:not(#partners) path[data-flow]');
-    await expect(flows).toHaveCount(2);
+    await expect(flows).toHaveCount(3);
+    // The hero's route, from the MoMo and Airtel pill to Lynk (R100; hero-route.spec.ts).
+    await expect(page.locator('#top [data-hero-route] path[data-flow]')).toHaveCount(1);
     await expect(page.locator('#features [data-card="pay"] path[data-flow]')).toHaveCount(1);
     await expect(page.locator('#tickets [data-split] path[data-flow]')).toHaveCount(1);
     for (const p of await flows.all()) {
