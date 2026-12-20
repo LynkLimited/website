@@ -46,11 +46,11 @@ export const LANGUAGES = [
   { locale: 'fr', name: 'Français', code: 'FR' },
 ] as const;
 
-const PAGE_SUFFIXES = ['privacy/', 'terms/'] as const;
+const PAGE_SUFFIXES = ['privacy/', 'terms/', 'blog/', 'press/', 'press-kit/'] as const;
 
 /**
- * Where we are, derived from the pathname but only ever from allow-lists: `suffix` is `''`,
- * `'privacy/'` or `'terms/'` (anything else falls back to `''`), so the pathname is never echoed.
+ * Where we are, derived from the pathname but only ever from allow-lists: `suffix` is `''` or one
+ * of PAGE_SUFFIXES (anything else falls back to `''`), so the pathname is never echoed.
  */
 export function pageInfo(pathname: string | null, locale: string) {
   const path = (pathname ?? '').replace(/\/+$/, '');

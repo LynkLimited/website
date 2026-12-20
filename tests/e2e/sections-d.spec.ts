@@ -190,8 +190,14 @@ test.describe('footer', () => {
     );
     // The phone number calls Daniel's line (R78).
     expect(hrefs.filter((h) => h.startsWith('tel:'))).toEqual(['tel:+250791949244']);
-    // Legal pages exist.
-    for (const path of ['/en/privacy/', '/en/terms/']) {
+    // Legal pages, the blog, press and press kit exist (R96).
+    for (const path of [
+      '/en/privacy/',
+      '/en/terms/',
+      '/en/blog/',
+      '/en/press/',
+      '/en/press-kit/',
+    ]) {
       expect(hrefs).toContain(path);
       expect((await request.get(path)).status()).toBe(200);
     }
@@ -209,8 +215,9 @@ test.describe('footer', () => {
     expect(links).toContainEqual({ name: 'Get Lynk on Google Play', href: '#' });
     // Languages.
     for (const l of ['/en/', '/rw/', '/fr/']) expect(hrefs).toContain(l);
-    // Nothing else: product, company, contact, legal, social, app, languages.
-    expect(links).toHaveLength(6 + 2 + 2 + 2 + 4 + 2 + 3);
+    // Nothing else: product, company (join, careers, blog, press, kit), contact, legal, social,
+    // app, languages.
+    expect(links).toHaveLength(6 + 5 + 2 + 2 + 4 + 2 + 3);
   });
 
   test('the app links are named in every language', async ({ page }) => {

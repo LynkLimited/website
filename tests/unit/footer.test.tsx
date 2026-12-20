@@ -68,14 +68,19 @@ describe('footer columns', () => {
     for (const id of FOOTER_ITEMS) expect(SECTION_IDS).toContain(id);
   });
 
-  it('Company sends Join to the hero form and mails careers; contact has its own column (R78)', () => {
+  it('Company sends Join to the hero form, mails careers, then blog, press and press kit (R96)', () => {
     expect(site.careersEmail).toBe('careers@lynkinvest.app'); // Daniel (R79)
     const { heading, links } = column(render(), 'footer-company');
     expect(heading).toBe(en.footer.company);
     expect(links).toEqual([
       expect.objectContaining({ href: '/en/#waitlist-hero', text: en.nav.join }),
       expect.objectContaining({ href: `mailto:${site.careersEmail}`, text: en.footer.careers }),
+      expect.objectContaining({ href: '/en/blog/', text: 'Blog' }),
+      expect.objectContaining({ href: '/en/press/', text: 'Press' }),
+      expect.objectContaining({ href: '/en/press-kit/', text: 'Press kit' }),
     ]);
+    const fr = column(render('fr'), 'footer-company').links.map((l) => l.text);
+    expect(fr.slice(2)).toEqual(['Blog', 'Presse', 'Kit presse']);
   });
 
   it("Contact shows Daniel's email, phone and address, each written out (R78)", () => {
