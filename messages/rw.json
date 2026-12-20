@@ -166,6 +166,19 @@
       "caption": "Amafaranga yawe, kuri telefoni yawe"
     }
   },
+  "partnerList": {
+    "heading": "Abafatanyabikorwa bacu.",
+    "rest": "Ibigo bifite impushya n'ibizwi muri buri rwego, biri inyuma ya buri serivisi ya Lynk.",
+    "list": "Abafatanyabikorwa ba Lynk",
+    "about": {
+      "mtn": "Serivisi ya mobile money ya MTN Rwanda.",
+      "airtel": "Serivisi ya mobile money ya Airtel Rwanda.",
+      "bk": "Banki y'ubucuruzi ikorera i Kigali, iri muri BK Group.",
+      "mocapital": "Umuhuza wemewe mu isoko ry'imari n'imigabane, akaba umunyamuryango w'Isoko ry'Imari n'Imigabane ry'u Rwanda.",
+      "rnit": "Rwanda National Investment Trust, yashyizweho na Leta y'u Rwanda. Icunga ikigega Iterambere.",
+      "ticqet": "Urubuga rugurisha amatike y'ibitaramo n'ibindi birori mu Rwanda."
+    }
+  },
   "socialProof": {
     "heading": "Icyo abagerageje bwa mbere bavuga"
   },

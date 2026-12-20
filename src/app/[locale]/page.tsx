@@ -9,6 +9,7 @@ import { Hero } from '@/components/sections/Hero';
 import { Hub } from '@/components/sections/Hub';
 import { Invest } from '@/components/sections/Invest';
 import { Marquee } from '@/components/sections/Marquee';
+import { PartnerList } from '@/components/sections/PartnerList';
 import { Save } from '@/components/sections/Save';
 import { Security } from '@/components/sections/Security';
 import { Section, type SectionTone } from '@/components/ui/Section';
@@ -56,6 +57,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <Save />
       <Tickets />
       <Security />
+      {/* R99: the partners by name, with who each is. */}
+      <Gate claim="partnerNames">
+        <PartnerList />
+      </Gate>
       <Gate claim="socialProof">
         {placeholder('social-proof', 'mist', t('socialProof.heading'))}
       </Gate>

@@ -68,6 +68,7 @@ describe('message catalogues', () => {
         'save',
         'tickets',
         'security',
+        'partnerList',
         'socialProof',
         'faq',
         'marquee',

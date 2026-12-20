@@ -11,7 +11,7 @@ const render = (flags: ClaimFlags) =>
       <Hub flags={flags} />
     </NextIntlClientProvider>,
   );
-const NAMES = ['MTN MoMo', 'Airtel Money', 'BK', 'MO Capital', 'RNIT', 'Ticqet'];
+const NAMES = ['MTN MoMo', 'Airtel Money', 'Bank of Kigali', 'MO Capital', 'RNIT', 'Ticqet'];
 
 it('with partnerLogos on, shows every partner by its logo, its name in the alt text (R98)', () => {
   const out = render({ ...claims, partnerLogos: true });
