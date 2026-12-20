@@ -3,8 +3,8 @@ import type { Locale } from '@/i18n/routing';
 
 /**
  * The blog (R96). Daniel: "Add a blog page". Plain, useful posts about saving, investing and going
- * out, none of them a claim about Lynk. LAUNCH CHECKLIST: the posts are not written yet, so each
- * links to "#" (POST_HREF); write them, or take the list down, before launch.
+ * out. The posts themselves (R97, "yes, write the four blog posts") are in ./posts, each at
+ * /<locale>/blog/<id>/.
  */
 
 export type Topic = 'circles' | 'investing' | 'saving' | 'tickets';
@@ -18,7 +18,7 @@ export const POSTS = [
 ] as const satisfies readonly { id: string; date: string; topic: Topic; image: ImageName }[];
 
 export type PostId = (typeof POSTS)[number]['id'];
-export const POST_HREF = '#';
+export const postHref = (locale: Locale, id: PostId) => `/${locale}/blog/${id}/`;
 
 export type BlogCopy = {
   title: string;
@@ -26,6 +26,8 @@ export type BlogCopy = {
   list: string;
   topics: Record<Topic, string>;
   posts: Record<PostId, { title: string; summary: string }>;
+  /** On a post's own page. {n} is the minutes it takes to read. */
+  post: { back: string; readingTime: string; more: string };
 };
 
 export const blog: Record<Locale, BlogCopy> = {
@@ -33,6 +35,7 @@ export const blog: Record<Locale, BlogCopy> = {
     title: 'Blog',
     lead: 'Plain talk about saving, investing and going out in Rwanda.',
     list: 'Posts',
+    post: { back: 'All posts', readingTime: '{n} min read', more: 'More from the blog' },
     topics: { circles: 'Circles', investing: 'Investing', saving: 'Saving', tickets: 'Tickets' },
     posts: {
       ikimina: {
@@ -59,6 +62,11 @@ export const blog: Record<Locale, BlogCopy> = {
     title: 'Blog',
     lead: 'Parlons simplement d’épargne, d’investissement et de sorties au Rwanda.',
     list: 'Articles',
+    post: {
+      back: 'Tous les articles',
+      readingTime: '{n}\u00a0min de lecture',
+      more: 'À lire aussi',
+    },
     topics: {
       circles: 'Cercles',
       investing: 'Investissement',
@@ -91,6 +99,7 @@ export const blog: Record<Locale, BlogCopy> = {
     title: 'Inyandiko',
     lead: 'Ibiganiro byoroshye ku kuzigama, gushora imari no gusohoka mu Rwanda.',
     list: 'Inyandiko',
+    post: { back: 'Inyandiko zose', readingTime: 'Iminota {n} yo gusoma', more: 'Izindi nyandiko' },
     topics: {
       circles: 'Amatsinda',
       investing: 'Gushora imari',
