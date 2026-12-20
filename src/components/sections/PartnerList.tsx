@@ -14,18 +14,17 @@ import { PARTNERS } from '@/content/partners';
  */
 export function PartnerList({ flags = claims }: { flags?: ClaimFlags } = {}) {
   const t = useTranslations('partnerList');
-  const roles = useTranslations('hub.roles');
   return (
-    <Section id="our-partners" labelledBy="our-partners-title" tone="mist">
+    <Section id="partners" labelledBy="partners-title" tone="mist">
       <TwoToneHeading
-        id="our-partners-title"
+        id="partners-title"
         lead={t('heading')}
         rest={t('rest')}
         className="section-head"
       />
       <ul aria-label={t('list')} className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
         {PARTNERS.map((p) => {
-          const logo = p.logoSquare ?? p.logo;
+          const { logo } = p;
           return (
             <li
               key={p.key}
@@ -51,7 +50,7 @@ export function PartnerList({ flags = claims }: { flags?: ClaimFlags } = {}) {
                   {p.name}
                 </h3>
                 <p data-partner-role="" className="text-small mt-0.5 font-medium text-green-700">
-                  {roles(p.role)}
+                  {t(`roles.${p.role}`)}
                 </p>
                 <p data-partner-about="" className="text-small mt-2 text-body">
                   {t(`about.${p.key}`)}

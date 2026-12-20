@@ -62,7 +62,6 @@ describe('message catalogues', () => {
         'nav',
         'hero',
         'bento',
-        'hub',
         'circles',
         'invest',
         'save',

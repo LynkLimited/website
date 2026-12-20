@@ -10,13 +10,12 @@ export type NavItem = (typeof NAV_ITEMS)[number];
 export const SECTION_IDS = [
   'top',
   'features',
-  'partners',
   'circles',
   'invest',
   'save',
   'tickets',
   'security',
-  'our-partners',
+  'partners',
   'faq',
 ] as const;
 export type SectionId = (typeof SECTION_IDS)[number];

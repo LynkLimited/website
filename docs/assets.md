@@ -27,26 +27,24 @@ SHA-256 of the committed files:
 - `mtn-momo.png`: `fba058d824fbb6b2d8f98e955347c2e9f97f47108b0aef1f4ac50e3354f35488`
 - `airtel-money.png`: `17911c66afadf2f784e5a62e432b850291321901647e5f18b0ddb46dab992746`
 
-### Partner hub logos (R98, 20 Dec 2026)
+### Partner logos (R98, 20 Dec 2026)
 
-Daniel: "can we have all of them have their logos? Not just MTN and Airtel". The partner hub (`src/components/sections/Hub.tsx`) shows each partner's own logo while `claims.partnerLogos` is on. Written permission from every partner is a **launch blocker (spec §17)**. Without it, switch `partnerLogos` off and the hub shows names, with only the pay-line marks above.
+Daniel: "can we have all of them have their logos? Not just MTN and Airtel". The Partners section (`src/components/sections/PartnerList.tsx`) shows each partner's own logo while `claims.partnerLogos` is on. (The partner hub that first showed them was removed in R101.) Written permission from every partner is a **launch blocker (spec §17)**. Without it, switch `partnerLogos` off and the list shows names only; the hero's pay-line marks are separate (above).
 
 | File | Logo | Owner | Source | Status |
 |---|---|---|---|---|
 | `public/brands/partner-mtn-momo.png` | MTN MoMo | Trademark of MTN Group | Same source as `mtn-momo.png` above, the PNG inside <https://momodeveloper.mtn.com/content/mtnmomoLogo.svg>, at its full 186 × 189 | Pending written permission — launch blocker |
 | `public/brands/partner-airtel-money.png` | Airtel Money | Trademark of Airtel Africa | Same source as `airtel-money.png` above, at its full size | Pending written permission — launch blocker |
-| `public/brands/partner-bk.png` | Bank of Kigali | Trademark of Bank of Kigali Plc (BK Group) | <https://cms.bkgroup.rw/uploads/bklogo_c46c1c727f.svg>, the Bank of Kigali logo on BK Group's own site <https://bkgroup.rw/>. Vector paths only: no scripts, styles, images or outside links | Pending written permission — launch blocker |
 | `public/brands/partner-bk-icon.png` | Bank of Kigali, round mark (phones) | Trademark of Bank of Kigali Plc | The 256 × 256 PNG inside <https://www.bk.rw/favicon.ico>, Bank of Kigali's own site icon | Pending written permission — launch blocker |
 | `public/brands/partner-mo-capital.png` | MO Capital Ltd | Trademark of MO Capital Ltd, a licensed securities broker in Kigali | <https://mocapital.co.rw/assets/images/logo.png>, the logo on its own site <https://mocapital.co.rw/> | Pending written permission — launch blocker |
 | `public/brands/partner-rnit.png` | RNIT | Trademark of Rwanda National Investment Trust Ltd | <https://rnit.rw/assets/rnit/logos/rnit-logo-real.png>, on its own site <https://rnit.rw/> | Pending written permission — launch blocker |
 | `public/brands/partner-ticqet.png` | Ticqet | Trademark of Ticqet (operated by Centrika) | <https://ticqet.rw/assets/assets/images/icon_transparent.png>, the wordmark in Ticqet's own web app <https://ticqet.rw/> (listed in its `assets/AssetManifest.bin.json`) | Pending written permission — launch blocker |
 
-**How each file was made:** as above. Each download went into its own new, empty folder outside the repo, its type was checked (`file`), and SVGs were searched for scripts, event handlers, embedded images and outside links (none). Each was decoded with `sharp` (the BK SVG rasterised at 1200 dpi) to raw pixels, empty margins trimmed, and written as a fresh PNG from those pixels alone, at most 192 px tall (BK 96, Ticqet 112). No logo is recoloured, cropped into or redrawn. On phones BK shows its own round site icon, because its full logo is too wide to read in a phone tile.
+**How each file was made:** as above. Each download went into its own new, empty folder outside the repo, its type was checked (`file`), and SVGs were searched for scripts, event handlers, embedded images and outside links (none). Each was decoded with `sharp` to raw pixels, empty margins trimmed, and written as a fresh PNG from those pixels alone, at most 192 px tall (Ticqet 112). No logo is recoloured, cropped into or redrawn. Bank of Kigali is shown by its own round site icon, because its full logo is too wide to read in a small box. (Its full logo, `partner-bk.png`, was used by the hub's wide tiles and was removed with the hub in R101.)
 
 SHA-256 of the committed files:
 - `partner-mtn-momo.png`: `c70f60e37a6242d5a9629aa96ab09562de2dbad581eece8a657cf354fe30835c`
 - `partner-airtel-money.png`: `ce1d6eafe7e66f124bee637699971686c7fc5c653a44b9359daf4117a7150234`
-- `partner-bk.png`: `33d92a42a8d5cd72ca4c016a8218715f056064545b2ce0a7ed750f127e093716`
 - `partner-bk-icon.png`: `96f1b070ad3aef368c154f76b01b868c08747fe2aa4cd33b9774129442f3a51d`
 - `partner-mo-capital.png`: `8f34a0f9a869ee400be7a8b8cc1ef0a511e470e836df152eaa244fbc710db0af`
 - `partner-rnit.png`: `8b885bb2b8f1c3cda01bfe4832eb6f4ef8da03245dd76a7d9f501dca36572a44`
