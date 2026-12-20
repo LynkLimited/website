@@ -877,3 +877,18 @@ html[data-menu-open] {
     scroll-behavior: smooth;
   }
 }
+
+/*
+ * The page's scrollbar and selected text in Lynk green (R91, Daniel: "change the scroll bar color
+ * to match our theme, and also the highlight color"). The scrollbar uses the standard property
+ * (Chrome, Edge, Firefox, Safari 26.2+; older Safari keeps its own); every scroll box inherits it
+ * from html. The thumb is green-600, 3.4:1 against the page, so it is easy to find. Selected
+ * text is green-950 on green-200, readable on the light page and the dark hero and footer alike.
+ */
+html {
+  scrollbar-color: hsl(var(--green-600)) hsl(var(--bg));
+}
+::selection {
+  background-color: hsl(var(--green-200));
+  color: hsl(var(--green-950));
+}
