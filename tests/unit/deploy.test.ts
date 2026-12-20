@@ -68,6 +68,10 @@ describe('GitHub Pages workflow (.github/workflows/pages.yml)', () => {
     expect(flow).not.toContain('LYNK_PREVIEW');
   });
 
+  it("links pages and share cards to GitHub's own address for the site", () => {
+    expect(flow).toContain('NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}');
+  });
+
   it('refuses to deploy a build with a path outside that folder', () => {
     expect(flow).toContain('node scripts/check-base-path.mjs out "$BASE_PATH"');
     expect(flow).toContain('path: out');

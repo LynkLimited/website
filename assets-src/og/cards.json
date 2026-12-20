@@ -1,0 +1,296 @@
+[
+  {
+    "file": "og/en/home-8762dda2.jpg",
+    "key": "home",
+    "locale": "en",
+    "kicker": "Coming soon in Rwanda",
+    "title": "Save, invest and much more.",
+    "muted": "All in one app.",
+    "photos": [
+      "hero-circle",
+      "hero-invest",
+      "hero-events"
+    ]
+  },
+  {
+    "file": "og/en/blog-21771a5d.jpg",
+    "key": "blog",
+    "locale": "en",
+    "title": "Blog",
+    "sub": "Plain talk about saving, investing and going out in Rwanda.",
+    "photos": [
+      "circles-table",
+      "invest-office",
+      "save-phone",
+      "goout-concert"
+    ]
+  },
+  {
+    "file": "og/en/blog-ikimina-97c8a7e4.jpg",
+    "key": "blog-ikimina",
+    "locale": "en",
+    "kicker": "Blog · Circles",
+    "title": "What is an ikimina, and why put it on your phone?",
+    "photos": [
+      "circles-table"
+    ]
+  },
+  {
+    "file": "og/en/blog-shares-bonds-0de7b048.jpg",
+    "key": "blog-shares-bonds",
+    "locale": "en",
+    "kicker": "Blog · Investing",
+    "title": "Shares and bonds on the Rwanda Stock Exchange, in plain words",
+    "photos": [
+      "invest-office"
+    ]
+  },
+  {
+    "file": "og/en/blog-weekly-saving-df6ef0a4.jpg",
+    "key": "blog-weekly-saving",
+    "locale": "en",
+    "kicker": "Blog · Saving",
+    "title": "Saving a little every week: a simple plan that sticks",
+    "photos": [
+      "save-phone"
+    ]
+  },
+  {
+    "file": "og/en/blog-split-tickets-d942629d.jpg",
+    "key": "blog-split-tickets",
+    "locale": "en",
+    "kicker": "Blog · Tickets",
+    "title": "Splitting a concert ticket without the awkward chase",
+    "photos": [
+      "goout-concert"
+    ]
+  },
+  {
+    "file": "og/en/press-e69f75a9.jpg",
+    "key": "press",
+    "locale": "en",
+    "title": "Press",
+    "sub": "News and announcements from Lynk. For our logo, colours and story, see the press kit.",
+    "photos": []
+  },
+  {
+    "file": "og/en/press-kit-79a34d5b.jpg",
+    "key": "press-kit",
+    "locale": "en",
+    "title": "Press kit",
+    "sub": "Everything you need to write about Lynk: who we are, our logo, our colours and who to ask.",
+    "photos": []
+  },
+  {
+    "file": "og/en/privacy-a1892035.jpg",
+    "key": "privacy",
+    "locale": "en",
+    "title": "Privacy notice",
+    "sub": "This notice explains what Lynk collects when you visit this website or join the waitlist, why we collect it, and the choices you have. It is short because we collect very little.",
+    "photos": []
+  },
+  {
+    "file": "og/en/terms-9d2933fa.jpg",
+    "key": "terms",
+    "locale": "en",
+    "title": "Terms of use",
+    "sub": "These terms cover your use of this website and the Lynk waitlist. Please read them together with our privacy notice.",
+    "photos": []
+  },
+  {
+    "file": "og/rw/home-3bd710fb.jpg",
+    "key": "home",
+    "locale": "rw",
+    "kicker": "Biraza vuba mu Rwanda",
+    "title": "Bika, shora n’ibindi byinshi.",
+    "muted": "Byose muri porogaramu imwe.",
+    "photos": [
+      "hero-circle",
+      "hero-invest",
+      "hero-events"
+    ]
+  },
+  {
+    "file": "og/rw/blog-e291a43f.jpg",
+    "key": "blog",
+    "locale": "rw",
+    "title": "Inyandiko",
+    "sub": "Ibiganiro byoroshye ku kuzigama, gushora imari no gusohoka mu Rwanda.",
+    "photos": [
+      "circles-table",
+      "invest-office",
+      "save-phone",
+      "goout-concert"
+    ]
+  },
+  {
+    "file": "og/rw/blog-ikimina-f32253e7.jpg",
+    "key": "blog-ikimina",
+    "locale": "rw",
+    "kicker": "Inyandiko · Amatsinda",
+    "title": "Ikimina ni iki, kandi kuki wakijyana muri telefone yawe?",
+    "photos": [
+      "circles-table"
+    ]
+  },
+  {
+    "file": "og/rw/blog-shares-bonds-73a52e91.jpg",
+    "key": "blog-shares-bonds",
+    "locale": "rw",
+    "kicker": "Inyandiko · Gushora imari",
+    "title": "Imigabane n’impapuro mpeshamwenda ku Isoko ry'Imari n'Imigabane ry'u Rwanda, mu magambo yoroshye",
+    "photos": [
+      "invest-office"
+    ]
+  },
+  {
+    "file": "og/rw/blog-weekly-saving-b4718cc4.jpg",
+    "key": "blog-weekly-saving",
+    "locale": "rw",
+    "kicker": "Inyandiko · Kuzigama",
+    "title": "Kuzigama make buri cyumweru: gahunda yoroshye ushobora gukomeza",
+    "photos": [
+      "save-phone"
+    ]
+  },
+  {
+    "file": "og/rw/blog-split-tickets-95df1a49.jpg",
+    "key": "blog-split-tickets",
+    "locale": "rw",
+    "kicker": "Inyandiko · Amatike",
+    "title": "Kugabana itike y'igitaramo nta wirukankana abandi",
+    "photos": [
+      "goout-concert"
+    ]
+  },
+  {
+    "file": "og/rw/press-dde07b99.jpg",
+    "key": "press",
+    "locale": "rw",
+    "title": "Itangazamakuru",
+    "sub": "Amakuru n'amatangazo ya Lynk. Ku kirango cyacu, amabara n'inkuru yacu, reba ibikoresho by'itangazamakuru.",
+    "photos": []
+  },
+  {
+    "file": "og/rw/press-kit-cd2f241b.jpg",
+    "key": "press-kit",
+    "locale": "rw",
+    "title": "Ibikoresho by'itangazamakuru",
+    "sub": "Ibyo ukeneye byose kugira ngo wandike kuri Lynk: abo turi bo, ikirango cyacu, amabara yacu n'uwo wabaza.",
+    "photos": []
+  },
+  {
+    "file": "og/rw/privacy-d727c885.jpg",
+    "key": "privacy",
+    "locale": "rw",
+    "title": "Itangazo ry'ibanga ry'amakuru",
+    "sub": "Iri tangazo risobanura amakuru Lynk ikusanya iyo usuye uru rubuga cyangwa wiyandikishije ku rutonde rw'abategereje, impamvu tuyakusanya, n'amahitamo ufite. Ni rigufi kuko dukusanya amakuru make cyane.",
+    "photos": []
+  },
+  {
+    "file": "og/rw/terms-d787cbf2.jpg",
+    "key": "terms",
+    "locale": "rw",
+    "title": "Amabwiriza yo gukoresha",
+    "sub": "Aya mabwiriza agenga uko ukoresha uru rubuga n'urutonde rw'abategereje Lynk. Uyasome hamwe n'itangazo ry'ibanga ry'amakuru.",
+    "photos": []
+  },
+  {
+    "file": "og/fr/home-71af732c.jpg",
+    "key": "home",
+    "locale": "fr",
+    "kicker": "Bientôt au Rwanda",
+    "title": "Épargnez, investissez et bien plus.",
+    "muted": "Le tout dans une seule app.",
+    "photos": [
+      "hero-circle",
+      "hero-invest",
+      "hero-events"
+    ]
+  },
+  {
+    "file": "og/fr/blog-e8130d87.jpg",
+    "key": "blog",
+    "locale": "fr",
+    "title": "Blog",
+    "sub": "Parlons simplement d’épargne, d’investissement et de sorties au Rwanda.",
+    "photos": [
+      "circles-table",
+      "invest-office",
+      "save-phone",
+      "goout-concert"
+    ]
+  },
+  {
+    "file": "og/fr/blog-ikimina-909648b6.jpg",
+    "key": "blog-ikimina",
+    "locale": "fr",
+    "kicker": "Blog · Cercles",
+    "title": "Qu’est-ce qu’un ikimina, et pourquoi le mettre sur votre téléphone ?",
+    "photos": [
+      "circles-table"
+    ]
+  },
+  {
+    "file": "og/fr/blog-shares-bonds-2c97b806.jpg",
+    "key": "blog-shares-bonds",
+    "locale": "fr",
+    "kicker": "Blog · Investissement",
+    "title": "Actions et obligations à la Bourse du Rwanda, en termes simples",
+    "photos": [
+      "invest-office"
+    ]
+  },
+  {
+    "file": "og/fr/blog-weekly-saving-8d538d21.jpg",
+    "key": "blog-weekly-saving",
+    "locale": "fr",
+    "kicker": "Blog · Épargne",
+    "title": "Épargner un peu chaque semaine : un plan simple qu’on tient",
+    "photos": [
+      "save-phone"
+    ]
+  },
+  {
+    "file": "og/fr/blog-split-tickets-7c49c29b.jpg",
+    "key": "blog-split-tickets",
+    "locale": "fr",
+    "kicker": "Blog · Billets",
+    "title": "Partager un billet de concert sans courir après les autres",
+    "photos": [
+      "goout-concert"
+    ]
+  },
+  {
+    "file": "og/fr/press-f65f1b12.jpg",
+    "key": "press",
+    "locale": "fr",
+    "title": "Presse",
+    "sub": "Les nouvelles et annonces de Lynk. Pour notre logo, nos couleurs et notre histoire, voir le kit presse.",
+    "photos": []
+  },
+  {
+    "file": "og/fr/press-kit-ed106bf7.jpg",
+    "key": "press-kit",
+    "locale": "fr",
+    "title": "Kit presse",
+    "sub": "Tout ce qu’il faut pour écrire sur Lynk : qui nous sommes, notre logo, nos couleurs et qui contacter.",
+    "photos": []
+  },
+  {
+    "file": "og/fr/privacy-2b929146.jpg",
+    "key": "privacy",
+    "locale": "fr",
+    "title": "Avis de confidentialité",
+    "sub": "Cet avis explique ce que Lynk collecte lorsque vous visitez ce site ou rejoignez la liste d’attente, pourquoi nous le collectons, et les choix dont vous disposez. Il est court, car nous collectons très peu.",
+    "photos": []
+  },
+  {
+    "file": "og/fr/terms-f4c44a20.jpg",
+    "key": "terms",
+    "locale": "fr",
+    "title": "Conditions d’utilisation",
+    "sub": "Ces conditions encadrent votre utilisation de ce site et de la liste d’attente Lynk. Lisez-les avec notre avis de confidentialité.",
+    "photos": []
+  }
+]

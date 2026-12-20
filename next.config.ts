@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { assertBasePath } from './src/lib/base-path';
+import { assertSiteMatchesBase, assertSiteUrl } from './src/lib/seo/site-url';
 import { assertWaitlistEnv } from './src/lib/waitlist/config';
 
 assertWaitlistEnv({
@@ -13,6 +14,8 @@ const withNextIntl = createNextIntlPlugin();
 
 // '' at a domain's root; '/website' when the GitHub Pages workflow builds it (R103).
 const basePath = assertBasePath(process.env.NEXT_PUBLIC_BASE_PATH);
+// Canonical links, the sitemap and share cards point at the live site, folder included.
+assertSiteMatchesBase(assertSiteUrl(process.env.NEXT_PUBLIC_SITE_URL), basePath);
 
 const nextConfig: NextConfig = {
   output: 'export',
