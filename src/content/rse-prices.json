@@ -1,0 +1,26 @@
+{
+  "source": "https://rse.rw/equities-market",
+  "updated": "2026-12-18T12:49:00.000Z",
+  "prices": {
+    "BOK": {
+      "close": 730,
+      "previous": 730
+    },
+    "MTNR": {
+      "close": 218,
+      "previous": 218
+    },
+    "BLR": {
+      "close": 580,
+      "previous": 583
+    },
+    "IMR": {
+      "close": 128,
+      "previous": 127
+    },
+    "CMR": {
+      "close": 168,
+      "previous": 168
+    }
+  }
+}

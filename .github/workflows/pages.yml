@@ -1,5 +1,6 @@
 # Builds the live site and publishes it on GitHub Pages at lynklimited.github.io/website/ (R103).
-# Every push to main deploys. The build stops unless the repository variable
+# Every push to main deploys, and so does every weekday at 15:30 Kigali time, after the Rwanda
+# Stock Exchange posts its closing prices: each build reads them first (R107). The build stops unless the repository variable
 # NEXT_PUBLIC_WAITLIST_ENDPOINT holds the waitlist's https address (Settings → Secrets and
 # variables → Actions → Variables), so a form that goes nowhere never goes up.
 name: Deploy to GitHub Pages
@@ -7,6 +8,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # 13:30 UTC is 15:30 in Kigali; the RSE trades 09:00-12:00 and posts its closes after.
+  schedule:
+    - cron: '30 13 * * 1-5'
   workflow_dispatch:
 
 # Nothing by default; each job asks for what it needs.
@@ -37,6 +41,11 @@ jobs:
       # Gives the folder GitHub serves the site from: /website.
       - id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      # Writes the day's closes into src/content/rse-prices.json for this build only. If the RSE
+      # cannot be read, it warns and the build keeps the prices committed in the repository.
+      - name: Read the day's closing prices from the Rwanda Stock Exchange
+        run: node scripts/rse-prices.mjs
 
       - name: Build
         run: npm run build

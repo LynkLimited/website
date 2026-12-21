@@ -11,15 +11,17 @@ import {
 } from '@phosphor-icons/react/ssr';
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/i18n/routing';
-import { formatChange, formatRwf } from '@/lib/format';
+import { formatChange, formatDayMonth, formatRwf } from '@/lib/format';
 import {
-  examplePositions,
   marqueeGroups,
+  positions,
+  pricesDate,
   marqueeTone,
   stockTone,
   type GroupKey,
   type MarqueeCopy,
   type MarqueeGroup,
+  type Trend,
 } from './marquee-bands';
 import { MarqueeRoot } from './MarqueeRoot';
 
@@ -95,12 +97,29 @@ function GroupIcon({ group }: { group: GroupKey }) {
   );
 }
 
-/** A small line chart of the move: rising or falling, drawn in the move's colour. */
-function Sparkline({ down }: { down: boolean }) {
+/** The line each way a price can go: rising, falling, or level. */
+const SPARK: Record<Trend, string> = {
+  up: '1,10 5,8 9,9 13,5 17,6 23,2',
+  down: '1,3 5,5 9,4 13,8 17,7 23,10',
+  flat: '1,6 5,5.5 9,6.5 13,6 17,5.5 23,6',
+};
+
+/**
+ * Each trend's arrow and colour. A level price has no arrow: a dash beside "0.0%" reads as a minus
+ * sign, a fall that did not happen. Its level line and unsigned "0.0%" say it.
+ */
+const TREND = {
+  up: { Arrow: CaretUp, tone: stockTone.up },
+  down: { Arrow: CaretDown, tone: stockTone.down },
+  flat: { Arrow: null, tone: stockTone.flat },
+} as const;
+
+/** A small line of the move, drawn in the move's colour: a sign of it, not a chart. */
+function Sparkline({ trend }: { trend: Trend }) {
   return (
     <svg viewBox="0 0 24 12" aria-hidden="true" focusable="false" className="marquee-spark">
       <polyline
-        points={down ? '1,3 5,5 9,4 13,8 17,7 23,10' : '1,10 5,8 9,9 13,5 17,6 23,2'}
+        points={SPARK[trend]}
         fill="none"
         stroke="currentColor"
         strokeWidth={1.8}
@@ -112,20 +131,22 @@ function Sparkline({ down }: { down: boolean }) {
 }
 
 /**
- * The example positions, always under the "Example" tag: each company's logo, its ticker (its
- * full name for screen readers), its real price, and a made-up move, up or down by sign and arrow
- * as well as colour.
+ * The RSE positions (R107), under a tag that says where and when they are from ("RSE close,
+ * 18 December"): each company's logo, its ticker (its full name for screen readers), its closing
+ * price, and its move since the previous close, up, down or flat by sign and arrow as well as
+ * colour.
  */
-function Positions({ locale, example }: { locale: Locale; example: string }) {
+function Positions({ locale, tag }: { locale: Locale; tag: string }) {
+  const day = formatDayMonth(pricesDate, locale);
   return (
     <span className={`marquee-stocks ${stockTone.pill}`}>
-      <span className={`marquee-tag ${stockTone.tag} ${stockTone.tagText}`}>{example}</span>
-      {examplePositions.map((p) => {
-        const down = p.change < 0;
-        const Arrow = down ? CaretDown : CaretUp;
-        const tone = down ? stockTone.down : stockTone.up;
+      <span className={`marquee-tag ${stockTone.tag} ${stockTone.tagText}`}>
+        {tag.replace('{date}', day)}
+      </span>
+      {positions.map((p) => {
+        const { Arrow, tone } = TREND[p.trend];
         return (
-          <span key={p.ticker} data-trend={down ? 'down' : 'up'} className="marquee-stock">
+          <span key={p.ticker} data-trend={p.trend} className="marquee-stock">
             <span className={`marquee-logo ${p.logo.chip}`}>
               {/* eslint-disable-next-line @next/next/no-img-element -- static export, fixed-size mark */}
               <img
@@ -143,8 +164,8 @@ function Positions({ locale, example }: { locale: Locale; example: string }) {
             </span>
             <span className={`marquee-price ${stockTone.price}`}>{formatRwf(p.price, locale)}</span>
             <span className={`marquee-change ${tone}`}>
-              <Sparkline down={down} />
-              <Arrow weight="fill" aria-hidden="true" className="marquee-arrow" />
+              <Sparkline trend={p.trend} />
+              {Arrow && <Arrow weight="fill" aria-hidden="true" className="marquee-arrow" />}
               {formatChange(p.change, locale)}
             </span>
           </span>
@@ -156,7 +177,7 @@ function Positions({ locale, example }: { locale: Locale; example: string }) {
 
 /**
  * One band of phrases about Lynk, in the page's language, moving left (spec §19.13, R61, R80):
- * each phrase opens with its icon and closes with a pattern tile, and the example positions follow
+ * each phrase opens with its icon and closes with a pattern tile, and the RSE positions follow
  * "Invest". Screen readers hear the list once: the copies that make the loop are aria-hidden.
  */
 export function MarqueeView({
@@ -167,7 +188,7 @@ export function MarqueeView({
 }: {
   locale: Locale;
   groups: MarqueeGroup[];
-  copy: Pick<MarqueeCopy, 'example'>;
+  copy: Pick<MarqueeCopy, 'prices'>;
   labels: { pause: string; play: string };
 }) {
   const items = groups.flatMap((group, g) => {
@@ -183,7 +204,7 @@ export function MarqueeView({
     return [
       phrase,
       <li key="positions" className="marquee-item">
-        <Positions locale={locale} example={copy.example} />
+        <Positions locale={locale} tag={copy.prices} />
         {pattern}
       </li>,
     ];

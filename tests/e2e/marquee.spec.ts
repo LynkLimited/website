@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { positions, pricesDate } from '../../src/components/sections/marquee-bands';
+import { formatDayMonth } from '../../src/lib/format';
 import { textContrasts } from './helpers/contrast';
 
 const load = (l: string) => JSON.parse(readFileSync(`messages/${l}.json`, 'utf8'));
@@ -9,6 +11,9 @@ const catalogues: Record<string, Record<string, Record<string, string>>> = {
   fr: load('fr'),
 };
 const en = catalogues.en;
+/** The positions' tag in one language: the RSE and the day its prices closed (R107). */
+const prices = (l: 'en' | 'rw' | 'fr') =>
+  catalogues[l].marquee.prices.replace('{date}', formatDayMonth(pricesDate, l));
 
 const marquee = (page: Page) => page.locator('[data-marquee]');
 const tracks = (page: Page) => marquee(page).locator('.marquee-track');
@@ -75,19 +80,24 @@ test.describe('the marquee', () => {
     expect(size).toBeLessThanOrEqual(width >= 1280 ? 20 : 17);
   });
 
-  test('carries icons, pattern tiles and the example positions', async ({ page }) => {
+  test('carries icons, pattern tiles and the RSE positions', async ({ page }) => {
     const first = marquee(page).locator('ul:not([aria-hidden="true"])');
     await expect(first.locator('[data-marquee-icon]')).toHaveCount(6);
     await expect(first.locator('[data-marquee-pattern]')).toHaveCount(6);
-    // R106: no number in the band any more (the +250 phrase is gone); the prices stay, under
-    // their "Example" tag.
-    await expect(first.locator('li', { hasNotText: en.marquee.example })).not.toContainText([/\d/]);
-    const stocks = first.locator('li', { hasText: en.marquee.example });
+    // R106: no number in the band any more (the +250 phrase is gone) but the prices, under the
+    // tag that says where and when they are from (R107).
+    const tag = prices('en');
+    await expect(first.locator('li', { hasNotText: tag })).not.toContainText([/\d/]);
+    const stocks = first.locator('li', { hasText: tag });
     await expect(stocks).toHaveCount(1);
     for (const name of ['BOK', 'MTNR', 'BLR', 'IMR', 'CMR']) {
       await expect(stocks).toContainText(name);
     }
-    await expect(stocks.locator('[data-trend="down"]')).toHaveCount(2);
+    for (const trend of ['up', 'down', 'flat'] as const) {
+      await expect(stocks.locator(`[data-trend="${trend}"]`)).toHaveCount(
+        positions.filter((p) => p.trend === trend).length,
+      );
+    }
     // Each company's own logo.
     await expect(stocks.locator('img')).toHaveCount(5);
   });
@@ -183,7 +193,7 @@ test.describe('the marquee', () => {
   test('gives assistive tech the list once, every phrase in the page language (R80)', async ({
     page,
   }) => {
-    for (const l of ['en', 'rw', 'fr']) {
+    for (const l of ['en', 'rw', 'fr'] as const) {
       await page.goto(`/${l}/`);
       const exposed = marquee(page).locator('ul:not([aria-hidden="true"])');
       await expect(exposed).toHaveCount(1);
@@ -201,7 +211,7 @@ test.describe('the marquee', () => {
       // R106: the +250 phrase is gone (the waitlist field keeps its +250, outside the band).
       expect(snapshot).not.toContain('+250');
       expect(snapshot.split('Ikimina').length - 1).toBe(1);
-      expect(snapshot.split(catalogues[l].marquee.example).length - 1).toBe(1);
+      expect(snapshot.split(prices(l)).length - 1).toBe(1);
       await expect(exposed.locator('li[lang]')).toHaveCount(0);
     }
   });
@@ -233,7 +243,7 @@ test('under reduced motion the band stands still and everything is in view', asy
     // Nothing to pause, so no button.
     await expect(toggle(page)).toBeHidden();
     const items = marquee(page).locator('ul:not([aria-hidden="true"]) li');
-    // 6 phrases, in the page's language only (R80), and the example positions.
+    // 6 phrases, in the page's language only (R80), and the RSE positions.
     expect(await items.count()).toBe(7);
     for (const item of await items.all()) {
       const box = (await item.boundingBox())!;

@@ -1,8 +1,11 @@
+import rse from '@/content/rse-prices.json' with { type: 'json' };
+
 /** The `marquee` namespace of one catalogue: each phrase in that catalogue's own language. */
 export type MarqueeCopy = {
   pause: string;
   play: string;
-  example: string;
+  /** The positions' tag, "RSE close, {date}": where the prices are from, and their day. */
+  prices: string;
   save: string;
   invest: string;
   tickets: string;
@@ -38,55 +41,62 @@ export function marqueeGroups(copy: MarqueeCopy): MarqueeGroup[] {
 }
 
 /**
- * Example positions after "Invest" (Daniel, R61, R64): the five Rwandan companies on the Rwanda
- * Stock Exchange, each with its own logo and its real share price; only the moves are made up,
- * always under a visible "Example" tag. One falls, so the strip never reads as a promise of gains.
- *
- * Prices: the RSE board as of 18 December 2026, 08:30 (wallflake.com/exchanges/rse-rwanda; the
- * RSE's own site did not answer). They age: refresh them before launch.
+ * The five Rwandan companies on the Rwanda Stock Exchange, after "Invest" (Daniel, R61, R64), each
+ * with its own logo.
  *
  * Logos, re-encoded to 64px-tall PNGs from each company's own files: BK Group's site icon,
  * MTN's 2022 logo (Wikimedia Commons), Bralirwa's site wordmark (the Heineken line cropped off),
  * I&M's logo (Wikimedia Commons), Cimerwa's site icon. Used with Daniel's go-ahead; written
  * permission is on the launch list, as for the MoMo and Airtel Money marks.
  */
-export const examplePositions = [
+const COMPANIES = [
   {
     name: 'BK Group',
     ticker: 'BOK',
-    price: 730,
-    change: 0.012,
     logo: { src: '/brands/rse-bk.png', width: 64, height: 64, chip: 'bg-white' },
   },
   {
     name: 'MTN Rwanda',
     ticker: 'MTNR',
-    price: 218,
-    change: 0.009,
     logo: { src: '/brands/rse-mtn.png', width: 128, height: 64, chip: 'bg-[#FFCB05]' },
   },
   {
     name: 'Bralirwa',
     ticker: 'BLR',
-    price: 583,
-    change: -0.004,
     logo: { src: '/brands/rse-bralirwa.png', width: 266, height: 64, chip: 'bg-white' },
   },
   {
     name: 'I&M Bank Rwanda',
     ticker: 'IMR',
-    price: 127,
-    change: 0.016,
     logo: { src: '/brands/rse-im.png', width: 146, height: 64, chip: 'bg-white' },
   },
   {
     name: 'Cimerwa',
     ticker: 'CMR',
-    price: 168,
-    change: -0.006,
     logo: { src: '/brands/rse-cimerwa.png', width: 57, height: 64, chip: 'bg-white' },
   },
 ] as const;
+
+export type Trend = 'up' | 'down' | 'flat';
+
+/**
+ * Each company's real closing price and its move since the previous close, as the RSE posted them
+ * (R107, Daniel: "is there an institution you can call that gets you the real stock prices of
+ * those companies? if yes, tie it"). The deploy reads them from rse.rw every weekday afternoon
+ * (scripts/rse-prices.mjs); src/content/rse-prices.json keeps the last good read. Nothing here is
+ * made up any more, so a quiet market shows as flat.
+ */
+export const positions = COMPANIES.map((company) => {
+  const { close, previous } = rse.prices[company.ticker];
+  const change = close / previous - 1;
+  const trend: Trend = change > 0 ? 'up' : change < 0 ? 'down' : 'flat';
+  return { ...company, price: close, change, trend };
+});
+
+/** The day in Kigali (YYYY-MM-DD) the market closed at these prices (Kigali is UTC+2 all year). */
+export const pricesDate = new Date(Date.parse(rse.updated) + 2 * 3_600_000)
+  .toISOString()
+  .slice(0, 10);
 
 /**
  * The band's fill and text, and the positions pill's. The fills are accents beyond the green scale
@@ -100,6 +110,7 @@ export const stockTone = {
   price: 'text-green-100',
   up: 'text-green-400',
   down: 'text-coral',
+  flat: 'text-green-100',
   tag: 'bg-sun',
   tagText: 'text-green-950',
 } as const;

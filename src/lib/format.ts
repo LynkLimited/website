@@ -2,7 +2,7 @@ import type { Locale } from '@/i18n/routing';
 
 const tags: Record<Locale, string> = { en: 'en-RW', fr: 'fr-RW', rw: 'rw-RW' };
 
-/** Illustrative mockup amounts only: whole francs with the RWF code, per locale. */
+/** Whole francs with the RWF code, per locale: mockup amounts and the RSE's share prices. */
 export function formatRwf(amount: number, locale: Locale): string {
   return new Intl.NumberFormat(tags[locale], {
     style: 'currency',
@@ -13,8 +13,8 @@ export function formatRwf(amount: number, locale: Locale): string {
 }
 
 /**
- * An illustrative share-price move (the marquee's example positions): signed, one decimal, with a
- * true minus sign, in the page language's percent style.
+ * A share's move since the previous close (the marquee's RSE positions): signed, one decimal, with
+ * a true minus sign, in the page language's percent style. No move is "0.0%", with no sign.
  */
 export function formatChange(change: number, locale: Locale): string {
   return new Intl.NumberFormat(tags[locale], {
@@ -38,4 +38,9 @@ export function formatDate(iso: string, locale: Locale): string {
     new Date(Date.UTC(y, m - 1, d)),
   );
   return `${d} ${month} ${y}`;
+}
+
+/** A day and month (YYYY-MM-DD in): "18 December", "18 décembre", "18 Ukuboza". */
+export function formatDayMonth(iso: string, locale: Locale): string {
+  return formatDate(iso, locale).replace(/ \d{4}$/, '');
 }

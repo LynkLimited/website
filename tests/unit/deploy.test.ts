@@ -72,6 +72,15 @@ describe('GitHub Pages workflow (.github/workflows/pages.yml)', () => {
     expect(flow).toContain('NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}');
   });
 
+  it("reads the day's closing prices from the RSE before each build, every weekday after the close", () => {
+    // R107. The RSE trades 09:00-12:00 Kigali time and posts its closes in the afternoon: the
+    // site redeploys at 15:30 Kigali (13:30 UTC), Monday to Friday, with that day's prices.
+    expect(flow).toMatch(/schedule:\s*\n\s+- cron: '30 13 \* \* 1-5'/);
+    const read = flow.indexOf('run: node scripts/rse-prices.mjs');
+    expect(read).toBeGreaterThan(0);
+    expect(read).toBeLessThan(flow.indexOf('run: npm run build'));
+  });
+
   it('refuses to deploy a build with a path outside that folder', () => {
     expect(flow).toContain('node scripts/check-base-path.mjs out "$BASE_PATH"');
     expect(flow).toContain('path: out');
