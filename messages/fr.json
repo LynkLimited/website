@@ -244,7 +244,7 @@
   "marquee": {
     "pause": "Mettre en pause le texte défilant",
     "play": "Relancer le texte défilant",
-    "example": "Exemple",
+    "prices": "Clôture RSE, {date}",
     "save": "Épargnez ensemble",
     "invest": "Investissez ensemble",
     "tickets": "Partagez vos billets",

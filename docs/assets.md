@@ -50,6 +50,12 @@ SHA-256 of the committed files:
 - `partner-rnit.png`: `8b885bb2b8f1c3cda01bfe4832eb6f4ef8da03245dd76a7d9f501dca36572a44`
 - `partner-ticqet.png`: `24853fc3a16a6f4fc90f40c83429e168aff2a31e95ba4e9433cc9fb82f1a4b9d`
 
+## Share prices (R107, 21 Dec 2026)
+
+Daniel: "is there an institution you can call that gets you the real stock prices of those companies? if yes, tie it". The marquee shows the five companies' closing prices and their moves as the Rwanda Stock Exchange posts them on <https://rse.rw/equities-market>, under "RSE close, {date}". The RSE has no public API for them. Each deploy reads that page's table (`scripts/rse-prices.mjs`), every weekday at 15:30 Kigali time (`.github/workflows/pages.yml`), and keeps the last good read in `src/content/rse-prices.json`. `npm run prices` does the same by hand.
+
+The RSE sells its market data under "Data Vending" (<https://rse.rw/data-vending>, info@rse.rw). Showing its daily closes on Lynk's public site with written permission, or under a data agreement, is a **launch blocker (spec §17)**. Without it, set the prices back to examples. Paid feeds that carry the same five tickers, such as EODHD (`BOK.RSE`, `MTNR.RSE`, `BLR.RSE`, `IMR.RSE`, `CMR.RSE`), need a commercial plan to be shown publicly.
+
 ## App-store links
 
 The footer's "Get the app" pill (spec §19.12) shows the Apple and Google Play glyphs from Phosphor (`AppleLogo`, `GooglePlayLogo`; MIT licence, already a dependency). The glyphs are Phosphor's own drawings, not the stores' official badges; Apple and Google Play are trademarks of Apple Inc. and Google LLC. Both links point to `#` (`site.appStoreUrl`, `site.playStoreUrl` in `src/content/site.ts`), and the column ships on by Daniel's decision of 19 Dec 2026 (R56, the `appStores` claim in `src/content/claims.ts`).

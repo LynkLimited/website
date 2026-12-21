@@ -244,7 +244,7 @@
   "marquee": {
     "pause": "Hagarika inyandiko yimuka",
     "play": "Komeza inyandiko yimuka",
-    "example": "Urugero",
+    "prices": "Ibiciro bya RSE, {date}",
     "save": "Bika hamwe",
     "invest": "Shora imari hamwe",
     "tickets": "Gabana amatike",

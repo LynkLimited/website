@@ -1,7 +1,7 @@
 import { withBase } from '@/lib/base-path';
 import { Bank, ChartPieSlice, Clock, Coins } from '@phosphor-icons/react/ssr';
 import { useTranslations } from 'next-intl';
-import { examplePositions } from '@/components/sections/marquee-bands';
+import { positions } from '@/components/sections/marquee-bands';
 import { Section } from '@/components/ui/Section';
 import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
 
@@ -9,7 +9,7 @@ import { TwoToneHeading } from '@/components/ui/TwoToneHeading';
  * Invest (R76), on the page's deepest green. No portfolio mockup (§19.1): the real thing instead,
  * the five companies listed on the Rwanda Stock Exchange with their own logos (Daniel's go-ahead,
  * pending written permission, as in the marquee) and their tickers, then government bonds. No
- * prices: they age, and the marquee already shows them under "Example".
+ * prices here: the marquee shows the RSE's latest close (R107).
  */
 export function Invest() {
   const t = useTranslations('invest');
@@ -48,7 +48,7 @@ export function Invest() {
         >
           <p className="text-small px-3 pt-2 pb-3 text-green-50/75">{t('board')}</p>
           <ul role="list" className="divide-y divide-green-50/10 rounded-xl bg-green-950/50">
-            {examplePositions.map((p) => (
+            {positions.map((p) => (
               <li key={p.ticker} className="flex items-center gap-4 px-3 py-3.5 sm:px-4">
                 <span
                   className={`grid h-11 w-24 shrink-0 place-items-center rounded-lg ${p.logo.chip}`}
