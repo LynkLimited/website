@@ -9,13 +9,13 @@ export type MarqueeCopy = {
   builtIn: string;
   ikimina: string;
   comingSoon: string;
-  phone: string;
 };
 
 /**
  * What the band says, in order. Every phrase is true today and no bigger than the hero's own
- * claims: the three things Lynk is for, where it is made, that it is coming, and the +250 it
- * signs up. Each group opens with its icon (Marquee.tsx).
+ * claims: the three things Lynk is for, where it is made, and that it is coming. No numbers: the
+ * +250 phrase went in R106 (Daniel: "hide ... the number in the marquee"). Each group opens with
+ * its icon (Marquee.tsx).
  */
 const GROUPS = [
   'save',
@@ -24,7 +24,6 @@ const GROUPS = [
   'builtIn',
   'ikimina',
   'comingSoon',
-  'phone',
 ] as const satisfies readonly (keyof MarqueeCopy)[];
 
 export type GroupKey = (typeof GROUPS)[number];

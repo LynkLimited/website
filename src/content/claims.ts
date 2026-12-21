@@ -11,8 +11,8 @@ export type ClaimKey =
 
 export type ClaimFlags = Record<ClaimKey, boolean>;
 
-// Every flag ships false, with three deliberate exceptions (partnerNames, partnerLogos and
-// appStores, below). Flip one only once the
+// Every flag ships false, with two deliberate exceptions (partnerLogos and appStores, below).
+// Flip one only once the
 // condition in its comment is true and written down.
 export const claims: ClaimFlags = {
   // Contracts with the licensed partners are signed. Nothing on the page waits on it since R94:
@@ -39,11 +39,12 @@ export const claims: ClaimFlags = {
   // partner has agreed to its logo in writing; the list then shows names only (docs/assets.md).
   partnerLogos: true,
   // The Partners list (R99): MTN MoMo, Airtel Money, Bank of Kigali, MO Capital, RNIT and Ticqet
-  // by name (src/content/partners.ts). Ships ON: Daniel asked for it on 20 Dec 2026 ("linking to
-  // more capital, linking to our ticketing partner, linking to RNIT"; then "list our partners").
-  // LAUNCH CHECKLIST: switch it off unless each named partner has agreed to be named. The hero's
-  // MTN MoMo and Airtel Money marks are Daniel's own exception, outside this flag.
-  partnerNames: true,
+  // by name (src/content/partners.ts). Daniel asked for it on 20 Dec 2026 ("list our partners"),
+  // then hid it on 21 Dec 2026 (R106, "hide the partners section"). Switch it on again only once
+  // each named partner has agreed to be named; the list comes back with its logos while
+  // partnerLogos is on. The hero's MTN MoMo and Airtel Money marks are Daniel's own exception,
+  // outside this flag.
+  partnerNames: false,
   // The footer's "Get the app" pill (App Store and Google Play links). The one flag that ships ON:
   // Daniel turned it on on 19 Dec 2026 ("assume that the app is already built"), with links that
   // are "#" placeholders in site.ts. LAUNCH CHECKLIST: switch it off if the site goes live before
