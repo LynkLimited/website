@@ -3,7 +3,6 @@ import {
   CaretDown,
   CaretUp,
   ChartLineUp,
-  DeviceMobile,
   MapPin,
   PiggyBank,
   Sparkle,
@@ -35,7 +34,6 @@ const icons: Record<GroupKey, typeof PiggyBank> = {
   builtIn: MapPin,
   ikimina: UsersThree,
   comingSoon: Sparkle,
-  phone: DeviceMobile,
 };
 
 /** The pattern tiles that close each group, in turn: geometric motifs on the accent fills. */

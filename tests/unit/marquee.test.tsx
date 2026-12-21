@@ -33,22 +33,22 @@ describe('marqueeGroups', () => {
       'builtIn',
       'ikimina',
       'comingSoon',
-      'phone',
     ]);
     for (const l of ['en', 'rw', 'fr'] as const) {
       expect(marqueeGroups(copy[l]).map((g) => [g.key, g.text])).toEqual(
         groups.map((g) => [g.key, copy[l][g.key]]),
       );
     }
-    expect(phrases('en')).toHaveLength(7);
+    expect(phrases('en')).toHaveLength(6);
   });
 
-  it('keeps the phrases to what is true today: no figures beyond +250, no partners, no claims', () => {
+  it('keeps the phrases to what is true today: no figures, no partners, no claims', () => {
+    // R106, Daniel: "hide ... the number in the marquee": the +250 phrase is gone.
     for (const l of ['en', 'rw', 'fr'] as const) {
       const all = phrases(l);
       expect(new Set(all).size).toBe(all.length);
       for (const t of all) {
-        if (t !== '+250') expect(t).not.toMatch(/\d/);
+        expect(t).not.toMatch(/\d/);
         expect(t).not.toMatch(/MTN|Airtel|BK|Bralirwa|licen[cs]|bank|banque|banki|%/i);
       }
     }
@@ -147,7 +147,7 @@ describe('MarqueeView', () => {
     expect(icons.map((m) => m[1])).toEqual(marqueeGroups(copy.en).map((g) => g.key));
     for (const m of icons) expect(m[0]).toContain('aria-hidden="true"');
     const patterns = [...first.matchAll(/<span[^>]*data-marquee-pattern="(\w+)"[^>]*>/g)];
-    expect(patterns).toHaveLength(7);
+    expect(patterns).toHaveLength(6);
     for (const m of patterns) expect(m[0]).toContain('aria-hidden="true"');
     // Varied, not one motif stamped seven times.
     expect(new Set(patterns.map((m) => m[1])).size).toBeGreaterThanOrEqual(3);
