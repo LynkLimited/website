@@ -235,7 +235,6 @@ export function Footer({ locale, flags = claims }: { locale: Locale; flags?: Cla
             {t('footer.copyright', {
               year: String(new Date().getFullYear()),
               legalName: site.legalName,
-              tin: site.tin,
             })}
           </p>
           <p data-made-in="">

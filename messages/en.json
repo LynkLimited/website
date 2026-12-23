@@ -238,7 +238,7 @@
     "appStore": "Get Lynk on the App Store",
     "playStore": "Get Lynk on Google Play",
     "disclaimer": "Lynk is a technology company, not a bank. Investing will be offered through a licensed broker partner, subject to regulatory approval.",
-    "copyright": "© {year} {legalName}, registered in Rwanda, TIN {tin}.",
+    "copyright": "© {year} {legalName}, registered in Rwanda.",
     "madeIn": "Built with <heart>love</heart> in Kigali."
   },
   "marquee": {
