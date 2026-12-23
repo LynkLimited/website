@@ -145,9 +145,8 @@ test.describe('footer', () => {
     await expect(footer(page)).not.toContainText('Indian Type Foundry');
     await expect(footer(page)).not.toContainText('Typeface');
     const year = new Date().getFullYear();
-    await expect(footer(page)).toContainText(
-      `© ${year} Lynk Ltd, registered in Rwanda, TIN 156077063.`,
-    );
+    await expect(footer(page)).toContainText(`© ${year} Lynk Ltd, registered in Rwanda.`);
+    await expect(footer(page)).not.toContainText(/TIN|156077063/);
     await expect(footer(page)).not.toContainText('All rights reserved');
   });
 

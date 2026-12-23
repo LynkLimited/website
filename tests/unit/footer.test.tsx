@@ -209,8 +209,9 @@ describe('footer copy', () => {
   it('closes with the company line (R90) and a made-in line whose heart has a text equivalent', () => {
     const out = render();
     const year = new Date().getFullYear();
-    // Daniel (R90): "© 2026 Lynk Ltd, registered in Rwanda, TIN 156077063." One copyright line.
-    expect(text(out)).toContain(`© ${year} Lynk Ltd, registered in Rwanda, TIN 156077063.`);
+    // Daniel (R90): "© 2026 Lynk Ltd, registered in Rwanda". One copyright line. R108 took the TIN out.
+    expect(text(out)).toContain(`© ${year} Lynk Ltd, registered in Rwanda.`);
+    expect(text(out)).not.toMatch(/TIN|156077063/);
     expect(text(out)).not.toContain('All rights reserved');
     expect(out.match(/©/g)).toHaveLength(1);
     // Screen readers hear "Built with love in Kigali."; the heart glyph itself is hidden.
@@ -223,12 +224,14 @@ describe('footer copy', () => {
   it('gives the company line and the investing words in French and Kinyarwanda too (R90)', () => {
     const year = new Date().getFullYear();
     const fr = text(render('fr'));
-    expect(fr).toContain(`© ${year} Lynk Ltd, immatriculée au Rwanda, TIN 156077063.`);
+    expect(fr).toContain(`© ${year} Lynk Ltd, immatriculée au Rwanda.`);
+    expect(fr).not.toMatch(/TIN|156077063/);
     expect(fr).toContain('courtier partenaire agréé');
     expect(fr).not.toMatch(/conseil financier|valeur des actions/);
     expect(fr).not.toContain('Tous droits réservés');
     const rw = text(render('rw'));
-    expect(rw).toContain(`© ${year} Lynk Ltd, ikigo cyanditswe mu Rwanda, TIN 156077063.`);
+    expect(rw).toContain(`© ${year} Lynk Ltd, ikigo cyanditswe mu Rwanda.`);
+    expect(rw).not.toMatch(/TIN|156077063/);
     expect(rw).toContain("bitegereje kwemezwa n'inzego zibishinzwe.");
     expect(rw).not.toMatch(/ntitanga inama|Agaciro k'imigabane/);
     expect(rw).not.toContain('Uburenganzira bwose burasigasiwe');
